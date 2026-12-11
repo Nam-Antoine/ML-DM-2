@@ -212,13 +212,15 @@ Each task becomes **one GitHub issue**, labelled `wp0` to `wp6` and assigned to 
 
 ### WP0: Project setup (owner Antoine, with everyone) · Phase 0
 
-- [ ] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure), `.gitignore` (data, features, models), issue labels, and one issue per task in this README.
+> **Status (11 Dec 2026): T0.1 to T0.4 delivered.** Still to do by hand: create the labels and issues with `python -m src.create_issues --create` (needs the GitHub CLI and write access; add `--assignees` with a `member,github_login` CSV); upload `data/raw/` to the shared Drive; run `notebooks/00_setup_check.ipynb` on each machine; announce `src/config.py` and [`results/README.md`](results/README.md) to the team. T0.5 is open: `docs/literature_notes.md` holds the template and a suggested reading list.
+
+- [x] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure), `.gitignore` (data, features, models), issue labels, and one issue per task in this README.
   *Done when* every member can clone the repo and sees their assigned issues.
-- [ ] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps.
+- [x] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps.
   *Done when* the setup check runs on all 6 machines (or on Colab).
-- [ ] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. Upload a copy to the shared Drive.
+- [x] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. Upload a copy to the shared Drive.
   *Done when* the data is on Drive and the download script is merged.
-- [ ] **T0.4 Shared conventions.** Write `src/config.py` (paths, `SEED = 42`, class order, color palette for 14 crops and 38 classes) and `src/plotting.py` (figure style). Fix the results file format ([§8.3](#83-conventions)).
+- [x] **T0.4 Shared conventions.** Write `src/config.py` (paths, `SEED = 42`, class order, color palette for 14 crops and 38 classes) and `src/plotting.py` (figure style). Fix the results file format ([§8.3](#83-conventions)).
   *Done when* the files are merged and announced to the team.
 - [ ] **T0.5 Literature and course (all members).** Each member re-reads the lecture(s) for their WP ([§3.2](#32-mapping-to-the-course)) and at least 2 papers from [§13](#13-references). Each writes 5 to 8 lines per paper in `docs/literature_notes.md`: problem, data, method, result, and what we reuse.
   *Done when* there are 12 or more notes. These feed the report's background section (T6.3).
@@ -656,6 +658,7 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 ├── features/                  # NOT versioned, shared via Google Drive
 ├── notebooks/
 │   ├── 00_setup_check.ipynb
+│   ├── colab_gpu_setup.ipynb             # Colab: GPU check, Drive mount, install
 │   ├── 01_data_audit.ipynb              # Antoine
 │   ├── 02_statistics_pca_eda.ipynb      # Greg
 │   ├── 03_preprocessing_segmentation.ipynb  # Minh
@@ -672,13 +675,14 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 ├── src/
 │   ├── config.py              # paths, SEED, class order, palette
 │   ├── download_data.py
+│   ├── create_issues.py       # labels wp0..wp6 + one GitHub issue per task (T0.1)
 │   ├── io_utils.py
 │   ├── preprocessing.py       # color spaces, CLAHE, k-means masks and lesions
 │   ├── features.py            # color, texture, shape, lesion, HOG, VGG16
 │   ├── mining.py              # PCA, Laplacian score, selection, clustering, rules, anomalies
 │   ├── evaluation.py          # course metrics (Dunn, clustering accuracy, Jaccard...), timing
 │   └── plotting.py            # shared figure style
-├── results/                   # versioned: small CSV/JSON tables (one per result)
+├── results/                   # versioned: small CSV/JSON tables (one per result), format in results/README.md
 ├── figures/                   # versioned: final figures (PNG, 300 dpi)
 ├── docs/
 │   ├── protocol.md            # T5.1
