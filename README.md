@@ -208,14 +208,14 @@ The project must show that the course methods were applied. This table goes into
 
 ## 5. Work packages and tasks
 
-Each task becomes **one GitHub issue**, labelled `wp0` to `wp6` and assigned to its owner. Tick the box when the **Done when** condition is met. Each WP ends with a section brief in `docs/sections/`. Nam writes the report from these briefs, so the briefs are mandatory.
+Each task is owned by its WP owner. Tick the box when the **Done when** condition is met. Each WP ends with a section brief in `docs/sections/`. Nam writes the report from these briefs, so the briefs are mandatory.
 
 ### WP0: Project setup (owner Antoine, with everyone) · Phase 0
 
-> **Status (11 Dec 2026): T0.1 to T0.4 delivered.** Still to do by hand: create the labels and issues with `python -m src.create_issues --create` (needs the GitHub CLI and write access; add `--assignees` with a `member,github_login` CSV); upload `data/raw/` to the shared Drive; run `notebooks/00_setup_check.ipynb` on each machine; announce `src/config.py` and [`results/README.md`](results/README.md) to the team. T0.5 is open: `docs/literature_notes.md` holds the template and a suggested reading list.
+> **Status (11 Dec 2026): T0.1 to T0.4 delivered.** Still to do by hand: upload `data/raw/` to the shared Drive; run `notebooks/00_setup_check.ipynb` on each machine; announce `src/config.py` and [`results/README.md`](results/README.md) to the team. T0.5 is open: `docs/literature_notes.md` holds the template and a suggested reading list.
 
-- [x] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure), `.gitignore` (data, features, models), issue labels, and one issue per task in this README.
-  *Done when* every member can clone the repo and sees their assigned issues.
+- [x] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure) and a `.gitignore` (data, features, models).
+  *Done when* every member can clone the repo.
 - [x] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps.
   *Done when* the setup check runs on all 6 machines (or on Colab).
 - [x] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. Upload a copy to the shared Drive.
@@ -675,7 +675,6 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 ├── src/
 │   ├── config.py              # paths, SEED, class order, palette
 │   ├── download_data.py
-│   ├── create_issues.py       # labels wp0..wp6 + one GitHub issue per task (T0.1)
 │   ├── io_utils.py
 │   ├── preprocessing.py       # color spaces, CLAHE, k-means masks and lesions
 │   ├── features.py            # color, texture, shape, lesion, HOG, VGG16
