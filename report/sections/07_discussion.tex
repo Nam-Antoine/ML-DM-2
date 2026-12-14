@@ -1,0 +1,56 @@
+% ---------------------------------------------------------------------
+% 7. Interpretation of results and discussion - budget 1.5 pages. Task T6.4.
+% Inputs: WP5 brief, T3.9 (Minh), T2.7 (Greg), WP4 brief, Limitations of all briefs.
+% Guideline covered: comment on results, compare methods, benchmarks, perspectives.
+% Structure follows the reference report: comparison, error analysis table,
+% overfitting risk, data limitations.
+% ---------------------------------------------------------------------
+\section{Interpretation of results and discussion}\label{sec:evaluation}
+
+\subsection{Comparison of methods}\label{sec:comparison}
+\todo{T6.4. Which classifier and which feature set win, at what cost (link to \cref{tab:complexity}).
+Best handcrafted macro-F1 \res{\TBD{}}{results/wp5\_classifiers.csv}; best VGG16 macro-F1
+\res{\TBD{}}{results/wp5\_ablation.csv}. Comment on every method, not only the best one (topic sheet).}
+\placeholderfig{fig55_confusion.png}{Normalised confusion matrix of the best classifier. \todo{caption}}{fig:confusion}
+
+\subsection{Comparison with published benchmarks}\label{sec:benchmarks}
+\todo{T6.4. Introduce \cref{tab:benchmark}. Report our result under the same protocol as each paper
+(random split, accuracy) and under our leaf-grouped protocol (macro-F1); the gap between the two is itself
+a result. We do not expect to beat deep learning: the point is to explain where the accuracy comes from
+and what it costs.}
+\input{tables/benchmark}
+
+\subsection{From lab to field}\label{sec:lab-field}
+\todo{T6.4, from T2.7 (Greg) and T3.9 (Minh). Domain classifier AUC, most shifted features;
+PlantVillage $\to$ PlantDoc drop \res{\TBD{}}{results/wp3\_lab\_to\_field.csv} vs about 31\,\% in \citep{mohanty2016}.
+Say how much of the drop comes from segmentation failure on field images.}
+
+\subsection{Error analysis}\label{sec:errors}
+\todo{T6.4, from T5.10, T4.5 and T1.8. Top confused pairs vs the disease similarity tree and the label-noise
+candidates. Complete \cref{tab:errors} with what the results show.}
+
+\begin{table}[t]\centering\small
+\caption{Main sources of error and bias, why they matter, and how the project handles them.}\label{tab:errors}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}XX@{}}
+\toprule
+Error source & Why it affects the results & Mitigation in this project \\
+\midrule
+Several images of the same leaf & Near-identical images in train and test inflate accuracy & Leaf-grouped split and grouped cross-validation; leakage experiment (\cref{sec:leakage-bias}) \\
+Uniform lab backgrounds & A model can learn the capture conditions instead of the symptoms & Leaf-only features; background-only test; segmented images \\
+Label noise & Wrong labels lower the measured accuracy and distort rules & Three anomaly detectors and a manual review (\cref{sec:anomalies}) \\
+Similar-looking diseases & Some diseases share the same visual symptoms & Similarity tree vs confusion matrix (\cref{sec:clustering}) \\
+Field images & Clutter, several leaves, variable light & Shared classes only; segmentation quality reported \\
+Class imbalance & Accuracy favours large classes & Macro-F1 as the primary metric \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Overfitting risk}\label{sec:overfitting}
+\todo{T6.4, from T5.3. Train vs validation curves of the decision tree; forest accuracy vs number of trees;
+nothing fitted on test images (scalers, PCA, selection, discretisation bins, rules); model selection by
+grouped 5-fold cross-validation only.}
+
+\subsection{Limitations}\label{sec:limitations}
+\todo{T6.4. Collect the Limitations bullets of the five briefs: \PVsub{} for $O(n^2)$ methods,
+segmentation quality on PlantDoc, ambiguous class mapping, label-noise estimate from a small manual review,
+lab images only for training.}
