@@ -1,0 +1,83 @@
+% =====================================================================
+%  Data Mining on Leaf Images for Plant Disease Detection
+%  DM&ML II (USTH) - final report. Owner: Nam (WP6). See report/README.md
+%  Compile: pdflatex main -> bibtex main -> pdflatex main x2
+%           (or latexmk -pdf main, or Overleaf with main.tex as main file)
+%  Rules: >= 6 pages (target ~9), NO source code, every number from results/.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Packages (all in a standard TeX Live / Overleaf install) ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{caption,subcaption}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\graphicspath{{../figures/}}   % figures live in figures/ at the repo root (300 dpi PNG)
+
+% ---------- Project macros ----------
+% Draft switch: \draftmodetrue shows the source file of every number and the
+% TODO notes in red; set \draftmodefalse for the final PDF (T6.8).
+\newif\ifdraftmode
+\draftmodetrue
+
+% \res{value}{results/file.csv}: every number in the text goes through this
+% macro, so it stays traceable to results/ (README §8.3, T6.5).
+\DeclareRobustCommand{\res}[2]{#1\ifdraftmode\textsuperscript{\tiny\textcolor{gray}{[\texttt{#2}]}}\fi}
+% \TBD{what}: placeholder for a value or text not available yet.
+\DeclareRobustCommand{\TBD}[1]{\ifdraftmode\textcolor{red}{[TBD: #1]}\else\textcolor{red}{TBD}\fi}
+% \todo{note}: writing note to ourselves; disappears in the final PDF.
+\DeclareRobustCommand{\todo}[1]{\ifdraftmode\textcolor{red}{\small[TODO: #1]}\fi}
+% \placeholderfig{file}{caption}{label}: inserts the figure if it exists,
+% a framed box otherwise, so the report compiles before results exist.
+\newcommand{\placeholderfig}[4][0.9\linewidth]{%
+  \begin{figure}[t]\centering
+  \IfFileExists{../figures/#2}{\includegraphics[width=#1]{#2}}%
+    {\fbox{\parbox[c][3cm][c]{#1}{\centering\small\texttt{figures/\detokenize{#2}} (not yet produced)}}}%
+  \caption{#3}\label{#4}
+  \end{figure}}
+
+% Notation (course DM1-DM5)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PVsub}{PV-Sub}
+\newcommand{\cls}[1]{\texttt{\detokenize{#1}}} % PlantVillage label, e.g. \cls{Tomato___Early_blight}
+
+% ---------- Title ----------
+\title{\textbf{Data Mining on Leaf Images for Plant Disease Detection}\\[4pt]
+  \large What do leaf images really tell us, and how much of the accuracy is real?}
+\author{Antoine \and Greg \and Minh \and Igor \and Joseph \and Nam\\[6pt]
+  \small Data Mining and Machine Learning II --- Lecturer: Dr.\ N.-Q.\ Doan\\
+  \small University of Science and Technology of Hanoi (USTH)}
+\date{28 December 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_process}
+\input{sections/04_data_analysis}
+\input{sections/05_experiments}
+\input{sections/06_evaluation}
+\input{sections/07_conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+% Appendix only if space allows; the guidelines forbid source code anywhere.
+% \appendix
+% \input{sections/A_appendix}
+
+\end{document}

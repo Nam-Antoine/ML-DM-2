@@ -1,0 +1,30 @@
+% Complexity and running-time table (README §7.3). Required in the report.
+% Measured columns from results/wp5_complexity.csv and results/wp3_timing.csv (T5.8, T3.6).
+% n samples, d features, c classes, K trees or clusters, t iterations, M SOM neurons.
+\begin{table}[t]\centering\footnotesize
+\caption{Theoretical complexity (course formulas where available) and measured running time.
+$n$: samples, $d$: features, $c$: classes, $K$: trees or clusters, $t$: iterations, $M$: SOM neurons.
+\TBD{hardware}.}\label{tab:complexity}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}ll@{}}
+\toprule
+Method & Training & Prediction & Train time & Time/image \\
+\midrule
+kNN & none (stores the data) & $O(n d)$ per query & \TBD{} & \TBD{} \\
+Perceptron & $O(t n d)$ per class & $O(c d)$ & \TBD{} & \TBD{} \\
+Linear SVM & $\approx O(n d)$ per pass & $O(c d)$ & \TBD{} & \TBD{} \\
+Polynomial / Gaussian SVM & $O(n^2 d)$ to $O(n^3)$ & $O(n_{SV} d)$ & \TBD{} & \TBD{} \\
+Decision tree & $O(d\, n \log n)$ & $O(\text{depth})$ & \TBD{} & \TBD{} \\
+Random forest & $\theta(K d\, n \log n)$ (DM5) & $O(K\cdot\text{depth})$ & \TBD{} & \TBD{} \\
+k-means & $\theta(K n t)$ distances (DM3) & $O(K d)$ & \TBD{} & --- \\
+Hierarchical clustering & $O(n^2)$ to $O(n^3)$ (DM3) & --- & \TBD{} & --- \\
+DBSCAN & $O(n^2)$ naive & --- & \TBD{} & --- \\
+SOM & $O(t n M d)$ & --- & \TBD{} & --- \\
+PCA & $O(n d^2 + d^3)$ & $O(p d)$ & \TBD{} & --- \\
+Laplacian score & $O(n^2 d)$ & --- & \TBD{} & --- \\
+Apriori & several passes; grows with frequent itemsets & --- & \TBD{} & --- \\
+GLCM + LBP extraction & $O(\text{pixels})$ per image & --- & --- & \TBD{} \\
+VGG16 features & --- & $\approx$ 15 GFLOPs / image & --- & \TBD{CPU, GPU} \\
+\bottomrule
+\end{tabularx}
+\end{table}

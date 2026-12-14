@@ -1,0 +1,18 @@
+% Course-mapping table (README §3.2). Required in the report (Definition of done).
+% Keep in sync with README §3.2 if the plan changes.
+\begin{table}[t]\centering\footnotesize
+\caption{Mapping between the course lectures and the methods used in this project.}\label{tab:course-mapping}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Lecture & Course content used & Where \\
+\midrule
+DM1 Introduction & KDD steps; data-science pipeline; descriptive vs predictive objectives; association rules, clustering, visualisation, anomaly detection, classification; image classification as content-based retrieval & \cref{sec:method,sec:rules,sec:anomalies,sec:classifiers} \\
+DM2 Data preparation & Cleaning (duplicates, corrupted data), transformation (image $\to$ vector, min-max and z-score normalisation, discretisation), integration, reduction; Euclidean, Manhattan, Chebyshev and cosine similarity & \cref{sec:cleaning,sec:features,sec:rules,sec:classifiers} \\
+DM2.5 Feature extraction and selection & Mean, variance, covariance, Pearson correlation; filters (variance, Laplacian score), wrappers (forward/backward), embedded (L1, random forest); PCA/SVD, t-SNE, VGG16 features & \cref{sec:pca,sec:selection,sec:features} \\
+DM3 Statistics and PCA & Covariance matrix, eigenvectors, the 5 steps of PCA, 80--90\,\% of the variance, reconstruction and compression; SVD for large $d$ & \cref{sec:stats,sec:pca} \\
+DM3 Clustering & Hierarchical (single, complete), DBSCAN, k-means, SOM; internal (intra/inter variance, Davies--Bouldin, Dunn) and external (accuracy, NMI, Rand, Jaccard) validation; clustering for segmentation & \cref{sec:preproc,sec:clustering,sec:anomalies} \\
+DM4 Classification & Overfitting; k-fold cross-validation; kNN; Perceptron; SVM (soft margin, linear, polynomial, Gaussian kernels); confusion matrix, precision, recall, accuracy; ROC and AUC & \cref{sec:protocol,sec:classifiers,sec:roc,sec:lab-field} \\
+DM5 Ensemble models & Voting and the binomial ensemble error; decision trees (entropy, information gain, Gini); random forests and bagging; complexity $\theta(K\,d\,n\log n)$ & \cref{sec:classifiers,sec:selection,sec:complexity} \\
+\bottomrule
+\end{tabularx}
+\end{table}

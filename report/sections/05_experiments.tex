@@ -1,0 +1,37 @@
+% ---------------------------------------------------------------------
+% 5. Experiments - budget 1.5 pages. Task T6.4.
+% Inputs: docs/protocol.md (T5.1, copy it here), docs/sections/05_experiments.md
+%         (Joseph, WP5), results/wp3_timing.csv (T3.6).
+% Guideline covered: experimental protocols, complexity, running time.
+% ---------------------------------------------------------------------
+\section{Experiments}\label{sec:experiments}
+
+\subsection{Experimental protocol}\label{sec:protocol}
+\todo{T6.4: copy docs/protocol.md (T5.1) in prose. Official leaf-grouped split; model selection by
+5-fold \texttt{StratifiedGroupKFold} grouped by \texttt{leaf\_id} (DM4); why not leave-one-out;
+normalisation + optional PCA + classifier in one pipeline; metrics: confusion matrix, precision,
+recall, accuracy, macro-F1 (primary); baselines (majority, chance $=1/38\approx2.6\,\%$);
+hardware, software, seed 42.}
+
+\subsection{Classifiers and ensembles}\label{sec:classifiers}
+\todo{T6.4, WP5 (T5.2--T5.4). kNN (4 distances), Perceptron, SVM (linear, polynomial, Gaussian),
+decision tree (entropy, Gini), random forest, bagging, voting. Results table (CV mean $\pm$ std, test
+macro-F1, times) from results/wp5\_classifiers.csv. Overfitting curves; binomial ensemble error vs real forest error (DM5).
+Feature-set and normalisation ablation.}
+\placeholderfig{fig51_ablation.png}{Feature-set and normalisation ablation. \todo{caption}}{fig:ablation}
+
+\subsection{Healthy vs diseased: ROC analysis}\label{sec:roc}
+\todo{T6.4, WP5 (T5.7). ROC curves of the 4 best classifiers, AUC \res{\TBD{}}{results/wp5\_binary\_roc.csv},
+choice of threshold (a missed disease costs more than a false alarm).}
+\placeholderfig{fig53_roc.png}{ROC curves for healthy vs diseased. \todo{caption}}{fig:roc}
+
+\subsection{Leakage and bias experiments}\label{sec:leakage-bias}
+\todo{T6.4, WP5 (T5.5--T5.6). Random vs leaf-grouped split: macro-F1 gap
+\res{\TBD{gap, 95\,\% CI}}{results/wp5\_leakage.csv}. Background-only accuracy
+\res{\TBD{}}{results/wp5\_bias.csv} vs chance 2.6\,\% and Noyan's 49.0\,\%. Full image vs leaf only;
+VGG16 on color vs grayscale vs segmented.}
+\placeholderfig{fig52_bias.png}{Bias experiments. \todo{caption}}{fig:bias}
+
+\subsection{Complexity and running time}\label{sec:complexity}
+\todo{T6.4, WP5 (T5.8) + T3.6. Introduce \cref{tab:complexity}, then the Pareto front (macro-F1 vs inference time).}
+\input{tables/complexity}

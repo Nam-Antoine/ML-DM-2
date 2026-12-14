@@ -1,0 +1,43 @@
+% ---------------------------------------------------------------------
+% 1. Introduction - budget 0.75 page. Task T6.2 (Nam), based on README §1.
+% Guideline covered: Introduction / Motivation / Contribution.
+% ---------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+
+\subsection{Motivation}\label{sec:motivation}
+\todo{T6.2. Plant diseases and yield loss; expert diagnosis is scarce; leaf-photo diagnosis
+is an image classification problem. PlantVillage \citep{hughes2015,mohanty2016} made it popular:
+CNNs reach a mean F1 of about 0.99. Three reasons this says little about the data:
+(i) the same physical leaf is photographed several times, so random splits leak;
+(ii) lab capture on uniform backgrounds: 8 background pixels give 49\,\% accuracy vs 2.6\,\% chance \citep{noyan2022};
+(iii) accuracy falls to about 31\,\% on images from other sources \citep{mohanty2016}.
+Conclude: understanding what is in the data is a data mining problem.}
+
+\subsection{Problem statement and research questions}\label{sec:rq}
+\todo{T6.2. One paragraph: about 54k RGB single-leaf images labelled by crop and disease; two goals
+(discover and validate disease patterns; measure how much accuracy comes from symptoms vs artefacts).
+Then introduce \cref{tab:rq}.}
+
+\begin{table}[t]\centering\small
+\caption{Research questions, the data mining objective they serve (DM1: understanding = descriptive,
+prediction = predictive) and the sections that answer them.}\label{tab:rq}
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+\# & Question & Objective & Answered in \\
+\midrule
+RQ1 & What is the quality and structure of the data (imbalance, duplicates, leaf groups, image quality, label noise)? & Understanding & \cref{sec:cleaning,sec:stats} \\
+RQ2 & Which visual descriptors (color, texture, shape, lesions, VGG16 features) separate the diseases, and which ones does feature selection keep? & Understanding & \cref{sec:features,sec:selection} \\
+RQ3 & Without labels, do images group by crop species or by disease symptom? Which diseases look alike? & Understanding & \cref{sec:clustering} \\
+RQ4 & Can we mine human-readable rules linking visual patterns to diseases that agree with plant pathology? & Understanding & \cref{sec:rules} \\
+RQ5 & How much do leakage and background or capture bias inflate performance? & Prediction & \cref{sec:leakage-bias} \\
+RQ6 & How well do patterns mined on lab images transfer to field images? & Prediction & \cref{sec:lab-field} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Contributions}\label{sec:contrib}
+\todo{T6.2. Five contributions (README §1.4), one line each, with the section where they appear:
+data-quality audit; feature dictionary of about 125 interpretable descriptors plus HOG and VGG16;
+unsupervised disease map and class association rules; measurement of leakage, background bias and
+lab-to-field shift; benchmark comparison of the course classifiers with complexity and running time.
+End with the scope: no deep network is trained or fine-tuned; VGG16 is a fixed feature extractor.}
