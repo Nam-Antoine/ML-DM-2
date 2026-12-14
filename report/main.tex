@@ -10,9 +10,16 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------- Packages (all in a standard TeX Live / Overleaf install) ----------
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+% Fonts: Vietnamese names (Trần, Hoàng Hải) need the T5 encoding under
+% pdfLaTeX (Overleaf default; package vntex). XeLaTeX/LuaLaTeX use fontspec.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5,T1]{fontenc} % last one (T1) is the default encoding
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}       % Latin Modern by default, covers Vietnamese
+\fi
 \usepackage[margin=2.2cm,headheight=14pt]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -70,6 +77,8 @@
 \newcommand{\cls}[1]{\texttt{\detokenize{#1}}} % PlantVillage label, e.g. \cls{Tomato___Early_blight}
 
 % Title-page member line: \member{Full name}{Student ID}
+% \vn{...}: Vietnamese text; switches to T5 under pdfLaTeX, no-op otherwise.
+\ifPDFTeX\newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}\else\newcommand{\vn}[1]{#1}\fi
 \newcommand{\member}[2]{#1 -- #2\\[3pt]}
 
 \begin{document}
@@ -101,13 +110,12 @@
 
   \begin{center}
     \textbf{Members:}\\[6pt]
-    % TODO(Nam): full names and student IDs of all six members.
-    \member{Antoine \TBD{full name}}{\TBD{ID}}
-    \member{Greg \TBD{full name}}{\TBD{ID}}
-    \member{Minh \TBD{full name}}{\TBD{ID}}
-    \member{Igor \TBD{full name}}{\TBD{ID}}
-    \member{Joseph \TBD{full name}}{\TBD{ID}}
-    \member{Nam \TBD{full name}}{\TBD{ID}}
+    \member{Antoine DUFOSSÉ}{ES.2610020}
+    \member{Igor BELYAEV}{ES.2610010}
+    \member{Grégoire GIBRAT}{ED.2610002}
+    \member{Joseph LALOT}{ED.2610001}
+    \member{\vn{Trần Khoa Nam}}{2410702}
+    \member{\vn{Hoàng Hải Minh}}{2410586}
     \vspace{0.6cm}
     \textbf{Lecturer:} Dr.\ Nhat-Quang Doan\\[1.2cm]
     Hanoi, December 28, 2026
