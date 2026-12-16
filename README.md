@@ -322,7 +322,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   - Build reference masks from the `segmented` version: non-black pixels, then morphological opening and closing.
   - Build your own unsupervised segmentation for color images: **k-means with k = 2** on the Lab colors of the pixels. Use Excess Green (ExG = 2g − r − b) with an Otsu threshold as a baseline.
   - Compute IoU and Dice against the reference on 500 random images.
-  - Use the reference masks on PlantVillage and your own method on PlantDoc, which has no masks. Report its limitations.
+  - Use your own k-means masks on **all** images (PlantVillage and PlantDoc), so that every feature comes from the pixels of the image itself (§2.3, rule 0). The reference masks serve only to measure mask quality (IoU, Dice); they are never an input. Report the limitations.
   *Output:* `results/wp3_segmentation.csv`, `figures/fig32_segmentation.png`.
 - [ ] **T3.3 Lesion detection with a k-means color codebook.**
   - Sample 200,000 leaf pixels from train images of all classes and run **k-means with k = 8** on their Lab values. This gives a "color codebook".
