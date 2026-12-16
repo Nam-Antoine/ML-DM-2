@@ -15,7 +15,7 @@ Best handcrafted macro-F1 \res{\TBD{}}{results/wp5\_classifiers.csv}; best VGG16
 
 \subsection{Comparison with published benchmarks}\label{sec:benchmarks}
 \todo{T6.4. Introduce \cref{tab:benchmark}. Report our result under the same protocol as each paper
-(random split, accuracy) and under our leaf-grouped protocol (macro-F1); the gap between the two is itself
+(random split, accuracy) and under our near-duplicate-grouped protocol (macro-F1); the gap between the two is itself
 a result. We do not expect to beat deep learning: the point is to explain where the accuracy comes from
 and what it costs.}
 \input{tables/benchmark}
@@ -35,7 +35,7 @@ candidates. Complete \cref{tab:errors} with what the results show.}
 \toprule
 Error source & Why it affects the results & Mitigation in this project \\
 \midrule
-Several images of the same leaf & Near-identical images in train and test inflate accuracy & Leaf-grouped split and grouped cross-validation; leakage experiment (\cref{sec:leakage-bias}) \\
+Several images of the same leaf & Near-identical images in train and test inflate accuracy & Near-duplicate-grouped split and grouped cross-validation; leakage experiment (\cref{sec:leakage-bias}) \\
 Uniform lab backgrounds & A model can learn the capture conditions instead of the symptoms & Leaf-only features; background-only test; segmented images \\
 Label noise & Wrong labels lower the measured accuracy and distort rules & Three anomaly detectors and a manual review (\cref{sec:anomalies}) \\
 Similar-looking diseases & Some diseases share the same visual symptoms & Similarity tree vs confusion matrix (\cref{sec:clustering}) \\

@@ -25,12 +25,12 @@ docs/ & Experimental protocol, feature dictionary, literature notes \\
 \todo{Check with Joseph that this matches T5.5 once it has run.}
 
 \begin{algorithm}[h]
-\caption{Leakage experiment: random vs leaf-grouped split (T5.5)}\label{alg:leakage}
+\caption{Leakage experiment: random vs near-duplicate-grouped split (T5.5)}\label{alg:leakage}
 \begin{algorithmic}[1]
-\State Merge the official train and test splits into one set $D$
+\State $D \gets$ cleaned image set; $G \gets$ near-duplicate groups from perceptual hashes (T1.3)
 \For{each seed $s \in \{1,\dots,5\}$}
-  \State $(T_r, V_r) \gets$ random 80/20 split of the images of $D$ \Comment{same leaf may be in both}
-  \State $(T_g, V_g) \gets$ 80/20 split of the \texttt{leaf\_id} values of $D$ \Comment{no shared leaf}
+  \State $(T_r, V_r) \gets$ random 80/20 split of the images of $D$ \Comment{near-duplicates may be in both}
+  \State $(T_g, V_g) \gets$ 80/20 split of the groups $G$ \Comment{no shared group}
   \For{each model $M \in \{$random forest on handcrafted features, kNN on VGG16 features$\}$}
     \State Fit scaler and $M$ on $T_r$; record macro-F1 on $V_r$
     \State Fit scaler and $M$ on $T_g$; record macro-F1 on $V_g$

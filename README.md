@@ -41,7 +41,7 @@
 | Best classifier on handcrafted features (macro-F1, test) | TBD | `results/wp5_classifiers.csv` |
 | Best result on VGG16 features (linear SVM, macro-F1, test) | TBD | `results/wp5_ablation.csv` |
 | Healthy vs diseased: best AUC | TBD | `results/wp5_binary_roc.csv` |
-| Accuracy inflation from leakage (random vs leaf-grouped split) | TBD | `results/wp5_leakage.csv` |
+| Accuracy inflation from leakage (random vs near-duplicate-grouped split) | TBD | `results/wp5_leakage.csv` |
 | Accuracy using background pixels only (chance = 2.6 %) | TBD | `results/wp5_bias.csv` |
 | Lab → field drop (PlantVillage → PlantDoc) | TBD | `results/wp3_lab_to_field.csv` |
 
@@ -72,17 +72,17 @@ The course (DM1) splits data mining into two objectives: **understanding**, with
 
 | # | Question | Objective (DM1) | Main WPs |
 |---|---|---|---|
-| RQ1 | What is the quality and structure of the data (imbalance, duplicates, leaf groups, image quality, label noise)? | Understanding | WP1, WP2 |
+| RQ1 | What is the quality and structure of the data (imbalance, duplicates and near-duplicate groups, image quality, label noise)? | Understanding | WP1, WP2 |
 | RQ2 | Which visual descriptors (color, texture, shape, lesions, VGG16 features) separate the diseases, and which ones does feature selection keep? | Understanding | WP2, WP3, WP4 |
 | RQ3 | Without labels, do images group by crop species or by disease symptom? Which diseases look alike? | Understanding | WP4 |
 | RQ4 | Can we mine human-readable rules that link visual patterns to diseases and agree with plant-pathology knowledge? | Understanding | WP4 |
-| RQ5 | How much do leakage (the same leaf in train and test) and background or capture bias inflate performance? | Prediction | WP2, WP5 |
+| RQ5 | How much do leakage (near-duplicate images in train and test) and background or capture bias inflate performance? | Prediction | WP2, WP5 |
 | RQ6 | How well do patterns mined on lab images transfer to field images? | Prediction | WP2, WP3 |
 | Validation | How do the course's classifiers perform on our features compared with published benchmarks, and at what computational cost? | Prediction | WP5 |
 
 ### 1.4 Expected contributions
 
-1. A reproducible **data-quality audit** of PlantVillage: duplicates, near-duplicates, leaf groups, image-quality outliers and label-noise candidates.
+1. A reproducible **data-quality audit** of PlantVillage: duplicates, near-duplicate groups, image-quality outliers and label-noise candidates.
 2. A **feature dictionary** of about 125 interpretable descriptors (color, texture, shape, lesions), plus HOG and VGG16 features. Filter, wrapper and embedded selection show which descriptors matter.
 3. An unsupervised **disease map**: k-means, hierarchical, DBSCAN and SOM clusterings, a dendrogram of the 38 classes, and **class association rules** that read as "symptom → disease".
 4. A **measurement** of leakage and background bias, and of the **lab → field shift**.
@@ -111,26 +111,19 @@ The course (DM1) splits data mining into two objectives: **understanding**, with
 | Classes | 38 crop–disease classes over 14 crops (26 diseases and 12 healthy classes) |
 | Resolution | 256 × 256, RGB |
 | Versions | `color` (original), `grayscale`, `segmented` (background removed) |
-| Metadata | `label`, `crop`, `disease`, `leaf_id` (ID of the physical leaf) |
-| Official split | 80/20 grouped by leaf: **43,596 train / 10,709 test** |
+| Label | The class label is the folder name (e.g. `Tomato___Early_blight`); `crop` and `disease` are parsed from it |
+| Metadata | The dataset also ships `leaf_id`, a leaf map and official split lists. **We do not use them** (lecturer's rule, §2.3) |
+| Split | Our own 80/20 split built from the images only, with near-duplicate groups kept on one side (T1.6) |
 | License | CC BY-SA 3.0. Cite Hughes & Salathé (2015) and Mohanty et al. (2016). |
 | Size on disk | About 0.8 GB per version |
 
 **Where to get it:**
 
-- **Recommended:** Hugging Face [`mohanty/PlantVillage`](https://huggingface.co/datasets/mohanty/PlantVillage). It includes `leaf_id` and the official split grouped by leaf.
-- Raw folders: [github.com/spMohanty/PlantVillage-Dataset](https://github.com/spMohanty/PlantVillage-Dataset) (`raw/color`, `raw/grayscale`, `raw/segmented`, `leaf_grouping/`).
-- TensorFlow Datasets `plant_village` has **no `leaf_id`**. Do not use it for experiments.
+- **Recommended:** run `python -m src.download_data`. It fetches the image folders from Hugging Face [`mohanty/PlantVillage`](https://huggingface.co/datasets/mohanty/PlantVillage) (`data.zip`, the GitHub `raw/color`, `raw/grayscale`, `raw/segmented` folders).
+- The download also brings `leaf_grouping/` and `splits/`. **Do not use them**: they are metadata (§2.3, rule 0).
+- Do not use TensorFlow Datasets `plant_village`, so that everyone works on the same files.
 
-```python
-from datasets import load_dataset
-
-pv_color = load_dataset("mohanty/PlantVillage", "color")          # also: "grayscale", "segmented"
-print(pv_color)  # train: 43,596 rows | test: 10,709 rows
-# columns: image, label, leaf_id, crop, disease
-```
-
-> ⚠️ **Never split PlantVillage image by image for evaluation.** Several images show the same physical leaf. Use the official split. If you need a custom split, split the unique `leaf_id` values (see "Custom splitting" on the Hugging Face card).
+> ⚠️ **Never split PlantVillage image by image for evaluation.** Several images show the same physical leaf, so near-identical images would land in both train and test. Use the split from T1.6, which keeps each group of near-duplicates (found from the pixels, T1.3) on one side.
 
 ### 2.2 External test set: PlantDoc (field images)
 
@@ -144,11 +137,12 @@ print(pv_color)  # train: 43,596 rows | test: 10,709 rows
 
 ### 2.3 Data rules (apply to everyone)
 
+0. **Lecturer's rule: images only, converted to vectors.** The only inputs are the image pixels and the class label (the folder name). Every image is converted into a vector (raw pixels, handcrafted descriptors, HOG or VGG16 features) before any analysis. **No metadata of any kind** enters an analysis or a model: no `leaf_id`, no leaf map, no provided split lists, no file names or paths, and no `crop` or `disease` column as an input feature. `crop` and `disease`, parsed from the class label, may be used only as targets or to evaluate results (e.g. NMI against crop). File names are used only to open and pair the image files. *(Lecturer's instruction, received 16 Dec 2026.)*
 1. **Images and features are never committed to Git.** `data/` and `features/` are listed in `.gitignore`. Share them through the team's shared Google Drive folder.
-2. **Use one split everywhere:** the official split grouped by leaf. Nothing is ever fitted on test images: no scaler, PCA, feature selection, discretisation bins or rules. Descriptive EDA (WP2) may cover the whole dataset.
+2. **Use one split everywhere:** the image-based 80/20 split from T1.6 (`data/split.csv`), stratified by class, with each near-duplicate group on one side. Cross-validation is grouped the same way. Nothing is ever fitted on test images: no scaler, PCA, feature selection, discretisation bins or rules. Descriptive EDA (WP2) may cover the whole dataset.
 3. **PV-Sub** is a stratified subset of the train split, with at most 300 images per class and seed 42. It is defined once in `data/subset_index.csv` (T1.6). Use it for the costly algorithms: t-SNE, hierarchical clustering, DBSCAN, SOM, Laplacian score, wrapper selection and kernel-SVM tuning.
 4. Use **seed 42** everywhere. The class order is the alphabetical label order defined in `src/config.py`.
-5. Every image is identified by the `image_id` in `data/metadata.csv`, and every feature file is keyed by `image_id`.
+5. Every image is identified by the `image_id` in `data/metadata.csv` (the image index of T1.1; despite its name it holds no metadata beyond the label), and every feature file is keyed by `image_id`.
 
 ---
 
@@ -169,7 +163,7 @@ flowchart LR
 
 | KDD stage | Techniques used | WP |
 |---|---|---|
-| Selection | Dataset choice, metadata table, external field set | WP1 |
+| Selection | Dataset choice, image index, external field set | WP1 |
 | Preprocessing | Data cleaning (corrupted files, duplicates by perceptual hashing, quality profiling), data integration (PlantDoc mapping), color spaces, CLAHE, leaf and lesion segmentation by k-means | WP1, WP3 |
 | Transformation | Image → vector: color moments, histograms and k-means color codebook, GLCM (Haralick), LBP, shape and Hu moments, lesion descriptors, HOG, VGG16 features; normalisation; discretisation | WP3, WP4, WP5 |
 | Data mining | Mean, variance, covariance, Pearson correlation; PCA and SVD; t-SNE; filters (variance, Laplacian score), wrappers (forward/backward search), embedded selection (L1, random forest); k-means, hierarchical clustering, DBSCAN, SOM; Apriori class association rules; anomaly detection | WP2, WP4, WP1 |
@@ -229,18 +223,19 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 *Goal: know exactly what is in the data (RQ1) and produce the clean index that every other WP uses. Course: DM2 (cleaning, integration), DM1 (anomaly detection).*
 
-- [ ] **T1.1 Metadata table.** One row per image with these columns: `image_id`, paths for color, grayscale and segmented, `label`, `crop`, `disease`, `is_healthy`, `leaf_id`, `split`, `width`, `height`, `channels`, `file_size`. Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
+- [ ] **T1.1 Image index.** One row per image with these columns: `image_id`, paths for color, grayscale and segmented, `label` (folder name), `crop`, `disease` and `is_healthy` (parsed from the label), `width`, `height`, `channels`, `file_size`. **No `leaf_id` and no provided split** (§2.3, rule 0). Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
   *Output:* `data/metadata.csv`.
 - [ ] **T1.2 Integrity checks.** Look for unreadable files, wrong sizes and non-RGB images. Check that every color image has a grayscale and a segmented twin. Pair the versions by identifier or file name. If the Hugging Face configs cannot be paired image by image, use the GitHub `raw/` folders and pair by file-name stem.
   *Output:* `results/wp1_integrity.csv`.
 - [ ] **T1.3 Duplicates and near-duplicates.**
   - Use MD5 to find exact duplicates.
   - Use perceptual hashes (pHash and dHash, 64-bit, `imagehash`) to find near-duplicates, with a Hamming distance ≤ *t*. Calibrate *t* by checking 50 pairs by eye.
-  - Sort every pair into one of four groups: same class and same leaf; same class and different leaf; **different class (label conflict)**; **different split (train/test leakage)**.
+  - Sort every pair into two groups: same class (near-duplicate); **different class (label conflict)**.
+  - Merge the near-duplicate pairs into **near-duplicate groups** (connected components of the pair graph). T1.6 uses these groups to build the split.
   - Make a figure that shows example pairs.
   *Output:* `results/wp1_duplicates.csv`, `figures/fig11_duplicates.png`.
-- [ ] **T1.4 Leaf-group analysis.** Plot the number of images per `leaf_id`, by class. Report the share of images that belong to a multi-image leaf, and the share of near-duplicate pairs explained by a shared `leaf_id`.
-  *Output:* `results/wp1_leaf_groups.csv`, `figures/fig12_leaf_groups.png`.
+- [ ] **T1.4 Near-duplicate group analysis.** Plot the size of the near-duplicate groups (T1.3), by class. Report the share of images that belong to a group of 2 or more, and how the groups change with the threshold *t*.
+  *Output:* `results/wp1_dup_groups.csv`, `figures/fig12_dup_groups.png`.
 - [ ] **T1.5 Image-quality profiling.**
   - Compute per image: brightness, RMS contrast, sharpness (variance of the Laplacian), mean saturation, and the share of leaf pixels (from the segmented mask).
   - Flag values below the 1st or above the 99th percentile and inspect 30 of them.
@@ -248,8 +243,9 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 - [ ] **T1.6 Cleaning and subsets.**
   - Write down the cleaning rules. For example: drop corrupted files, drop images in a label conflict, keep one copy of each exact duplicate within a class.
   - Apply them to produce `data/clean_index.csv` and a cleaning log (rule → number of images removed).
+  - Build the **image-based split**: 80/20, stratified by class, seed 42, with each near-duplicate group (T1.4) on one side (`StratifiedGroupKFold` with the groups). It replaces the official split, which we do not use.
   - Draw PV-Sub (§2.3) from the cleaned train split.
-  *Output:* `data/clean_index.csv`, `data/subset_index.csv`, `results/wp1_cleaning_log.csv`.
+  *Output:* `data/clean_index.csv`, `data/split.csv`, `data/subset_index.csv`, `results/wp1_cleaning_log.csv`.
   *Done when* Minh has confirmed that it filters the feature tables correctly. This is milestone **M1a**.
 - [ ] **T1.7 PlantDoc preparation (data integration, DM2).**
   - Download PlantDoc and run the integrity checks.
@@ -375,7 +371,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   - **Filters (unsupervised):**
     - variance, computed after min-max scaling so that units do not matter;
     - **Laplacian score**, implemented from the course formula (kNN graph with k = 5, heat kernel), on PV-Sub.
-  - **Wrappers:** sequential **forward** and **backward** search (`SequentialFeatureSelector`) with kNN (k = 5), 5-fold CV grouped by leaf, on PV-Sub, up to 20 features.
+  - **Wrappers:** sequential **forward** and **backward** search (`SequentialFeatureSelector`) with kNN (k = 5), 5-fold CV grouped by near-duplicate group, on PV-Sub, up to 20 features.
   - **Embedded:**
     - random forest importance (information gain and Gini, DM5);
     - an **L1-regularised** linear SVM (features whose weight is pushed to zero are dropped).
@@ -409,7 +405,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   - With Joseph, take the confusion matrix from T5.11 and compute the Spearman correlation between centroid distance and confusion rate. Classes that look alike should be confused more often.
   *Output:* `figures/fig44_dendrogram.png`, `results/wp4_similarity_vs_confusion.csv`.
 - [ ] **T4.6 Class association rules (DM1).**
-  - **Transactions:** discretise interpretable descriptors into tertiles (Low/Med/High). This is the discretisation step of DM2, and the bins come from train quantiles only. Descriptors: yellow ratio, brown ratio, lesion ratio, lesion count, mean hue, mean saturation, GLCM contrast and homogeneity, LBP entropy, circularity. Add the items `crop=…` and `class=…`.
+  - **Transactions:** discretise interpretable descriptors into tertiles (Low/Med/High). This is the discretisation step of DM2, and the bins come from train quantiles only. Descriptors: yellow ratio, brown ratio, lesion ratio, lesion count, mean hue, mean saturation, GLCM contrast and homogeneity, LBP entropy, circularity. Add the item `class=…`, used only as the consequent. Do not add `crop=…` as an item: the crop is not an input (§2.3, rule 0).
   - **Mining:** run **Apriori** (`mlxtend`) **per crop**, with min support = 2 % of the crop's transactions, confidence ≥ 0.6, lift ≥ 1.5 and at most 3 items in the antecedent. Keep only rules whose consequent is a class (class association rules) or `healthy=yes/no`.
   - **Evaluation:** report the top 3 rules per disease by lift, then their support and confidence on the **test** split (stability), plus coverage and accuracy.
   *Output:* `results/wp4_rules.csv`, `results/wp4_rules_test.csv`.
@@ -422,7 +418,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 *Goal: measure with the course classifiers what the mined data contains, quantify leakage and bias (RQ5), and compare with published benchmarks, including complexity and running time. Course: DM4 Classification, DM5 Ensemble models, DM2 normalisation and similarity.*
 
 - [ ] **T5.1 Experimental protocol** `docs/protocol.md`, written **before** running anything:
-  - Use the official split. Select models by **5-fold cross-validation** (DM4) on train, grouped by `leaf_id` (`StratifiedGroupKFold`). Explain why leave-one-out is not used (n ≈ 43k fits).
+  - Use the image-based split (T1.6). Select models by **5-fold cross-validation** (DM4) on train, grouped by near-duplicate group (`StratifiedGroupKFold`). Explain why leave-one-out is not used (n ≈ 43k fits).
   - Put the normalisation, optional PCA and classifier in one `Pipeline` so that nothing leaks across folds.
   - Metrics: confusion matrix, precision, recall and accuracy (DM4), plus **macro-F1 (primary)**: the harmonic mean of precision and recall, averaged over classes, as in the benchmark papers.
   - Record the hardware and software, and use seed 42.
@@ -456,7 +452,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   *Output:* `results/wp5_ablation.csv`, `figures/fig51_ablation.png`.
 - [ ] **T5.5 Leakage experiment.**
   - Merge train and test.
-  - Compare a **random image-level 80/20 split** with a **leaf-grouped 80/20 split**, over 5 seeds each.
+  - Compare a **random image-level 80/20 split** with a **near-duplicate-grouped 80/20 split**, over 5 seeds each.
   - Models: random forest on handcrafted features and kNN on VGG16 features. kNN is the most sensitive to near-duplicates.
   - Report the macro-F1 gap with a 95 % confidence interval.
   *Output:* `results/wp5_leakage.csv`.
@@ -555,7 +551,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 **Lab sessions with the lecturer (2 × 4 h):** if the sessions are fixed on other dates, keep the same agendas.
 
-- **Session 1** (ideally 15–16 Dec). Agenda: validate the scope, the research questions and the course mapping (§3.2); show the data audit (duplicates, leaf groups) and the first statistics; ask about the expected report format and benchmark comparison; work together on T3.4 and T1.8.
+- **Session 1** (ideally 15–16 Dec). Agenda: validate the scope, the research questions and the course mapping (§3.2); show the data audit (duplicates, near-duplicate groups) and the first statistics; ask about the expected report format and benchmark comparison; work together on T3.4 and T1.8.
 - **Session 2** (ideally Mon 21 Dec, before the results freeze). Agenda: show the feature selection, clustering and classification results (T4.1–T4.3, T5.3–T5.6); get feedback **before the results freeze**; work together on the ROC analysis (T5.7) and the rule mining (T4.6).
 
 **Dependencies:**
@@ -652,7 +648,8 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 │   └── plantdoc_mapping.csv   # PlantDoc -> PlantVillage class mapping (versioned)
 ├── data/                      # NOT versioned, shared via Google Drive
 │   ├── raw/                   # plantvillage/{color,grayscale,segmented}, plantdoc/
-│   ├── metadata.csv
+│   ├── metadata.csv           # image index (T1.1): image_id, paths, label; no metadata columns
+│   ├── split.csv              # image-based 80/20 split (T1.6)
 │   ├── clean_index.csv
 │   └── subset_index.csv       # PV-Sub
 ├── features/                  # NOT versioned, shared via Google Drive
@@ -769,7 +766,7 @@ The report must be **at least 6 pages, with no source code**. The target is abou
 | 1 | Title, team, problem statement | Nam | 0:20 |
 | 2 | Motivation: the "99 % accuracy" problem, research questions, course methods used | Nam | 1:10 |
 | 3 | Data and KDD pipeline | Antoine | 0:50 |
-| 4 | Data cleaning: duplicates, leaf groups, label noise | Antoine | 0:50 |
+| 4 | Data cleaning: duplicates, near-duplicate groups, label noise | Antoine | 0:50 |
 | 5 | Statistics and PCA: imbalance, correlations, eigenleaves | Greg | 1:00 |
 | 6 | Lab vs field shift | Greg | 0:40 |
 | 7 | From image to vector: segmentation by k-means, features, VGG16, cost | Minh | 1:00 |
