@@ -6,25 +6,66 @@
 \section{Background and related work}\label{sec:background}
 
 \subsection{Data mining and the KDD process}\label{sec:kdd}
-\todo{T6.3. KDD steps \citep{fayyad1996} as in DM1: selection, preprocessing, transformation,
-data mining, interpretation/evaluation. Descriptive vs predictive objectives. Data preparation
-(DM2): cleaning, integration, transformation, reduction. Cite the lectures \citep{doan2026}.}
+Data mining is one step of \emph{knowledge discovery in databases} (KDD), which
+\citet{fayyad1996} define as the non-trivial process of identifying valid, novel, potentially
+useful and ultimately understandable patterns in data. The process has five stages: selection of
+the data, preprocessing (cleaning and integration), transformation into a form suitable for
+mining, data mining itself, and interpretation and evaluation of the patterns found
+\citep{fayyad1996,doan2026}. The course distinguishes two objectives: \emph{descriptive} methods
+(statistics, clustering, association rules, anomaly detection) help to understand the data, while
+\emph{predictive} methods (classification) learn to assign new objects to known classes.
+Before mining, the data must be prepared: cleaned of duplicates and corrupted records, transformed
+(normalisation, discretisation) and reduced, for example by PCA or feature selection \citep{doan2026}.
+This project follows these stages in order (\cref{sec:method}).
 
 \subsection{Image classification}\label{sec:imgclass}
-\todo{T6.3. General problem: image $\to$ vector $\to$ classifier. Two families:
-(a) handcrafted descriptors: color moments and histograms, GLCM/Haralick \citep{haralick1973},
-LBP \citep{ojala2002}, HOG \citep{dalal2005}, shape moments; then a classical classifier
-(kNN, SVM \citep{cortes1995}, random forest \citep{breiman2001});
-(b) CNN features: VGG16 \citep{simonyan2015} used as a fixed extractor (DM2.5) vs end-to-end training.
-Image classification as content-based retrieval (DM1). Mention standard benchmarks (MNIST, COIL-20)
-from the topic sheet in one sentence.}
+An image classifier assigns a label to an image. A color image of $256\times256$ pixels is a
+grid of $256\times256\times3$ intensity values, so the first step is always to convert it into a
+vector $\mathbf{x}\in\R^d$ that the mining algorithms can use. Three kinds of vectors are common.
+
+\textbf{Raw pixels.} The image is resized and flattened into one long vector. This is the
+representation behind classic benchmarks such as MNIST, $28\times28$ handwritten digits
+\citep{lecun1998}, and COIL-20, images of 20 objects under different rotations \citep{nene1996}.
+Its dimension is high and neighbouring values are strongly correlated, which is why PCA is often
+applied first: the principal components of face or object images give a compact representation
+that keeps most of the variance \citep{doan2026}.
+
+\textbf{Handcrafted descriptors.} Each value of the vector measures a property chosen by a
+human: color statistics and histograms; texture, through the grey-level co-occurrence matrix of
+\citet{haralick1973} or local binary patterns \citep{ojala2002}; shape, through region and moment
+descriptors; and local gradient orientation, through HOG \citep{dalal2005}. These vectors are
+short and interpretable, and they are classified with methods such as kNN, support vector
+machines \citep{cortes1995} or random forests \citep{breiman2001}.
+
+\textbf{Learned features.} A convolutional neural network learns the features and the classifier
+together from the pixels; since \citet{krizhevsky2012}, such networks dominate image
+classification benchmarks. A network trained on a large dataset such as ImageNet can also be
+used without any further training as a \emph{feature extractor}: the activations of its last
+convolutional layers form a generic vector for any new image. We use VGG16 \citep{simonyan2015}
+in this way, which keeps the project within the methods of the course.
 
 \subsection{Plant disease detection}\label{sec:plant}
-\todo{T6.3. PlantVillage \citep{hughes2015}; Mohanty et al.\ \citep{mohanty2016} (GoogLeNet,
-color/grayscale/segmented, F1 0.993); classical ML vs deep learning on tomato \citep{tan2021}
-(SVM 91.0\,\% vs ResNet34 99.7\,\%); PlantDoc field images \citep{singh2020}.}
+\citet{hughes2015} released PlantVillage, an open collection of leaf images photographed in a
+laboratory, to support automatic disease diagnosis. \citet{mohanty2016} trained AlexNet and
+GoogLeNet on its 54{,}306 images (14 crops, 26 diseases, 38 classes), both from scratch and by
+transfer learning from ImageNet. Their best model reached an accuracy of 99.35\,\% and a mean F1
+score of 0.9934 on the color images; the scores on grayscale and segmented (background removed)
+versions were slightly lower. On tomato leaves, \citet{tan2021} compared classical methods on
+color and GLCM features with deep networks: an SVM reached 91.0\,\%, against 99.7\,\% for ResNet34.
+Field images are harder. PlantDoc \citep{singh2020} gathers 2{,}598 images from the internet,
+covering 13 species and 27 classes, with cluttered backgrounds and several leaves per image.
+Its authors show that models trained on PlantVillage perform poorly on such images, and that
+training on field images reduces the error by up to 31\,\%.
 
 \subsection{Dataset bias and leakage}\label{sec:bias}
-\todo{T6.3. Noyan \citep{noyan2022}: background-only model, 49\,\% accuracy. Leakage from
-multiple images of the same leaf; why grouped splits matter. The lab-to-field gap.
-Position our work: we measure these effects with data mining tools instead of chasing accuracy.}
+A high score on a test set measures a method only if the test set is independent of the training
+set and similar to real use. PlantVillage meets neither condition well. Several images show the
+same leaf, so a random split places near-copies of training images in the test set; the score then
+partly measures recognition of already seen images. The capture conditions also differ between
+classes: \citet{noyan2022} trained a model on only 8 background pixels per image, which contain no
+leaf at all, and reached 49.0\,\% accuracy where chance is 2.6\,\%. Finally, the accuracy of the
+best PlantVillage model falls to about 31\,\% on images from other sources \citep{mohanty2016}.
+These studies show the problem but rely on deep networks. Our project measures the same effects
+with the descriptive and predictive methods of the course, using only vectors computed from the
+images: near-duplicates are found by comparing pixel content, and the contribution of the
+background is measured by comparing features of the whole image with features of the leaf alone.
