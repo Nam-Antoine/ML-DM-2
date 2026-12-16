@@ -142,7 +142,7 @@ The course (DM1) splits data mining into two objectives: **understanding**, with
 2. **Use one split everywhere:** the image-based 80/20 split from T1.6 (`data/split.csv`), stratified by class, with each near-duplicate group on one side. Cross-validation is grouped the same way. Nothing is ever fitted on test images: no scaler, PCA, feature selection, discretisation bins or rules. Descriptive EDA (WP2) may cover the whole dataset.
 3. **PV-Sub** is a stratified subset of the train split, with at most 300 images per class and seed 42. It is defined once in `data/subset_index.csv` (T1.6). Use it for the costly algorithms: t-SNE, hierarchical clustering, DBSCAN, SOM, Laplacian score, wrapper selection and kernel-SVM tuning.
 4. Use **seed 42** everywhere. The class order is the alphabetical label order defined in `src/config.py`.
-5. Every image is identified by the `image_id` in `data/metadata.csv` (the image index of T1.1; despite its name it holds no metadata beyond the label), and every feature file is keyed by `image_id`.
+5. **Rows are aligned by row number, never by file name.** Image *i* is row *i* of the image index `data/metadata.csv` (T1.1), and row *i* of every feature file is the same image. `image_id` is this row number (0, 1, 2, …). Do not use file paths or file names as an index or a key, and never use the row number as a feature.
 
 ---
 
@@ -223,7 +223,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 *Goal: know exactly what is in the data (RQ1) and produce the clean index that every other WP uses. Course: DM2 (cleaning, integration), DM1 (anomaly detection).*
 
-- [ ] **T1.1 Image index.** One row per image with these columns: `image_id`, paths for color, grayscale and segmented, `label` (folder name), `crop`, `disease` and `is_healthy` (parsed from the label), `width`, `height`, `channels`, `file_size`. **No `leaf_id` and no provided split** (§2.3, rule 0). Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
+- [ ] **T1.1 Image index.** One row per image, in a fixed order (sorted by class, then by file), with these columns: `image_id` (the row number, §2.3 rule 5), paths for color, grayscale and segmented, `label` (folder name), `crop`, `disease` and `is_healthy` (parsed from the label), `width`, `height`, `channels`, `file_size`. **No `leaf_id` and no provided split** (§2.3, rule 0). Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
   *Output:* `data/metadata.csv`.
 - [ ] **T1.2 Integrity checks.** Look for unreadable files, wrong sizes and non-RGB images. Check that every color image has a grayscale and a segmented twin. Pair the versions by identifier or file name. If the Hugging Face configs cannot be paired image by image, use the GitHub `raw/` folders and pair by file-name stem.
   *Output:* `results/wp1_integrity.csv`.
@@ -341,7 +341,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   | Gradient | `hog_` | HOG on 128×128 gray images (9 orientations, 16×16 cells, 2×2 blocks), stored raw. SVD is fitted later inside the pipelines (T4.2). | 1,764 |
 
   Run the extraction in parallel (`joblib`). Remove constant columns and check that there are no NaN or inf values.
-  *Output:* `features/hc_full.parquet`, `features/hc_leaf.parquet`, `features/hog.npy` (float16), all keyed by `image_id`.
+  *Output:* `features/hc_full.parquet`, `features/hc_leaf.parquet`, `features/hog.npy` (float16), all in the row order of the image index (row *i* = image *i*).
 - [ ] **T3.5 VGG16 features** *(feature extraction as in DM2.5, no training)*.
   - Use VGG16 with ImageNet weights (`torchvision`). Keep the **512-d** global-average-pooled output of the last convolutional block.
   - Compute the features for the **color**, **grayscale** (channel repeated 3 times) and **segmented** versions, and for PlantDoc. Run this on the Colab GPU.
@@ -539,7 +539,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 **How this schedule holds:**
 
-- Minh does not wait for the clean index. Features and VGG16 features are extracted for **all** images right after M0, and the clean index (M1a) then only filters rows by `image_id`.
+- Minh does not wait for the clean index. Features and VGG16 features are extracted for **all** images right after M0, and the clean index (M1a) then only filters rows by row number (`image_id`).
 - Nam writes the introduction, related work (T6.2–T6.3) and protocol sections during phases 1–3, not at the end.
 - If a milestone slips by more than one day, these tasks move to "future work", in this order:
   1. T4.4 (clustering within a crop);
@@ -648,7 +648,7 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 │   └── plantdoc_mapping.csv   # PlantDoc -> PlantVillage class mapping (versioned)
 ├── data/                      # NOT versioned, shared via Google Drive
 │   ├── raw/                   # plantvillage/{color,grayscale,segmented}, plantdoc/
-│   ├── metadata.csv           # image index (T1.1): image_id, paths, label; no metadata columns
+│   ├── metadata.csv           # image index (T1.1): row number, paths to open files, label
 │   ├── split.csv              # image-based 80/20 split (T1.6)
 │   ├── clean_index.csv
 │   └── subset_index.csv       # PV-Sub
@@ -721,7 +721,7 @@ jupyter lab                          # run notebooks 00 → 13 in order
 - **Notebooks:** "Restart & Run All" must pass before a merge. Reusable code goes into `src/`, not into notebooks.
 - **Results:** one CSV or JSON file per result, named `results/wp<k>_<name>.csv`, holding the raw numbers. Every number in the report must be traceable to one of these files.
 - **Figures:** `figures/fig<WP><n>_<name>.png`, 300 dpi, made with `src/plotting.py`, English labels, axis units, readable at single-column width.
-- **Naming:** use the PlantVillage class labels exactly (e.g. `Tomato___Early_blight`), keyed by `image_id`.
+- **Naming:** use the PlantVillage class labels exactly (e.g. `Tomato___Early_blight`), in the row order of the image index.
 - **Course formulas:** when the course gives a formula (NMI, Dunn, Laplacian score, entropy), implement that formula and cite the lecture in the code comment.
 
 ### 8.4 Section brief template
