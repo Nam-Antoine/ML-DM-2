@@ -213,3 +213,48 @@ def test_roc_positive_class_is_diseased(classified_env):
     dirs, _ = classified_env
     auc = wp5_experiments.run_roc(_quick(dirs), models=["forest"])
     assert auc["auc"].iloc[0] > 0.5  # scores rank diseased leaves above healthy ones
+
+
+# --- Task 10: T5.8, T5.9 ------------------------------------------------------------------------
+
+def test_pareto_front():
+    f1, t = np.array([0.9, 0.8, 0.95, 0.7]), np.array([10, 5, 50, 20])
+    assert wp5_experiments.pareto_front(f1, t).tolist() == [True, True, True, False]
+
+
+def test_complexity_without_wp3_timing(classified_env):
+    dirs, out = classified_env
+    df = wp5_experiments.run_complexity(_quick(dirs))
+    assert set(MODELS) <= set(df.model)
+    assert df.extraction_ms_per_image.isna().all() and df.train_complexity.notna().all()
+    assert df.set_index("model").loc["forest", "train_complexity"].startswith("θ(K·d·n log n)")
+    assert (out.results / "wp5_complexity.csv").exists() and (out.figures / "fig54_pareto.png").exists()
+
+
+def test_complexity_adds_wp3_extraction_time(classified_env):
+    dirs, out = classified_env
+    pd.DataFrame({"feature_family": ["handcrafted", "full_pixels64"], "median_seconds_per_image": [0.02, 0.001]}
+                 ).to_csv(out.results / "wp3_timing.csv", index=False)
+    df = wp5_experiments.run_complexity(_quick(dirs)).set_index("model")
+    assert df.loc["knn", "extraction_ms_per_image"] == pytest.approx(20.0)
+    assert df.loc["knn", "total_ms_per_image"] == pytest.approx(20.0 + df.loc["knn", "infer_ms_per_image"])
+
+
+def test_benchmark_tomato_subset_has_ten_classes(classified_env):
+    dirs, out = classified_env
+    df = wp5_experiments.run_benchmark(_quick(dirs))
+    tomato = pd.read_csv(out.results / "wp5_benchmark_tomato.csv")
+    assert (tomato.n_classes == 10).all() and set(tomato.feature_set) == {"hc_leaf", "vgg16_color"}
+    assert len(df) == len(wp5_experiments.PUBLISHED)
+    assert df.loc[df.source.str.startswith("Tan"), "ours"].notna().all()
+    assert df.loc[df.setting.str.contains("color, 80-20"), "ours"].isna().all()  # wp5_bias.csv not there yet
+
+
+def test_benchmark_reads_bias_results(classified_env):
+    dirs, out = classified_env
+    pd.DataFrame({"part": ["a", "b"], "feature_set": ["background", "vgg16_color"], "model": ["forest", "linear_svm"],
+                  "test_macro_f1": [0.3, 0.97], "test_accuracy": [0.41, 0.98]}
+                 ).to_csv(out.results / "wp5_bias.csv", index=False)
+    df = wp5_experiments.run_benchmark(_quick(dirs))
+    assert df.loc[df.source.str.startswith("Noyan"), "ours"].iloc[0] == pytest.approx(0.41)
+    assert df.loc[df.setting.str.contains("color, 80-20"), "ours"].iloc[0] == pytest.approx(0.97)

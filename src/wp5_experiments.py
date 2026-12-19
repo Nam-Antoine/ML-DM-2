@@ -20,7 +20,7 @@ from sklearn.model_selection import cross_val_score, train_test_split, validatio
 
 import src.config as config
 import src.plotting as plotting
-from src.config import DATA, FEATURES, SEED
+from src.config import CLASSES, DATA, FEATURES, SEED
 from src.io_utils import save_results
 from src.wp5_data import FeatureAlignmentError, Split, is_healthy, load_features, load_labels, load_pv_sub, load_split
 from src.wp5_eval import (
@@ -522,4 +522,139 @@ def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float =
     df = pd.DataFrame(summary)
     save_wp5(df, "wp5_binary_auc", ctx.version)
     savefig_wp5(fig, "fig53_roc", ctx.version)
+    return df.assign(split_version=ctx.version)
+
+
+# --- T5.8 ---------------------------------------------------------------------------------------
+
+# Theoretical complexity (README §7.3; course formulas where it gives them). n samples, d features,
+# c classes, K trees, t iterations, n_SV support vectors.
+COMPLEXITY: dict[str, tuple[str, str]] = {
+    "majority": ("O(n)", "O(1)"),
+    "stratified": ("O(n)", "O(1)"),
+    "knn": ("none (stores the data)", "O(n·d) per query"),
+    "perceptron": ("O(t·n·d) per class", "O(c·d)"),
+    "linear_svm": ("about O(n·d) per pass", "O(c·d)"),
+    "poly_svm": ("O(n²·d) to O(n³)", "O(n_SV·d)"),
+    "rbf_svm": ("O(n²·d) to O(n³)", "O(n_SV·d)"),
+    "tree": ("O(d·n log n)", "O(depth)"),
+    "forest": ("θ(K·d·n log n) (course, DM5)", "O(K·depth)"),
+    "bagging": ("θ(K·d·n log n) (course, DM5)", "O(K·depth)"),
+    "voting": ("sum of its 3 members", "sum of its 3 members"),
+}
+
+
+def pareto_front(f1: np.ndarray, time_ms: np.ndarray) -> np.ndarray:
+    """True for points that no other point beats on both macro-F1 (higher) and time (lower)."""
+    f1, time_ms = np.asarray(f1, dtype=float), np.asarray(time_ms, dtype=float)
+    better_or_equal = (f1[None, :] >= f1[:, None]) & (time_ms[None, :] <= time_ms[:, None])
+    strictly = (f1[None, :] > f1[:, None]) | (time_ms[None, :] < time_ms[:, None])
+    return ~(better_or_equal & strictly).any(axis=1)
+
+
+def _extraction_ms() -> float:
+    """Median handcrafted extraction time per image (ms) from results/wp3_timing.csv (Minh, T3.6), or NaN."""
+    path = config.RESULTS / "wp3_timing.csv"
+    if not path.exists():
+        return float("nan")
+    timing = pd.read_csv(path)
+    row = timing[timing["feature_family"] == "handcrafted"]
+    return float(row["median_seconds_per_image"].iloc[0] * 1000) if len(row) else float("nan")
+
+
+def run_complexity(cfg: RunConfig) -> pd.DataFrame:
+    """T5.8: theoretical complexity, measured training and inference times, and the macro-F1 vs time Pareto front."""
+    ctx = load_context(cfg)
+    clf = read_wp5("wp5_classifiers", ctx.version)
+    extraction = _extraction_ms()
+    df = pd.DataFrame({
+        "model": clf["model"],
+        "train_complexity": [COMPLEXITY[m][0] for m in clf["model"]],
+        "predict_complexity": [COMPLEXITY[m][1] for m in clf["model"]],
+        "test_macro_f1": clf["test_macro_f1"],
+        "train_time_s": clf["train_time_s"],
+        "infer_ms_per_image": clf["infer_ms_per_image"],
+        "extraction_ms_per_image": extraction,
+        "total_ms_per_image": clf["infer_ms_per_image"] + extraction,
+    })
+    time_axis = df["infer_ms_per_image"] if np.isnan(extraction) else df["total_ms_per_image"]
+    df["pareto"] = pareto_front(df["test_macro_f1"], time_axis)
+    save_wp5(df, "wp5_complexity", ctx.version)
+
+    fig, ax = plt.subplots(figsize=(3.5, 3))
+    ax.scatter(time_axis, df["test_macro_f1"], color="C0")
+    front = df[df["pareto"]].assign(t=time_axis[df["pareto"]]).sort_values("t")
+    ax.plot(front["t"], front["test_macro_f1"], color="C3", label="Pareto front")
+    for model, t, f1 in zip(df["model"], time_axis, df["test_macro_f1"]):
+        ax.annotate(model, (t, f1), fontsize=6, xytext=(2, 2), textcoords="offset points")
+    ax.set_xscale("log")
+    label = "inference" if np.isnan(extraction) else "extraction + inference"
+    ax.set(xlabel=f"{label} time per image (ms)", ylabel="macro-F1 (test)")
+    ax.legend()
+    savefig_wp5(fig, "fig54_pareto", ctx.version)
+    return df.assign(split_version=ctx.version)
+
+
+# --- T5.9 ---------------------------------------------------------------------------------------
+
+# README §7.2. "ours" says where our comparable number comes from: (results file, row filter, column).
+PUBLISHED = [
+    {"source": "Mohanty et al. (2016)", "setting": "GoogLeNet, transfer learning, color, 80-20", "metric": "f1",
+     "published": 0.9934, "ours": ("wp5_bias", {"feature_set": "vgg16_color"}, "test_macro_f1")},
+    {"source": "Mohanty et al. (2016)", "setting": "GoogLeNet, transfer learning, grayscale, 80-20", "metric": "f1",
+     "published": 0.9800, "ours": ("wp5_bias", {"feature_set": "vgg16_gray"}, "test_macro_f1")},
+    {"source": "Mohanty et al. (2016)", "setting": "GoogLeNet, transfer learning, segmented, 80-20", "metric": "f1",
+     "published": 0.9925, "ours": ("wp5_bias", {"feature_set": "vgg16_segmented"}, "test_macro_f1")},
+    {"source": "Mohanty et al. (2016)", "setting": "best model tested on internet images", "metric": "accuracy",
+     "published": 0.314, "ours": ("wp3_lab_to_field", {}, "accuracy")},
+    {"source": "Noyan (2022)", "setting": "8 background pixels only (chance 0.026)", "metric": "accuracy",
+     "published": 0.49, "ours": ("wp5_bias", {"part": "a"}, "test_accuracy")},
+    {"source": "Tan et al. (2021)", "setting": "SVM on color + GLCM, PlantVillage tomato (10 classes)",
+     "metric": "accuracy", "published": 0.910, "ours": ("wp5_benchmark_tomato", {"feature_set": "hc_leaf"}, "test_accuracy")},
+    {"source": "Tan et al. (2021)", "setting": "ResNet34, PlantVillage tomato (10 classes)", "metric": "accuracy",
+     "published": 0.997, "ours": ("wp5_benchmark_tomato", {"feature_set": "vgg16_color"}, "test_accuracy")},
+]
+
+
+def _lookup(name: str, version: str, where: dict, column: str) -> float:
+    """One number from one of our results files, or NaN if the file or the row is not there yet."""
+    folder = config.RESULTS if name.startswith("wp3") else results_dir(version)
+    path = folder / f"{name}.csv"
+    if not path.exists():
+        return float("nan")
+    df = pd.read_csv(path)
+    for key, value in where.items():
+        df = df[df[key] == value]
+    return float(df[column].iloc[0]) if len(df) and column in df else float("nan")
+
+
+def run_benchmark(cfg: RunConfig) -> pd.DataFrame:
+    """T5.9: published numbers next to ours; the tomato subset (10 classes) is rerun for a like-for-like comparison."""
+    ctx = load_context(cfg)
+    params = classifier_params(ctx.version)
+    tomato_ids = [i for i, c in enumerate(CLASSES) if c.startswith("Tomato___")]
+    is_tomato = np.isin(ctx.y, tomato_ids)
+    best_model = best_models(1, ctx.version)[0][0]
+    tomato = []
+    for feature_set, model in (("hc_leaf", best_model), ("vgg16_color", "linear_svm")):
+        try:
+            X, _ = load_set(cfg, feature_set)
+        except (FileNotFoundError, ValueError) as error:
+            tomato.append({"feature_set": feature_set, "model": model, "note": input_note(error)})
+            continue
+        fit_rows, _ = fit_rows_for(ctx, model)
+        train, test = fit_rows[is_tomato[fit_rows]], ctx.split.test_idx[is_tomato[ctx.split.test_idx]]
+        metrics = evaluate(make_tuned(model, params.get(model, {})), X, ctx.y, train, test)
+        tomato.append({"feature_set": feature_set, "model": model, "n_classes": len(np.unique(ctx.y[test])),
+                       "test_accuracy": metrics["test_accuracy"], "test_macro_f1": metrics["test_macro_f1"], "note": ""})
+    save_wp5(pd.DataFrame(tomato), "wp5_benchmark_tomato", ctx.version)
+
+    rows = []
+    for item in PUBLISHED:
+        name, where, column = item["ours"]
+        rows.append({"source": item["source"], "setting": item["setting"], "metric": item["metric"],
+                     "published": item["published"], "ours": _lookup(name, ctx.version, where, column),
+                     "our_source": f"{name}.csv"})
+    df = pd.DataFrame(rows)
+    save_wp5(df, "wp5_benchmark", ctx.version)
     return df.assign(split_version=ctx.version)
