@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.metrics import roc_auc_score, roc_curve
+from sklearn.metrics import confusion_matrix, roc_auc_score, roc_curve
 from sklearn.model_selection import cross_val_score, train_test_split, validation_curve
 
 import src.config as config
@@ -24,7 +24,7 @@ from src.config import CLASSES, DATA, FEATURES, SEED
 from src.io_utils import save_results
 from src.wp5_data import FeatureAlignmentError, Split, is_healthy, load_features, load_labels, load_pv_sub, load_split
 from src.wp5_eval import (
-    binomial_ensemble_error, evaluate, make_cv, paired_ci, precision_at_k, predict_scores, tune,
+    binomial_ensemble_error, confusion, evaluate, make_cv, paired_ci, precision_at_k, predict_scores, tune,
 )
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
 
@@ -658,3 +658,63 @@ def run_benchmark(cfg: RunConfig) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     save_wp5(df, "wp5_benchmark", ctx.version)
     return df.assign(split_version=ctx.version)
+
+
+# --- T5.10, T5.11 -------------------------------------------------------------------------------
+
+def _plot_confusion(cm: np.ndarray, version: str) -> None:
+    fig, ax = plt.subplots(figsize=(7, 6.5))
+    image = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+    labels = [plotting.short_label(c) for c in CLASSES]
+    ax.set_xticks(range(len(CLASSES)), labels, rotation=90, fontsize=5)
+    ax.set_yticks(range(len(CLASSES)), labels, fontsize=5)
+    ax.set(xlabel="predicted class", ylabel="true class")
+    ax.grid(False)
+    fig.colorbar(image, ax=ax, fraction=0.046, label="share of the true class")
+    savefig_wp5(fig, "fig55_confusion", version)
+
+
+def _plot_misclassified(cfg: RunConfig, rows: np.ndarray, y_true: np.ndarray, y_pred: np.ndarray,
+                        version: str) -> None:
+    fig, axes = plt.subplots(4, 4, figsize=(6, 6.4))
+    for ax in axes.ravel():
+        ax.axis("off")
+    if len(rows) == 0:
+        axes[0, 0].text(0, 0.5, "no misclassified test image", fontsize=8)
+    else:
+        pixels, _ = load_set(cfg, "pixels64")
+        for ax, row, t, p in zip(axes.ravel(), rows, y_true, y_pred):
+            ax.imshow(pixels[row].reshape(64, 64, 3).astype(np.uint8))
+            ax.set_title(f"{plotting.short_label(CLASSES[t])}\n→ {plotting.short_label(CLASSES[p])}", fontsize=5)
+    savefig_wp5(fig, "fig57_misclassified", version)
+
+
+def run_errors(cfg: RunConfig, model: str | None = None, n_examples: int = 16) -> pd.DataFrame:
+    """T5.10 error analysis of the best model on hc_leaf, and T5.11 hand-over of the confusion matrix to T4.5."""
+    ctx = load_context(cfg)
+    params = classifier_params(ctx.version)
+    model = model or best_models(1, ctx.version)[0][0]
+    X, _ = load_set(cfg, "hc_leaf")
+    fit_rows, _ = fit_rows_for(ctx, model)
+    test = ctx.split.test_idx
+    pipe = make_tuned(model, params.get(model, {})).fit(X[fit_rows], ctx.y[fit_rows])
+    y_true, y_pred = ctx.y[test], pipe.predict(X[test])
+
+    cm = confusion(y_true, y_pred, len(CLASSES))
+    wide = pd.DataFrame(cm, columns=CLASSES)
+    wide.insert(0, "true_label", CLASSES)
+    save_wp5(wide, "wp5_confusion", ctx.version)
+
+    counts = confusion_matrix(y_true, y_pred, labels=np.arange(len(CLASSES)))
+    off = [(i, j) for i in range(len(CLASSES)) for j in range(len(CLASSES)) if i != j and counts[i, j] > 0]
+    pairs = pd.DataFrame([{"model": model, "true_label": CLASSES[i], "predicted_label": CLASSES[j],
+                           "rate": cm[i, j], "count": int(counts[i, j])} for i, j in off],
+                         columns=["model", "true_label", "predicted_label", "rate", "count"])
+    pairs = pairs.sort_values(["rate", "count"], ascending=False, kind="stable").head(10).reset_index(drop=True)
+    save_wp5(pairs, "wp5_confused_pairs", ctx.version)
+
+    _plot_confusion(cm, ctx.version)
+    wrong = np.flatnonzero(y_true != y_pred)
+    pick = np.sort(np.random.default_rng(SEED).choice(wrong, size=min(n_examples, len(wrong)), replace=False))
+    _plot_misclassified(cfg, test[pick], y_true[pick], y_pred[pick], ctx.version)
+    return pairs.assign(split_version=ctx.version)

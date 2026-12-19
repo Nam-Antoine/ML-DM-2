@@ -258,3 +258,34 @@ def test_benchmark_reads_bias_results(classified_env):
     df = wp5_experiments.run_benchmark(_quick(dirs))
     assert df.loc[df.source.str.startswith("Noyan"), "ours"].iloc[0] == pytest.approx(0.41)
     assert df.loc[df.setting.str.contains("color, 80-20"), "ours"].iloc[0] == pytest.approx(0.97)
+
+
+# --- Task 11: T5.10, T5.11 ----------------------------------------------------------------------
+
+def test_confusion_csv_shape(classified_env):
+    dirs, out = classified_env
+    wp5_experiments.run_errors(_quick(dirs))
+    cm = pd.read_csv(out.results / "wp5_confusion.csv")
+    from src.config import CLASSES
+
+    assert cm.shape == (38, 39 + 1)  # true_label, 38 classes, split_version
+    assert cm.columns[0] == "true_label" and cm.true_label.tolist() == CLASSES
+    sums = cm[CLASSES].sum(axis=1)
+    assert np.allclose(sums[sums > 0], 1)
+
+
+def test_confused_pairs(classified_env):
+    dirs, out = classified_env
+    pairs = wp5_experiments.run_errors(_quick(dirs), model="tree")
+    assert len(pairs) <= 10 and (pairs.true_label != pairs.predicted_label).all()
+    assert pairs.rate.is_monotonic_decreasing and (pairs["count"] > 0).all() and (pairs.model == "tree").all()
+    assert (out.figures / "fig55_confusion.png").exists() and (out.figures / "fig57_misclassified.png").exists()
+
+
+def test_misclassified_grid_draws_pixel_thumbnails(classified_env):
+    dirs, out = classified_env
+    df = pd.read_parquet(dirs.features / "hc_leaf.parquet")
+    noise = np.random.default_rng(1).normal(size=df.shape)
+    pd.DataFrame(noise, columns=df.columns).to_parquet(dirs.features / "hc_leaf.parquet", index=False)
+    pairs = wp5_experiments.run_errors(_quick(dirs), model="tree")
+    assert len(pairs) == 10 and (out.figures / "fig57_misclassified.png").exists()
