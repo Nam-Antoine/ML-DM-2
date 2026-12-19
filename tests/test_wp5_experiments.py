@@ -1,0 +1,94 @@
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import src.wp5_experiments as wp5_experiments
+from src.wp5_experiments import (
+    RunConfig,
+    best_models,
+    estimate_full_fit_s,
+    make_tuned,
+    run_classifiers,
+)
+from src.wp5_models import MODELS
+
+# --- Task 5: T5.2, T5.3 -------------------------------------------------------------------------
+
+
+def test_estimate_full_fit_s():
+    assert estimate_full_fit_s(10, 100, 1000) == 1000
+
+
+def test_run_classifiers_rows_and_files(classified):
+    _, out, df = classified
+    assert set(df.model) == {"majority", "stratified", *MODELS, "voting"}
+    assert (df.split_version == "t1.6").all()
+    assert df.loc[df.model == "knn", "precision_at_10"].notna().all()
+    assert df.loc[df.model != "knn", "precision_at_10"].isna().all()
+    assert set(df.fit_on) == {"pv_sub"}
+    assert set(df.loc[df.model != "voting", "tuned_on"]) == {"pv_sub"}  # the vote itself is not tuned
+    assert (out.results / "wp5_classifiers.csv").exists()
+    assert (out.results / "wp5_classifiers_cv.csv").exists()
+    assert (out.figures / "fig56_overfitting_ensembles.png").exists()
+
+
+def test_classifiers_learn_the_synthetic_classes(classified):
+    _, _, df = classified
+    scores = df.set_index("model")["test_macro_f1"]
+    assert scores["forest"] > 0.8 and scores["majority"] < 0.1
+
+
+def test_classifiers_cv_has_every_grid_configuration(classified):
+    _, out, _ = classified
+    cv = pd.read_csv(out.results / "wp5_classifiers_cv.csv")
+    assert (cv.model == "knn").sum() == 20 and (cv.model == "forest").sum() == 6
+
+
+def test_ensemble_theory_and_tree_depth(classified):
+    _, out, _ = classified
+    theory = pd.read_csv(out.results / "wp5_ensemble_theory.csv")
+    assert theory.n_trees.tolist() == [1, 5, 10, 25, 50, 100, 300]
+    assert {"single_tree_error_mean", "binomial_error", "forest_error"} <= set(theory.columns)
+    depth = pd.read_csv(out.results / "wp5_tree_depth.csv")
+    assert len(depth) == 7 and {"max_depth", "train_accuracy", "validation_accuracy"} <= set(depth.columns)
+
+
+def test_rbf_falls_back_to_2x_pv_sub(synthetic_dir, out_dirs, monkeypatch):
+    monkeypatch.setattr(wp5_experiments, "estimate_full_fit_s", lambda *a: 3601.0)
+    df = run_classifiers(RunConfig(synthetic_dir.features, synthetic_dir.data), models=("rbf_svm",))
+    row = df.set_index("model").loc["rbf_svm"]
+    assert row["fit_on"] == "2x_pv_sub" and row["tuned_on"] == "pv_sub"
+
+
+def test_rbf_fits_full_train_when_fast(synthetic_dir, out_dirs, monkeypatch):
+    monkeypatch.setattr(wp5_experiments, "estimate_full_fit_s", lambda *a: 10.0)
+    df = run_classifiers(RunConfig(synthetic_dir.features, synthetic_dir.data), models=("rbf_svm", "tree"))
+    rows = df.set_index("model")
+    assert rows.loc["rbf_svm", "fit_on"] == "train" and rows.loc["tree", "tuned_on"] == "train"
+    assert "voting" not in rows.index  # voting needs knn, rbf_svm and forest
+
+
+def test_provisional_outputs_go_to_provisional_dir(synthetic_dir, out_dirs):
+    (synthetic_dir.data / "split.csv").unlink()
+    with pytest.warns(UserWarning):
+        df = run_classifiers(RunConfig(synthetic_dir.features, synthetic_dir.data, allow_provisional=True,
+                                       quick=True), models=("tree",))
+    assert (df.split_version == "provisional").all()
+    assert (out_dirs.results / "provisional" / "wp5_classifiers.csv").exists()
+    assert not (out_dirs.results / "wp5_classifiers.csv").exists()
+    assert (out_dirs.figures / "provisional" / "fig56_overfitting_ensembles.png").exists()
+
+
+def test_best_models_ranked_by_cv_not_test(out_dirs):
+    out_dirs.results.mkdir(parents=True)
+    pd.DataFrame({"model": ["forest", "knn", "voting", "majority"], "best_params": ["{}"] * 4,
+                  "cv_mean": [0.80, 0.90, 0.99, 0.99], "test_macro_f1": [0.95, 0.70, 0.99, 0.99]}
+                 ).to_csv(out_dirs.results / "wp5_classifiers.csv", index=False)
+    assert [m for m, _ in best_models(2, "t1.6")] == ["knn", "forest"]
+
+
+def test_make_tuned_applies_params():
+    pipe = make_tuned("knn", json.loads('{"clf__metric": "cosine", "clf__n_neighbors": 5}'))
+    assert pipe.named_steps["clf"].n_neighbors == 5 and pipe.named_steps["clf"].metric == "cosine"

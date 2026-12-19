@@ -101,3 +101,9 @@ def test_predict_scores_with_proba():
     X, y = make_classification(n_samples=200, random_state=42)
     s = predict_scores(make_pipeline("forest").fit(X, y), X)
     assert s.shape == (200,) and ((0 <= s) & (s <= 1)).all()
+
+
+def test_tune_reports_refit_time(data3):
+    X, y = data3
+    _, table = tune(make_pipeline("tree"), {"clf__max_depth": [2, 3]}, X, y, np.arange(300) // 3, np.arange(300))
+    assert "refit_time_s" in table.columns and (table.refit_time_s > 0).all()

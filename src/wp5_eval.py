@@ -26,7 +26,8 @@ def tune(pipe: Pipeline, grid: dict, X: np.ndarray, y: np.ndarray, groups: np.nd
     """Grid search by grouped 5-fold CV on the rows idx only, scored by macro-F1; refits the best model on idx.
 
     Returns the refitted best pipeline and one row per configuration: params (JSON, sorted keys),
-    cv_mean, cv_std (validation macro-F1) and train_mean (training macro-F1, to show overfitting).
+    cv_mean, cv_std (validation macro-F1), train_mean (training macro-F1, to show overfitting) and
+    refit_time_s (the same value on every row).
     """
     search = GridSearchCV(pipe, grid, scoring="f1_macro", cv=make_cv(), return_train_score=True,
                           refit=True, n_jobs=-1, error_score="raise")
@@ -37,6 +38,7 @@ def tune(pipe: Pipeline, grid: dict, X: np.ndarray, y: np.ndarray, groups: np.nd
         "cv_mean": res["mean_test_score"],
         "cv_std": res["std_test_score"],
         "train_mean": res["mean_train_score"],
+        "refit_time_s": search.refit_time_,  # time of the final fit of the best configuration on idx
     })
     return search.best_estimator_, table
 

@@ -4,6 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")  # tests draw figures without a display
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -41,9 +45,9 @@ def write_synthetic(root: Path) -> SyntheticDirs:
 
     np.save(features / "class_labels.npy", np.asarray([CLASSES[i] for i in y], dtype=np.str_))
 
-    leaf = {f"{p}f{j}": _noisy_signal(y, 1, rng)[:, 0] for p in ("col_", "tex_", "shp_", "les_") for j in range(2)}
+    leaf = {f"{p}f{j}": _noisy_signal(y, 1, rng, scale=0.02)[:, 0] for p in ("col_", "tex_", "shp_", "les_") for j in range(2)}
     pd.DataFrame(leaf).to_parquet(features / "hc_leaf.parquet", index=False)
-    full = {f"{p}f{j}": _noisy_signal(y, 1, rng)[:, 0] for p in ("col_", "tex_") for j in range(2)}
+    full = {f"{p}f{j}": _noisy_signal(y, 1, rng, scale=0.02)[:, 0] for p in ("col_", "tex_") for j in range(2)}
     pd.DataFrame(full).to_parquet(features / "hc_full.parquet", index=False)
     bg_cols = [f"bg_border_{i:02d}" for i in range(24)] + [f"bg_frame_{i:02d}" for i in range(12)]
     pd.DataFrame(_noisy_signal(y, 36, rng, scale=2.0), columns=bg_cols).to_parquet(
@@ -85,3 +89,23 @@ def out_dirs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> OutDirs:
     monkeypatch.setattr(src.config, "RESULTS", out.results)
     monkeypatch.setattr(src.plotting, "FIGURES", out.figures)
     return out
+
+
+@pytest.fixture(scope="session")
+def classified(tmp_path_factory: pytest.TempPathFactory):
+    """run_classifiers(quick=True) once on the synthetic set; later tasks reuse its results files.
+
+    Returns (SyntheticDirs, OutDirs, DataFrame of wp5_classifiers.csv).
+    """
+    import src.config
+    import src.plotting
+    from src.wp5_experiments import RunConfig, run_classifiers
+
+    root = tmp_path_factory.mktemp("classified")
+    dirs = write_synthetic(root / "synthetic")
+    out = OutDirs(root / "results", root / "figures")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(src.config, "RESULTS", out.results)
+        mp.setattr(src.plotting, "FIGURES", out.figures)
+        df = run_classifiers(RunConfig(dirs.features, dirs.data, quick=True))
+    return dirs, out, df

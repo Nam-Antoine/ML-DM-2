@@ -1,0 +1,275 @@
+"""WP5 experiments (README §5): one run_* function per task, T5.2 to T5.11.
+
+Every result goes to results/wp5_<name>.csv with a split_version column. Results computed on the
+provisional split (before T1.6) go to results/provisional/ and figures/provisional/, which Git ignores,
+so that they can never be cited by mistake. The "best" model is always the one with the highest cv_mean,
+never the highest test score (T5.1).
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.base import clone
+from sklearn.model_selection import validation_curve
+
+import src.config as config
+import src.plotting as plotting
+from src.config import DATA, FEATURES, SEED
+from src.io_utils import save_results
+from src.wp5_data import Split, load_features, load_labels, load_pv_sub, load_split
+from src.wp5_eval import binomial_ensemble_error, evaluate, make_cv, precision_at_k, tune
+from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
+
+PROVISIONAL = "provisional"
+NOT_RANKED = {"majority", "stratified", "voting"}
+ONE_HOUR_S = 3600.0
+TREE_DEPTHS = [1, 2, 3, 5, 10, 20, None]
+FOREST_SIZES = [1, 5, 10, 25, 50, 100, 300]
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    features_dir: Path = FEATURES
+    data_dir: Path = DATA
+    allow_provisional: bool = False
+    quick: bool = False  # tune and fit on PV-Sub only, test on the full test split: fast first numbers
+
+
+@dataclass(frozen=True)
+class Context:
+    cfg: RunConfig
+    y: np.ndarray
+    split: Split
+    pv_sub: np.ndarray
+
+    @property
+    def version(self) -> str:
+        return self.split.version
+
+    @property
+    def train(self) -> np.ndarray:
+        """Rows used to fit models: PV-Sub in quick mode, else the whole train split."""
+        return self.pv_sub if self.cfg.quick else self.split.train_idx
+
+
+def load_context(cfg: RunConfig) -> Context:
+    y = load_labels(cfg.features_dir)
+    split = load_split(y, cfg.data_dir, allow_provisional=cfg.allow_provisional)
+    return Context(cfg, y, split, load_pv_sub(split, y, cfg.data_dir))
+
+
+def load_set(cfg: RunConfig, name: str) -> tuple[np.ndarray, list[str]]:
+    """load_features, plus 'a+b' for the concatenation of two feature sets."""
+    parts = [load_features(part, cfg.features_dir) for part in name.split("+")]
+    return np.hstack([X for X, _ in parts]), [c for _, cols in parts for c in cols]
+
+
+# --- outputs ------------------------------------------------------------------------------------
+
+def results_dir(version: str) -> Path:
+    return config.RESULTS / PROVISIONAL if version == PROVISIONAL else config.RESULTS
+
+
+def save_wp5(df: pd.DataFrame, name: str, version: str) -> Path:
+    """Write results/<name>.csv (or results/provisional/) with a split_version column."""
+    df = df.assign(split_version=version)
+    if version == PROVISIONAL:
+        (config.RESULTS / PROVISIONAL).mkdir(parents=True, exist_ok=True)
+        return save_results(df, f"{PROVISIONAL}/{name}")
+    return save_results(df, name)
+
+
+def savefig_wp5(fig, name: str, version: str) -> Path:
+    """Save figures/<name>.png (or figures/provisional/) at 300 dpi with the shared style."""
+    if version == PROVISIONAL:
+        (plotting.FIGURES / PROVISIONAL).mkdir(parents=True, exist_ok=True)
+        return plotting.savefig(fig, f"{PROVISIONAL}/{name}")
+    return plotting.savefig(fig, name)
+
+
+def read_wp5(name: str, version: str) -> pd.DataFrame:
+    path = results_dir(version) / f"{name}.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found: run the task that writes it first")
+    return pd.read_csv(path)
+
+
+# --- shared helpers -----------------------------------------------------------------------------
+
+def best_models(n: int, version: str) -> list[tuple[str, dict]]:
+    """The n models with the highest cv_mean in wp5_classifiers.csv (baselines and voting excluded)."""
+    df = read_wp5("wp5_classifiers", version)
+    df = df[~df["model"].isin(NOT_RANKED)].sort_values("cv_mean", ascending=False, kind="stable")
+    return [(m, json.loads(p)) for m, p in zip(df["model"].head(n), df["best_params"].head(n))]
+
+
+def make_tuned(model: str, params: dict, scaler: str = "zscore", svd_components: int | None = None):
+    """make_pipeline with the given (best) parameters applied."""
+    return make_pipeline(model, scaler=scaler, svd_components=svd_components).set_params(**params)
+
+
+def estimate_full_fit_s(t_sub_s: float, n_sub: int, n_full: int) -> float:
+    """Kernel SVM fit time grows about as n² (README §7.3): scale the PV-Sub fit time to the full train split."""
+    return t_sub_s * (n_full / n_sub) ** 2
+
+
+def sample_per_class(rows: np.ndarray, y: np.ndarray, per_class: int, seed: int = SEED) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    out = []
+    for label in np.unique(y[rows]):
+        class_rows = rows[y[rows] == label]
+        out.extend(rng.choice(class_rows, size=min(per_class, len(class_rows)), replace=False))
+    return np.sort(np.asarray(out, dtype=np.int64))
+
+
+def rows_for(ctx: Context, fit_on: str) -> np.ndarray:
+    """Training rows for a fit_on value of wp5_classifiers.csv."""
+    if fit_on == "pv_sub":
+        return ctx.pv_sub
+    if fit_on == "2x_pv_sub":
+        return sample_per_class(ctx.split.train_idx, ctx.y, 600)
+    return ctx.split.train_idx
+
+
+def fit_rows_for(ctx: Context, model: str) -> tuple[np.ndarray, str]:
+    """Training rows of a model in later tasks: PV-Sub in quick mode, else its fit_on from T5.3."""
+    if ctx.cfg.quick:
+        return ctx.pv_sub, "pv_sub"
+    df = read_wp5("wp5_classifiers", ctx.version).set_index("model")
+    fit_on = df.loc[model, "fit_on"] if model in df.index else "train"
+    return rows_for(ctx, fit_on), fit_on
+
+
+# --- T5.2, T5.3 ---------------------------------------------------------------------------------
+
+def _classifier_row(model, feature_set, params, cv_mean, cv_std, metrics, p10, tuned_on, fit_on) -> dict:
+    return {
+        "model": model, "feature_set": feature_set, "best_params": params,
+        "cv_mean": cv_mean, "cv_std": cv_std, **metrics,
+        "precision_at_10": p10, "tuned_on": tuned_on, "fit_on": fit_on,
+    }
+
+
+def _ensemble_theory(forest, X: np.ndarray, y: np.ndarray, fit_rows: np.ndarray, test: np.ndarray) -> pd.DataFrame:
+    """Binomial prediction of a vote of independent trees vs the real vote of the first K trees (DM5)."""
+    if forest.named_steps["clf"].n_estimators != max(FOREST_SIZES):
+        forest = clone(forest).set_params(clf__n_estimators=max(FOREST_SIZES)).fit(X[fit_rows], y[fit_rows])
+    rf = forest.named_steps["clf"]
+    Xs = forest[:-1].transform(X[test])
+    y_test = y[test]
+    preds = np.stack([tree.predict(Xs).astype(int) for tree in rf.estimators_])  # indices into rf.classes_
+    single_error = float(np.mean([(rf.classes_[p] != y_test).mean() for p in preds]))
+    counts = np.zeros((len(test), len(rf.classes_)))
+    records = []
+    for k, p in enumerate(preds, start=1):
+        counts[np.arange(len(test)), p] += 1
+        if k in FOREST_SIZES:
+            records.append({
+                "n_trees": k,
+                "single_tree_error_mean": single_error,
+                "binomial_error": binomial_ensemble_error(single_error, k),
+                "forest_error": float((rf.classes_[counts.argmax(axis=1)] != y_test).mean()),
+            })
+    return pd.DataFrame(records)
+
+
+def _tree_depth_curve(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rows: np.ndarray) -> pd.DataFrame:
+    """Train vs validation accuracy of the decision tree against max_depth (overfitting, DM4)."""
+    train_scores, val_scores = validation_curve(
+        make_pipeline("tree"), X[rows], y[rows], param_name="clf__max_depth", param_range=TREE_DEPTHS,
+        groups=groups[rows], cv=make_cv(), scoring="accuracy", n_jobs=-1,
+    )
+    return pd.DataFrame({
+        "max_depth": TREE_DEPTHS,
+        "train_accuracy": train_scores.mean(axis=1),
+        "validation_accuracy": val_scores.mean(axis=1),
+        "validation_std": val_scores.std(axis=1),
+    })
+
+
+def _plot_overfitting(depth: pd.DataFrame, theory: pd.DataFrame | None, version: str) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(7, 2.8))
+    labels = ["None" if d is None or pd.isna(d) else str(int(d)) for d in depth["max_depth"]]
+    axes[0].plot(labels, depth["train_accuracy"], marker="o", label="train")
+    axes[0].plot(labels, depth["validation_accuracy"], marker="o", label="validation (grouped 5-fold)")
+    axes[0].set(xlabel="max_depth", ylabel="accuracy", title="(a) Decision tree")
+    axes[0].legend()
+    if theory is not None:
+        axes[1].plot(theory["n_trees"], 1 - theory["forest_error"], marker="o", label="random forest (test)")
+        axes[1].plot(theory["n_trees"], 1 - theory["binomial_error"], marker="s", linestyle="--",
+                     label="independent trees (binomial)")
+        axes[1].axhline(1 - theory["single_tree_error_mean"].iloc[0], color="grey", linestyle=":",
+                        label="single tree (mean)")
+        axes[1].set_xscale("log")
+        axes[1].legend()
+    axes[1].set(xlabel="number of trees K", ylabel="accuracy", title="(b) Random forest")
+    savefig_wp5(fig, "fig56_overfitting_ensembles", version)
+
+
+def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[str, ...] = MODELS) -> pd.DataFrame:
+    """T5.2 baselines and T5.3 classifier comparison, with the overfitting and ensemble analysis."""
+    ctx = load_context(cfg)
+    X, _ = load_set(cfg, feature_set)
+    y, groups, test = ctx.y, ctx.split.groups, ctx.split.test_idx
+    base_on = "pv_sub" if cfg.quick else "train"
+    rows, tables, fitted = [], [], {}
+
+    for name, strategy in (("majority", "most_frequent"), ("stratified", "stratified")):
+        est, table = tune(make_baseline(strategy), {}, X, y, groups, ctx.train)
+        metrics = evaluate(est, X, y, ctx.train, test, fit=False) | {"train_time_s": table.refit_time_s[0]}
+        rows.append(_classifier_row(name, feature_set, "{}", table.cv_mean[0], table.cv_std[0], metrics,
+                                    np.nan, base_on, base_on))
+
+    for model in models:
+        tuned_on = "pv_sub" if cfg.quick or model in TUNED_ON_PV_SUB else "train"
+        tune_rows = rows_for(ctx, tuned_on)
+        est, table = tune(make_pipeline(model), GRIDS[model], X, y, groups, tune_rows)
+        if cfg.quick:
+            fit_on = "pv_sub"
+        elif model in TUNED_ON_PV_SUB:
+            estimate = estimate_full_fit_s(table.refit_time_s[0], len(ctx.pv_sub), len(ctx.split.train_idx))
+            fit_on = "2x_pv_sub" if estimate > ONE_HOUR_S else "train"
+        else:
+            fit_on = "train"
+        fit_rows = rows_for(ctx, fit_on)
+        if fit_on == tuned_on:  # tune() already refitted the best model on these rows
+            metrics = evaluate(est, X, y, fit_rows, test, fit=False) | {"train_time_s": table.refit_time_s[0]}
+        else:
+            est = clone(est)
+            metrics = evaluate(est, X, y, fit_rows, test)
+        p10 = np.nan
+        if model == "knn":
+            Xs = est[:-1].transform(X)
+            p10 = precision_at_k(Xs[fit_rows], y[fit_rows], Xs[test], y[test], k=10,
+                                 metric=est.named_steps["clf"].metric)
+        best = table.loc[table["cv_mean"].idxmax()]
+        rows.append(_classifier_row(model, feature_set, best["params"], best["cv_mean"], best["cv_std"],
+                                    metrics, p10, tuned_on, fit_on))
+        tables.append(table.assign(model=model))
+        fitted[model] = (est, fit_rows, fit_on)
+
+    if {"knn", "rbf_svm", "forest"} <= set(fitted):
+        fit_rows, fit_on = fitted["rbf_svm"][1], fitted["rbf_svm"][2]
+        voting = make_voting(*(clone(fitted[m][0]) for m in ("knn", "rbf_svm", "forest")))
+        metrics = evaluate(voting, X, y, fit_rows, test)
+        rows.append(_classifier_row("voting", feature_set, "{}", np.nan, np.nan, metrics, np.nan, "", fit_on))
+
+    result = pd.DataFrame(rows).assign(split_version=ctx.version)
+    save_wp5(result.drop(columns="split_version"), "wp5_classifiers", ctx.version)
+    if tables:
+        cv = pd.concat(tables, ignore_index=True)[["model", "params", "cv_mean", "cv_std", "train_mean"]]
+        save_wp5(cv, "wp5_classifiers_cv", ctx.version)
+
+    depth = _tree_depth_curve(X, y, groups, ctx.train)
+    save_wp5(depth, "wp5_tree_depth", ctx.version)
+    theory = None
+    if "forest" in fitted:
+        theory = _ensemble_theory(fitted["forest"][0], X, y, fitted["forest"][1], test)
+        save_wp5(theory, "wp5_ensemble_theory", ctx.version)
+    _plot_overfitting(depth, theory, ctx.version)
+    return result
