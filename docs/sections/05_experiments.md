@@ -10,7 +10,7 @@
 - Healthy vs diseased, best AUC: TBD (`results/wp5_binary_auc.csv`)
 - Tomato subset vs Tan et al. (2021): TBD (`results/wp5_benchmark.csv`)
 
-**Figures to use:** `figures/fig51_ablation.png` (macro-F1 per feature set and per scaler); `figures/fig52_bias.png` (background only, background vs leaf); `figures/fig53_roc.png` (ROC curves, healthy vs diseased); `figures/fig54_pareto.png` (macro-F1 vs time per image); `figures/fig55_confusion.png` (normalised confusion matrix); `figures/fig56_overfitting_ensembles.png` (tree depth and forest size); `figures/fig57_misclassified.png` (misclassified examples).
+**Figures to use:** `figures/fig51_ablation.png` (macro-F1 per feature set and per scaler); `figures/fig52_bias.png` (background only, background vs leaf); `figures/fig53_roc.png` (ROC curves, healthy vs diseased); `figures/fig54_pareto.png` (macro-F1 vs time per image); `figures/fig55_confusion.png` (normalised confusion matrix); `figures/fig56_overfitting_ensembles.png` (tree depth and forest size); `figures/fig57_misclassified.png` (misclassified examples). Every misclassified test image is listed in `results/wp5_errors.csv` for the cross-check with the T1.8 label-noise candidates.
 
 **Key findings:** TBD after the runs.
 - RQ5: TBD (leakage and background bias)
@@ -18,7 +18,8 @@
 - RQ2: TBD (which feature families carry the signal)
 
 **Limitations:**
-- Kernel SVMs are tuned on PV-Sub, not on the full train split.
+- Kernel SVMs are tuned on PV-Sub, not on the full train split. Their cv_mean comes from a smaller training set than the other models', which biases the "best 2" and "best 4" choices of T5.4 to T5.10 against them.
+- T5.8 timings mix parallel models (kNN, random forest and bagging use all 8 cores) with single-core ones.
 - TBD
 
 **Suggested report text (optional):** TBD.

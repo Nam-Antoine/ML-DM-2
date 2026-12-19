@@ -1,8 +1,9 @@
 """WP5 experiments (README §5): one run_* function per task, T5.2 to T5.11.
 
-Every result goes to results/wp5_<name>.csv with a split_version column. Results computed on the
-provisional split (before T1.6) go to results/provisional/ and figures/provisional/, which Git ignores,
-so that they can never be cited by mistake. The "best" model is always the one with the highest cv_mean,
+Every result goes to results/wp5_<name>.csv with a split_version column. Only full runs on the T1.6
+split land there. Results of the provisional split (before T1.6) or of quick mode go to
+results/provisional/ and figures/provisional/, which Git ignores, so that they can never be cited by
+mistake; their split_version is "provisional", "provisional-quick" or "t1.6-quick". The "best" model is always the one with the highest cv_mean,
 never the highest test score (T5.1).
 """
 from __future__ import annotations
@@ -23,12 +24,16 @@ import src.plotting as plotting
 from src.config import CLASSES, DATA, FEATURES, SEED
 from src.io_utils import save_results
 from src.wp5_data import FeatureAlignmentError, Split, is_healthy, load_features, load_labels, load_pv_sub, load_split
+from sklearn import config_context
+
 from src.wp5_eval import (
-    binomial_ensemble_error, confusion, evaluate, make_cv, paired_ci, precision_at_k, predict_scores, tune,
+    WORKING_MEMORY_MB, binomial_ensemble_error, confusion, evaluate, make_cv, oof_scores, paired_ci,
+    precision_at_k, predict_scores, threshold_at_tpr, tune,
 )
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
 
-PROVISIONAL = "provisional"
+PROVISIONAL = "provisional"  # split version before T1.6, and the folder of every result that is never cited
+OFFICIAL = "t1.6"  # the only split version whose full runs are reported
 NOT_RANKED = {"majority", "stratified", "voting"}
 ONE_HOUR_S = 3600.0
 TREE_DEPTHS = [1, 2, 3, 5, 10, 20, None]
@@ -52,7 +57,8 @@ class Context:
 
     @property
     def version(self) -> str:
-        return self.split.version
+        """Split version, with "-quick" in quick mode: quick numbers are never reported."""
+        return f"{self.split.version}-quick" if self.cfg.quick else self.split.version
 
     @property
     def train(self) -> np.ndarray:
@@ -74,32 +80,42 @@ def load_set(cfg: RunConfig, name: str) -> tuple[np.ndarray, list[str]]:
 
 # --- outputs ------------------------------------------------------------------------------------
 
+def is_official(version: str) -> bool:
+    return version == OFFICIAL
+
+
 def results_dir(version: str) -> Path:
-    return config.RESULTS / PROVISIONAL if version == PROVISIONAL else config.RESULTS
+    return config.RESULTS if is_official(version) else config.RESULTS / PROVISIONAL
 
 
 def save_wp5(df: pd.DataFrame, name: str, version: str) -> Path:
-    """Write results/<name>.csv (or results/provisional/) with a split_version column."""
+    """Write results/<name>.csv (results/provisional/ unless official) with a split_version column."""
     df = df.assign(split_version=version)
-    if version == PROVISIONAL:
+    if not is_official(version):
         (config.RESULTS / PROVISIONAL).mkdir(parents=True, exist_ok=True)
         return save_results(df, f"{PROVISIONAL}/{name}")
     return save_results(df, name)
 
 
 def savefig_wp5(fig, name: str, version: str) -> Path:
-    """Save figures/<name>.png (or figures/provisional/) at 300 dpi with the shared style."""
-    if version == PROVISIONAL:
+    """Save figures/<name>.png (figures/provisional/ unless official) at 300 dpi with the shared style."""
+    if not is_official(version):
         (plotting.FIGURES / PROVISIONAL).mkdir(parents=True, exist_ok=True)
         return plotting.savefig(fig, f"{PROVISIONAL}/{name}")
     return plotting.savefig(fig, name)
 
 
 def read_wp5(name: str, version: str) -> pd.DataFrame:
+    """Read a WP5 result written by a run of the same version (a quick run never feeds a full one)."""
     path = results_dir(version) / f"{name}.csv"
     if not path.exists():
         raise FileNotFoundError(f"{path} not found: run the task that writes it first")
-    return pd.read_csv(path)
+    df = pd.read_csv(path)
+    if "split_version" in df and not (df["split_version"] == version).all():
+        found = sorted(df["split_version"].astype(str).unique())
+        raise ValueError(f"{path} was written by a {', '.join(found)} run, but this run is {version}: "
+                         "rerun the task that writes it with the same options first")
+    return df
 
 
 # --- shared helpers -----------------------------------------------------------------------------
@@ -303,8 +319,9 @@ def score_model(ctx: Context, X: np.ndarray, model: str, params: dict, scaler: s
     pipe = make_tuned(model, params, scaler=scaler, svd_components=svd_components)
     cv_rows = ctx.pv_sub if model in TUNED_ON_PV_SUB else ctx.train
     y, groups = ctx.y, ctx.split.groups
-    cv = cross_val_score(pipe, X[cv_rows], y[cv_rows], groups=groups[cv_rows], cv=make_cv(),
-                         scoring="f1_macro", n_jobs=-1)
+    with config_context(working_memory=WORKING_MEMORY_MB):
+        cv = cross_val_score(pipe, X[cv_rows], y[cv_rows], groups=groups[cv_rows], cv=make_cv(),
+                             scoring="f1_macro", n_jobs=-1)
     fit_rows, _ = fit_rows_for(ctx, model)
     return {"cv_mean": float(cv.mean()), "cv_std": float(cv.std())} | evaluate(clone(pipe), X, y, fit_rows,
                                                                             ctx.split.test_idx)
@@ -416,7 +433,7 @@ def leakage_splits(rows: np.ndarray, y: np.ndarray, groups: np.ndarray,
 def run_leakage(cfg: RunConfig, seeds: tuple[int, ...] = LEAKAGE_SEEDS) -> pd.DataFrame:
     """T5.5: macro-F1 with a random image-level split vs a near-duplicate-grouped split, on train and test merged."""
     ctx = load_context(cfg)
-    if ctx.version == PROVISIONAL:
+    if ctx.split.version == PROVISIONAL:
         raise ValueError("T5.5 needs the near-duplicate groups of T1.3 (data/split.csv from T1.6); "
                          "the provisional split has none, so 'grouped' would equal 'random'")
     params = classifier_params(ctx.version)
@@ -500,8 +517,9 @@ def run_bias(cfg: RunConfig) -> pd.DataFrame:
 def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float = 0.95) -> pd.DataFrame:
     """T5.7: healthy vs diseased on hc_leaf; ROC curves and AUC of the best models (DM4).
 
-    The positive class is "diseased": missing a disease costs more than a false alarm, so the summary also
-    gives the false-positive rate at the first threshold that reaches tpr_target.
+    The positive class is "diseased": missing a disease costs more than a false alarm. The threshold that
+    reaches tpr_target is chosen on out-of-fold scores of the fit rows (grouped 5-fold CV), never on the
+    test set; the summary gives the test TPR and FPR at that threshold.
     """
     ctx = load_context(cfg)
     params = classifier_params(ctx.version)
@@ -513,14 +531,18 @@ def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float =
     fig, ax = plt.subplots(figsize=(3.5, 3.3))
     for model in models:
         fit_rows, _ = fit_rows_for(ctx, model)
-        pipe = make_tuned(model, params.get(model, {})).fit(X[fit_rows], diseased[fit_rows])
+        pipe = make_tuned(model, params.get(model, {}))
+        threshold = threshold_at_tpr(diseased[fit_rows],
+                                     oof_scores(pipe, X, diseased, ctx.split.groups, fit_rows), tpr_target)
+        pipe.fit(X[fit_rows], diseased[fit_rows])
         scores = predict_scores(pipe, X[test])
         fpr, tpr, thresholds = roc_curve(diseased[test], scores)
         auc = float(roc_auc_score(diseased[test], scores))
-        at = int(np.argmax(tpr >= tpr_target))
+        flagged, sick = scores >= threshold, diseased[test] == 1
         curves.append(pd.DataFrame({"model": model, "fpr": fpr, "tpr": tpr, "threshold": thresholds}))
-        summary.append({"model": model, "auc": auc, "tpr_target": tpr_target,
-                        "fpr_at_tpr_target": float(fpr[at]), "threshold_at_tpr_target": float(thresholds[at])})
+        summary.append({"model": model, "auc": auc, "tpr_target": tpr_target, "threshold_at_tpr_target": threshold,
+                        "tpr_test_at_threshold": float(flagged[sick].mean()),
+                        "fpr_test_at_threshold": float(flagged[~sick].mean())})
         ax.plot(fpr, tpr, label=f"{model} (AUC = {auc:.3f})")
     ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
     ax.set(xlabel="false positive rate", ylabel="true positive rate (diseased)", title="Healthy vs diseased")
@@ -623,16 +645,20 @@ PUBLISHED = [
 ]
 
 
-def _lookup(name: str, version: str, where: dict, column: str) -> float:
-    """One number from one of our results files, or NaN if the file or the row is not there yet."""
+def _lookup(name: str, version: str, where: dict, column: str) -> tuple[float, str]:
+    """One number from one of our results files and a note; NaN unless exactly one row matches."""
     folder = config.RESULTS if name.startswith("wp3") else results_dir(version)
     path = folder / f"{name}.csv"
     if not path.exists():
-        return float("nan")
+        return float("nan"), f"{name}.csv not there yet"
     df = pd.read_csv(path)
     for key, value in where.items():
         df = df[df[key] == value]
-    return float(df[column].iloc[0]) if len(df) and column in df else float("nan")
+    if column not in df or len(df) == 0:
+        return float("nan"), f"no matching row in {name}.csv"
+    if len(df) > 1:
+        return float("nan"), f"{len(df)} rows match in {name}.csv: pick the comparable one by hand"
+    return float(df[column].iloc[0]), ""
 
 
 def run_benchmark(cfg: RunConfig) -> pd.DataFrame:
@@ -659,9 +685,9 @@ def run_benchmark(cfg: RunConfig) -> pd.DataFrame:
     rows = []
     for item in PUBLISHED:
         name, where, column = item["ours"]
+        ours, note = _lookup(name, ctx.version, where, column)
         rows.append({"source": item["source"], "setting": item["setting"], "metric": item["metric"],
-                     "published": item["published"], "ours": _lookup(name, ctx.version, where, column),
-                     "our_source": f"{name}.csv"})
+                     "published": item["published"], "ours": ours, "our_source": f"{name}.csv", "note": note})
     df = pd.DataFrame(rows)
     save_wp5(df, "wp5_benchmark", ctx.version)
     return df.assign(split_version=ctx.version)
@@ -723,6 +749,9 @@ def run_errors(cfg: RunConfig, model: str | None = None, n_examples: int = 16) -
 
     _plot_confusion(cm, ctx.version)
     wrong = np.flatnonzero(y_true != y_pred)
+    # every misclassified test image by row number, for the cross-check with T1.8 label-noise candidates
+    save_wp5(pd.DataFrame({"model": model, "image_id": test[wrong], "true_label": np.asarray(CLASSES)[y_true[wrong]],
+                           "predicted_label": np.asarray(CLASSES)[y_pred[wrong]]}), "wp5_errors", ctx.version)
     pick = np.sort(np.random.default_rng(SEED).choice(wrong, size=min(n_examples, len(wrong)), replace=False))
     _plot_misclassified(cfg, test[pick], y_true[pick], y_pred[pick], ctx.version)
     return pairs.assign(split_version=ctx.version)
@@ -752,7 +781,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--data-dir", type=Path, default=DATA)
     parser.add_argument("--allow-provisional", action="store_true",
                         help="use a provisional split if data/split.csv (T1.6) is missing; outputs go to */provisional/")
-    parser.add_argument("--quick", action="store_true", help="tune and fit on PV-Sub only, for fast first numbers")
+    parser.add_argument("--quick", action="store_true",
+                        help="tune and fit on PV-Sub only, for fast first numbers; outputs go to */provisional/")
     args = parser.parse_args(argv)
     cfg = RunConfig(args.features_dir, args.data_dir, args.allow_provisional, args.quick)
     for name in (list(TASKS) if args.task == "all" else [args.task]):

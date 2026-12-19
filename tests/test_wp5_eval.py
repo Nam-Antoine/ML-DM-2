@@ -12,6 +12,10 @@ from src.wp5_eval import (
     predict_scores,
     tune,
 )
+from sklearn import get_config
+from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.pipeline import Pipeline
+
 from src.wp5_models import GRIDS, make_pipeline
 
 
@@ -74,6 +78,28 @@ def test_tune_with_empty_grid(data3):
     X, y = data3
     _, table = tune(make_pipeline("tree"), {}, X, y, np.arange(300) // 3, np.arange(300))
     assert len(table) == 1 and table.loc[0, "params"] == "{}"
+
+
+class MemoryProbe(ClassifierMixin, BaseEstimator):
+    """Records the scikit-learn working_memory (MB of distance chunks) seen during fit."""
+
+    def __init__(self, c=0):
+        self.c = c
+
+    def fit(self, X, y):
+        self.classes_ = np.unique(y)
+        self.working_memory_ = get_config()["working_memory"]
+        return self
+
+    def predict(self, X):
+        return np.full(len(X), self.classes_[0])
+
+
+def test_tune_bounds_sklearn_working_memory(data3):
+    # 8 parallel cosine kNN searches at the default 1024 MB each would fill the 15 GB machine
+    X, y = data3
+    best, _ = tune(Pipeline([("clf", MemoryProbe())]), {"clf__c": [0, 1]}, X, y, np.arange(300) // 3, np.arange(300))
+    assert best.named_steps["clf"].working_memory_ <= 256
 
 
 def test_evaluate_keys_and_ranges(data3):

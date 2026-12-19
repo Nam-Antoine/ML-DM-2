@@ -30,6 +30,15 @@ class OutDirs:
     results: Path
     figures: Path
 
+    @property
+    def unofficial(self) -> Path:
+        """results/provisional/: outputs of the provisional split or of quick mode, never cited."""
+        return self.results / "provisional"
+
+    @property
+    def unofficial_figures(self) -> Path:
+        return self.figures / "provisional"
+
 
 def _noisy_signal(y: np.ndarray, n_cols: int, rng: np.random.Generator, scale: float = 0.3) -> np.ndarray:
     """Columns equal to the class id plus Gaussian noise, so that classes are separable."""

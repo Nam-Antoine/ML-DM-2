@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src.config import CLASSES
 from src.wp5_data import (
     FeatureAlignmentError,
     is_healthy,
@@ -73,6 +74,31 @@ def test_split_rejects_group_on_both_sides(synthetic_dir):
     df.to_csv(path, index=False)
     with pytest.raises(ValueError, match="group"):
         load_split(load_labels(synthetic_dir.features), synthetic_dir.data)
+
+
+def _write_metadata(data_dir, y):
+    pd.DataFrame({"image_id": np.arange(len(y)), "label": [CLASSES[i] for i in y]}).to_csv(
+        data_dir / "metadata.csv", index=False)
+
+
+def test_split_accepts_metadata_in_feature_order(synthetic_dir):
+    y = load_labels(synthetic_dir.features)
+    _write_metadata(synthetic_dir.data, y)
+    assert load_split(y, synthetic_dir.data).version == "t1.6"
+
+
+def test_split_rejects_features_in_another_order_than_metadata(synthetic_dir):
+    y = load_labels(synthetic_dir.features)
+    _write_metadata(synthetic_dir.data, y[::-1])
+    with pytest.raises(FeatureAlignmentError, match="metadata.csv"):
+        load_split(y, synthetic_dir.data)
+
+
+def test_split_rejects_metadata_of_another_length(synthetic_dir):
+    y = load_labels(synthetic_dir.features)
+    _write_metadata(synthetic_dir.data, y[:-1])
+    with pytest.raises(FeatureAlignmentError, match="metadata.csv"):
+        load_split(y, synthetic_dir.data, allow_provisional=True)
 
 
 def test_split_missing_requires_opt_in(tmp_path):

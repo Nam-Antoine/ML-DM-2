@@ -108,8 +108,35 @@ def _provisional_split(y: np.ndarray) -> Split:
     )
 
 
+def check_index(y: np.ndarray, data_dir: Path = DATA) -> None:
+    """When data/metadata.csv (T1.1) exists, the WP3 labels must match its labels row by row.
+
+    split.csv names images by their metadata row (rule 5), so a feature file in another order than T1.1
+    would silently pair every split row with the wrong image.
+    """
+    path = Path(data_dir) / "metadata.csv"
+    if not path.exists():
+        return
+    meta = pd.read_csv(path, usecols=["image_id", "label"])
+    if len(meta) != len(y):
+        raise FeatureAlignmentError(
+            f"class_labels.npy has {len(y)} rows but data/metadata.csv has {len(meta)}: row i must be image i")
+    if not np.array_equal(meta["image_id"].to_numpy(), np.arange(len(y))):
+        raise FeatureAlignmentError("data/metadata.csv: image_id must be the row number 0, 1, 2, ...")
+    ids = meta["label"].map(CLASS_TO_ID).to_numpy()
+    bad = np.flatnonzero(ids != y)
+    if len(bad):
+        raise FeatureAlignmentError(
+            f"class_labels.npy and data/metadata.csv disagree on {len(bad)} rows (first: row {bad[0]}): "
+            "the WP3 features are not in the T1.1 order")
+
+
 def load_split(y: np.ndarray, data_dir: Path = DATA, allow_provisional: bool = False) -> Split:
-    """Read data/split.csv (columns image_id, split, group_id) or, on request, build a provisional split."""
+    """Read data/split.csv (columns image_id, split, group_id) or, on request, build a provisional split.
+
+    Checks first that the labels follow the row order of data/metadata.csv, when that file exists.
+    """
+    check_index(y, data_dir)
     path = Path(data_dir) / "split.csv"
     if not path.exists():
         if allow_provisional:

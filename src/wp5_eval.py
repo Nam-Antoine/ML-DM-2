@@ -8,12 +8,18 @@ from math import comb
 import numpy as np
 import pandas as pd
 from scipy import stats
+from sklearn import config_context
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
+from sklearn.metrics import roc_curve
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, cross_val_predict
 from sklearn.neighbors import NearestNeighbors
 from sklearn.pipeline import Pipeline
 
 from src.config import SEED
+
+# MB of the distance blocks scikit-learn computes at once (default 1024). The searches run 8 jobs at a
+# time: a cosine kNN search on the full train split peaks at 1.6 GB per job at the default.
+WORKING_MEMORY_MB = 256
 
 
 def make_cv(n_splits: int = 5, seed: int = SEED) -> StratifiedGroupKFold:
@@ -31,7 +37,8 @@ def tune(pipe: Pipeline, grid: dict, X: np.ndarray, y: np.ndarray, groups: np.nd
     """
     search = GridSearchCV(pipe, grid, scoring="f1_macro", cv=make_cv(), return_train_score=True,
                           refit=True, n_jobs=-1, error_score="raise")
-    search.fit(X[idx], y[idx], groups=groups[idx])
+    with config_context(working_memory=WORKING_MEMORY_MB):
+        search.fit(X[idx], y[idx], groups=groups[idx])
     res = search.cv_results_
     table = pd.DataFrame({
         "params": [json.dumps(p, sort_keys=True) for p in res["params"]],
@@ -75,6 +82,21 @@ def predict_scores(model, X: np.ndarray) -> np.ndarray:
     if hasattr(model, "predict_proba"):
         return np.asarray(model.predict_proba(X)[:, 1], dtype=float)
     return np.asarray(model.decision_function(X), dtype=float)
+
+
+def oof_scores(pipe, X: np.ndarray, y: np.ndarray, groups: np.ndarray, rows: np.ndarray) -> np.ndarray:
+    """Out-of-fold positive-class scores of rows by grouped 5-fold CV: for choosing a threshold without the test set."""
+    method = "predict_proba" if hasattr(pipe, "predict_proba") else "decision_function"
+    with config_context(working_memory=WORKING_MEMORY_MB):
+        scores = cross_val_predict(pipe, X[rows], y[rows], groups=groups[rows], cv=make_cv(), method=method,
+                                   n_jobs=-1)
+    return np.asarray(scores[:, 1] if scores.ndim == 2 else scores, dtype=float)
+
+
+def threshold_at_tpr(y_true: np.ndarray, scores: np.ndarray, tpr_target: float) -> float:
+    """Highest score threshold whose true-positive rate reaches tpr_target."""
+    _, tpr, thresholds = roc_curve(y_true, scores)
+    return float(thresholds[int(np.argmax(tpr >= tpr_target))])
 
 
 def confusion(y_true: np.ndarray, y_pred: np.ndarray, n_classes: int) -> np.ndarray:

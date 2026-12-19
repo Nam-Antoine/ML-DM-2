@@ -24,14 +24,23 @@ def test_estimate_full_fit_s():
 def test_run_classifiers_rows_and_files(classified):
     _, out, df = classified
     assert set(df.model) == {"majority", "stratified", *MODELS, "voting"}
-    assert (df.split_version == "t1.6").all()
+    assert (df.split_version == "t1.6-quick").all()  # quick numbers are never official
     assert df.loc[df.model == "knn", "precision_at_10"].notna().all()
     assert df.loc[df.model != "knn", "precision_at_10"].isna().all()
     assert set(df.fit_on) == {"pv_sub"}
     assert set(df.loc[df.model != "voting", "tuned_on"]) == {"pv_sub"}  # the vote itself is not tuned
-    assert (out.results / "wp5_classifiers.csv").exists()
-    assert (out.results / "wp5_classifiers_cv.csv").exists()
-    assert (out.figures / "fig56_overfitting_ensembles.png").exists()
+    assert not (out.results / "wp5_classifiers.csv").exists()
+    assert (out.unofficial / "wp5_classifiers.csv").exists()
+    assert (out.unofficial / "wp5_classifiers_cv.csv").exists()
+    assert (out.unofficial_figures / "fig56_overfitting_ensembles.png").exists()
+
+
+def test_read_wp5_refuses_a_file_from_another_mode(out_dirs):
+    out_dirs.unofficial.mkdir(parents=True)
+    pd.DataFrame({"model": ["knn"], "best_params": ["{}"], "cv_mean": [0.9], "split_version": ["provisional-quick"]}
+                 ).to_csv(out_dirs.unofficial / "wp5_classifiers.csv", index=False)
+    with pytest.raises(ValueError, match="provisional-quick"):
+        wp5_experiments.read_wp5("wp5_classifiers", "provisional")
 
 
 def test_classifiers_learn_the_synthetic_classes(classified):
@@ -42,18 +51,18 @@ def test_classifiers_learn_the_synthetic_classes(classified):
 
 def test_classifiers_cv_has_every_grid_configuration(classified):
     _, out, _ = classified
-    cv = pd.read_csv(out.results / "wp5_classifiers_cv.csv")
+    cv = pd.read_csv(out.unofficial / "wp5_classifiers_cv.csv")
     assert (cv.model == "knn").sum() == 20 and (cv.model == "forest").sum() == 6
 
 
 def test_ensemble_theory_and_tree_depth(classified):
     _, out, _ = classified
-    theory = pd.read_csv(out.results / "wp5_ensemble_theory.csv")
+    theory = pd.read_csv(out.unofficial / "wp5_ensemble_theory.csv")
     assert theory.n_trees.tolist() == [1, 5, 10, 25, 50, 100, 300]
     assert {"single_tree_error_mean", "binomial_error", "forest_error"} <= set(theory.columns)
     # the course's binomial argument only holds when a single tree is wrong less than half the time
     assert (theory.binomial_valid == (theory.single_tree_error_mean < 0.5)).all()
-    depth = pd.read_csv(out.results / "wp5_tree_depth.csv")
+    depth = pd.read_csv(out.unofficial / "wp5_tree_depth.csv")
     assert len(depth) == 7 and {"max_depth", "train_accuracy", "validation_accuracy"} <= set(depth.columns)
 
 
@@ -77,7 +86,7 @@ def test_provisional_outputs_go_to_provisional_dir(synthetic_dir, out_dirs):
     with pytest.warns(UserWarning):
         df = run_classifiers(RunConfig(synthetic_dir.features, synthetic_dir.data, allow_provisional=True,
                                        quick=True), models=("tree",))
-    assert (df.split_version == "provisional").all()
+    assert (df.split_version == "provisional-quick").all()
     assert (out_dirs.results / "provisional" / "wp5_classifiers.csv").exists()
     assert not (out_dirs.results / "wp5_classifiers.csv").exists()
     assert (out_dirs.figures / "provisional" / "fig56_overfitting_ensembles.png").exists()
@@ -107,7 +116,7 @@ def test_ablation_notes_missing_topk(classified_env):
     df = wp5_experiments.run_ablation(_quick(dirs))
     topk = df[df.feature_set == "topk"]
     assert len(topk) and (topk.note == "waiting for T4.1").all() and topk.test_macro_f1.isna().all()
-    assert (out.results / "wp5_ablation.csv").exists() and (out.figures / "fig51_ablation.png").exists()
+    assert (out.unofficial / "wp5_ablation.csv").exists() and (out.unofficial_figures / "fig51_ablation.png").exists()
 
 
 def test_ablation_uses_wp4_topk(classified_env):
@@ -124,7 +133,7 @@ def test_ablation_feature_sets_and_models(classified_env):
     sets = df[df.experiment == "feature_set"]
     assert set(sets.feature_set) == set(wp5_experiments.ABLATION_SETS)
     assert set(sets.loc[sets.feature_set == "vgg16_color", "model"]) == {"linear_svm"}
-    best2 = {m for m, _ in best_models(2, "t1.6")}
+    best2 = {m for m, _ in best_models(2, "t1.6-quick")}
     assert set(sets.loc[sets.feature_set == "color", "model"]) == best2
     assert set(sets.loc[sets.feature_set == "hc_leaf+vgg16_color", "model"]) == best2 | {"linear_svm"}
     assert (sets.loc[sets.feature_set == "hc_leaf+vgg16_color", "n_features"] == 8 + 16).all()
@@ -166,7 +175,7 @@ def test_leakage_rows_and_gap(classified_env):
     assert set(runs.loc[runs.model == "knn", "feature_set"]) == {"vgg16_color"}
     gap = df[df.split_type == "gap"]
     assert len(gap) == 2 and ((gap.ci_low <= gap.gap_mean) & (gap.gap_mean <= gap.ci_high)).all()
-    assert (out.results / "wp5_leakage.csv").exists()
+    assert (out.unofficial / "wp5_leakage.csv").exists()
 
 
 # --- Task 8: T5.6 -------------------------------------------------------------------------------
@@ -180,7 +189,7 @@ def test_bias_rows(classified_env):
     assert a.model == "forest" and a.chance == pytest.approx(1 / 38) and a.noyan_accuracy == 0.49
     assert df.test_accuracy.notna().all()
     assert set(df.loc[df.feature_set.str.startswith("vgg16"), "model"]) == {"linear_svm"}
-    assert (out.results / "wp5_bias.csv").exists() and (out.figures / "fig52_bias.png").exists()
+    assert (out.unofficial / "wp5_bias.csv").exists() and (out.unofficial_figures / "fig52_bias.png").exists()
 
 
 def test_bias_notes_misaligned_set(classified_env):
@@ -203,12 +212,25 @@ def test_roc_handles_models_without_proba(classified_env):
 def test_roc_outputs(classified_env):
     dirs, out = classified_env
     auc = wp5_experiments.run_roc(_quick(dirs))
-    assert [m for m, _ in best_models(4, "t1.6")] == auc.model.tolist()
-    assert (auc.tpr_target == 0.95).all() and auc.fpr_at_tpr_target.between(0, 1).all()
-    roc = pd.read_csv(out.results / "wp5_binary_roc.csv")
+    assert [m for m, _ in best_models(4, "t1.6-quick")] == auc.model.tolist()
+    assert (auc.tpr_target == 0.95).all() and auc.fpr_test_at_threshold.between(0, 1).all()
+    roc = pd.read_csv(out.unofficial / "wp5_binary_roc.csv")
     for _, curve in roc.groupby("model"):
         assert curve.fpr.is_monotonic_increasing and curve.tpr.is_monotonic_increasing
-    assert (out.results / "wp5_binary_auc.csv").exists() and (out.figures / "fig53_roc.png").exists()
+    assert (out.unofficial / "wp5_binary_auc.csv").exists() and (out.unofficial_figures / "fig53_roc.png").exists()
+
+
+def test_roc_threshold_does_not_depend_on_test_rows(classified_env):
+    dirs, _ = classified_env
+    before = wp5_experiments.run_roc(_quick(dirs), models=["linear_svm"]).iloc[0]
+    split = pd.read_csv(dirs.data / "split.csv")
+    test_rows = split.loc[split.split == "test", "image_id"].to_numpy()
+    df = pd.read_parquet(dirs.features / "hc_leaf.parquet")
+    df.iloc[test_rows] = np.random.default_rng(3).normal(size=(len(test_rows), df.shape[1]))
+    df.to_parquet(dirs.features / "hc_leaf.parquet", index=False)
+    after = wp5_experiments.run_roc(_quick(dirs), models=["linear_svm"]).iloc[0]
+    assert after.threshold_at_tpr_target == pytest.approx(before.threshold_at_tpr_target)
+    assert 0 <= after.tpr_test_at_threshold <= 1 and 0 <= after.fpr_test_at_threshold <= 1
 
 
 def test_roc_positive_class_is_diseased(classified_env):
@@ -230,7 +252,7 @@ def test_complexity_without_wp3_timing(classified_env):
     assert set(MODELS) <= set(df.model)
     assert df.extraction_ms_per_image.isna().all() and df.train_complexity.notna().all()
     assert df.set_index("model").loc["forest", "train_complexity"].startswith("θ(K·d·n log n)")
-    assert (out.results / "wp5_complexity.csv").exists() and (out.figures / "fig54_pareto.png").exists()
+    assert (out.unofficial / "wp5_complexity.csv").exists() and (out.unofficial_figures / "fig54_pareto.png").exists()
 
 
 def test_complexity_adds_wp3_extraction_time(classified_env):
@@ -245,7 +267,7 @@ def test_complexity_adds_wp3_extraction_time(classified_env):
 def test_benchmark_tomato_subset_has_ten_classes(classified_env):
     dirs, out = classified_env
     df = wp5_experiments.run_benchmark(_quick(dirs))
-    tomato = pd.read_csv(out.results / "wp5_benchmark_tomato.csv")
+    tomato = pd.read_csv(out.unofficial / "wp5_benchmark_tomato.csv")
     assert (tomato.n_classes == 10).all() and set(tomato.feature_set) == {"hc_leaf", "vgg16_color"}
     assert len(df) == len(wp5_experiments.PUBLISHED)
     assert df.loc[df.source.str.startswith("Tan"), "ours"].notna().all()
@@ -256,18 +278,36 @@ def test_benchmark_reads_bias_results(classified_env):
     dirs, out = classified_env
     pd.DataFrame({"part": ["a", "b"], "feature_set": ["background", "vgg16_color"], "model": ["forest", "linear_svm"],
                   "test_macro_f1": [0.3, 0.97], "test_accuracy": [0.41, 0.98]}
-                 ).to_csv(out.results / "wp5_bias.csv", index=False)
+                 ).to_csv(out.unofficial / "wp5_bias.csv", index=False)
     df = wp5_experiments.run_benchmark(_quick(dirs))
     assert df.loc[df.source.str.startswith("Noyan"), "ours"].iloc[0] == pytest.approx(0.41)
     assert df.loc[df.setting.str.contains("color, 80-20"), "ours"].iloc[0] == pytest.approx(0.97)
 
 
+def test_benchmark_leaves_ambiguous_rows_empty(classified_env):
+    dirs, out = classified_env
+    pd.DataFrame({"model": ["forest", "linear_svm"], "domain": ["plantdoc", "plantdoc"], "accuracy": [0.2, 0.3]}
+                 ).to_csv(out.results / "wp3_lab_to_field.csv", index=False)
+    df = wp5_experiments.run_benchmark(_quick(dirs))
+    row = df[df.setting.str.contains("internet")].iloc[0]
+    assert np.isnan(row.ours) and "2 rows" in row.note
+
+
 # --- Task 11: T5.10, T5.11 ----------------------------------------------------------------------
+
+
+def test_errors_csv_lists_every_misclassified_test_image(classified_env):
+    dirs, out = classified_env
+    wp5_experiments.run_errors(_quick(dirs), model="tree")
+    errors = pd.read_csv(out.unofficial / "wp5_errors.csv")
+    split = pd.read_csv(dirs.data / "split.csv")
+    assert len(errors) > 0 and set(errors.image_id) <= set(split.loc[split.split == "test", "image_id"])
+    assert (errors.true_label != errors.predicted_label).all() and (errors.model == "tree").all()
 
 def test_confusion_csv_shape(classified_env):
     dirs, out = classified_env
     wp5_experiments.run_errors(_quick(dirs))
-    cm = pd.read_csv(out.results / "wp5_confusion.csv")
+    cm = pd.read_csv(out.unofficial / "wp5_confusion.csv")
     from src.config import CLASSES
 
     assert cm.shape == (38, 39 + 1)  # true_label, 38 classes, split_version
@@ -281,7 +321,7 @@ def test_confused_pairs(classified_env):
     pairs = wp5_experiments.run_errors(_quick(dirs), model="tree")
     assert len(pairs) <= 10 and (pairs.true_label != pairs.predicted_label).all()
     assert pairs.rate.is_monotonic_decreasing and (pairs["count"] > 0).all() and (pairs.model == "tree").all()
-    assert (out.figures / "fig55_confusion.png").exists() and (out.figures / "fig57_misclassified.png").exists()
+    assert (out.unofficial_figures / "fig55_confusion.png").exists() and (out.unofficial_figures / "fig57_misclassified.png").exists()
 
 
 def test_misclassified_grid_draws_pixel_thumbnails(classified_env):
@@ -290,7 +330,7 @@ def test_misclassified_grid_draws_pixel_thumbnails(classified_env):
     noise = np.random.default_rng(1).normal(size=df.shape)
     pd.DataFrame(noise, columns=df.columns).to_parquet(dirs.features / "hc_leaf.parquet", index=False)
     pairs = wp5_experiments.run_errors(_quick(dirs), model="tree")
-    assert len(pairs) == 10 and (out.figures / "fig57_misclassified.png").exists()
+    assert len(pairs) == 10 and (out.unofficial_figures / "fig57_misclassified.png").exists()
 
 
 # --- Task 12: CLI ---------------------------------------------------------------------------------
@@ -298,7 +338,7 @@ def test_misclassified_grid_draws_pixel_thumbnails(classified_env):
 def test_cli_classifiers_quick(synthetic_dir, out_dirs):
     wp5_experiments.main(["classifiers", "--features-dir", str(synthetic_dir.features),
                           "--data-dir", str(synthetic_dir.data), "--quick"])
-    assert (out_dirs.results / "wp5_classifiers.csv").exists()
+    assert (out_dirs.unofficial / "wp5_classifiers.csv").exists()
 
 
 def test_cli_all_skips_tasks_without_inputs(classified_env, capsys, monkeypatch):
