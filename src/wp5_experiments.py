@@ -176,6 +176,7 @@ def _ensemble_theory(forest, X: np.ndarray, y: np.ndarray, fit_rows: np.ndarray,
                 "n_trees": k,
                 "single_tree_error_mean": single_error,
                 "binomial_error": binomial_ensemble_error(single_error, k),
+                "binomial_valid": single_error < 0.5,  # the course's argument assumes eps < 0.5
                 "forest_error": float((rf.classes_[counts.argmax(axis=1)] != y_test).mean()),
             })
     return pd.DataFrame(records)
@@ -196,12 +197,13 @@ def _tree_depth_curve(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rows: np
 
 
 def _plot_overfitting(depth: pd.DataFrame, theory: pd.DataFrame | None, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7, 2.8))
+    fig, axes = plt.subplots(1, 2, figsize=(7, 3.4))
+    below = {"loc": "upper center", "bbox_to_anchor": (0.5, -0.22), "frameon": False}
     labels = ["None" if d is None or pd.isna(d) else str(int(d)) for d in depth["max_depth"]]
     axes[0].plot(labels, depth["train_accuracy"], marker="o", label="train")
     axes[0].plot(labels, depth["validation_accuracy"], marker="o", label="validation (grouped 5-fold)")
     axes[0].set(xlabel="max_depth", ylabel="accuracy", title="(a) Decision tree")
-    axes[0].legend()
+    axes[0].legend(**below)
     if theory is not None:
         axes[1].plot(theory["n_trees"], 1 - theory["forest_error"], marker="o", label="random forest (test)")
         axes[1].plot(theory["n_trees"], 1 - theory["binomial_error"], marker="s", linestyle="--",
@@ -209,8 +211,11 @@ def _plot_overfitting(depth: pd.DataFrame, theory: pd.DataFrame | None, version:
         axes[1].axhline(1 - theory["single_tree_error_mean"].iloc[0], color="grey", linestyle=":",
                         label="single tree (mean)")
         axes[1].set_xscale("log")
-        axes[1].legend()
-    axes[1].set(xlabel="number of trees K", ylabel="accuracy", title="(b) Random forest")
+        axes[1].legend(**below)
+    title = "(b) Random forest"
+    if theory is not None and not theory["binomial_valid"].iloc[0]:
+        title += "\nsingle-tree error ≥ 0.5: the binomial argument does not apply"
+    axes[1].set(xlabel="number of trees K", ylabel="accuracy", title=title)
     savefig_wp5(fig, "fig56_overfitting_ensembles", version)
 
 
@@ -330,17 +335,19 @@ def _topk_features(cfg: RunConfig) -> tuple[np.ndarray, list[str]]:
 
 
 def _plot_ablation(df: pd.DataFrame, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3), gridspec_kw={"width_ratios": [3, 1.4]})
+    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3), gridspec_kw={"width_ratios": [3, 1.4], "wspace": 0.55})
     sets = df[(df.experiment == "feature_set") & df.test_macro_f1.notna()]
     table = sets.pivot_table(index="feature_set", columns="model", values="test_macro_f1")
     table = table.reindex([s for s in ABLATION_SETS if s in table.index])
     table.plot.bar(ax=axes[0], width=0.8)
     axes[0].set(xlabel="", ylabel="macro-F1 (test)", title="(a) Feature sets")
     axes[0].tick_params(axis="x", labelrotation=45)
+    axes[0].legend(title="model", frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     norm = df[df.experiment == "normalisation"].pivot_table(index="model", columns="scaler", values="test_macro_f1")
     norm.plot.bar(ax=axes[1], width=0.8)
     axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Normalisation")
-    axes[1].tick_params(axis="x", labelrotation=0)
+    axes[1].tick_params(axis="x", labelrotation=45)
+    axes[1].legend(title="scaler", frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     savefig_wp5(fig, "fig51_ablation", version)
 
 
@@ -676,7 +683,7 @@ def _plot_confusion(cm: np.ndarray, version: str) -> None:
 
 def _plot_misclassified(cfg: RunConfig, rows: np.ndarray, y_true: np.ndarray, y_pred: np.ndarray,
                         version: str) -> None:
-    fig, axes = plt.subplots(4, 4, figsize=(6, 6.4))
+    fig, axes = plt.subplots(4, 4, figsize=(7.2, 7.8))
     for ax in axes.ravel():
         ax.axis("off")
     if len(rows) == 0:
@@ -685,7 +692,8 @@ def _plot_misclassified(cfg: RunConfig, rows: np.ndarray, y_true: np.ndarray, y_
         pixels, _ = load_set(cfg, "pixels64")
         for ax, row, t, p in zip(axes.ravel(), rows, y_true, y_pred):
             ax.imshow(pixels[row].reshape(64, 64, 3).astype(np.uint8))
-            ax.set_title(f"{plotting.short_label(CLASSES[t])}\n→ {plotting.short_label(CLASSES[p])}", fontsize=5)
+            ax.set_title(f"{plotting.short_label(CLASSES[t])}\n→ {plotting.short_label(CLASSES[p])}", fontsize=4.5,
+                         wrap=True)
     savefig_wp5(fig, "fig57_misclassified", version)
 
 
@@ -718,3 +726,45 @@ def run_errors(cfg: RunConfig, model: str | None = None, n_examples: int = 16) -
     pick = np.sort(np.random.default_rng(SEED).choice(wrong, size=min(n_examples, len(wrong)), replace=False))
     _plot_misclassified(cfg, test[pick], y_true[pick], y_pred[pick], ctx.version)
     return pairs.assign(split_version=ctx.version)
+
+
+# --- CLI ----------------------------------------------------------------------------------------
+
+# Order of "all": T5.3 first (the others reuse its parameters), the benchmark after the bias results.
+TASKS = {
+    "classifiers": run_classifiers,
+    "ablation": run_ablation,
+    "bias": run_bias,
+    "roc": run_roc,
+    "errors": run_errors,
+    "leakage": run_leakage,
+    "complexity": run_complexity,
+    "benchmark": run_benchmark,
+}
+
+
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run the WP5 experiments (README §5, T5.2 to T5.11).")
+    parser.add_argument("task", choices=[*TASKS, "all"])
+    parser.add_argument("--features-dir", type=Path, default=FEATURES)
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--allow-provisional", action="store_true",
+                        help="use a provisional split if data/split.csv (T1.6) is missing; outputs go to */provisional/")
+    parser.add_argument("--quick", action="store_true", help="tune and fit on PV-Sub only, for fast first numbers")
+    args = parser.parse_args(argv)
+    cfg = RunConfig(args.features_dir, args.data_dir, args.allow_provisional, args.quick)
+    for name in (list(TASKS) if args.task == "all" else [args.task]):
+        try:
+            df = TASKS[name](cfg)
+        except (FileNotFoundError, ValueError) as error:
+            if args.task != "all":
+                raise
+            print(f"{name}: skipped ({error})")
+            continue
+        print(f"{name}: {len(df)} rows written")
+
+
+if __name__ == "__main__":
+    main()

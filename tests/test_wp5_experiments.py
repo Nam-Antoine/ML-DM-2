@@ -51,6 +51,8 @@ def test_ensemble_theory_and_tree_depth(classified):
     theory = pd.read_csv(out.results / "wp5_ensemble_theory.csv")
     assert theory.n_trees.tolist() == [1, 5, 10, 25, 50, 100, 300]
     assert {"single_tree_error_mean", "binomial_error", "forest_error"} <= set(theory.columns)
+    # the course's binomial argument only holds when a single tree is wrong less than half the time
+    assert (theory.binomial_valid == (theory.single_tree_error_mean < 0.5)).all()
     depth = pd.read_csv(out.results / "wp5_tree_depth.csv")
     assert len(depth) == 7 and {"max_depth", "train_accuracy", "validation_accuracy"} <= set(depth.columns)
 
@@ -289,3 +291,24 @@ def test_misclassified_grid_draws_pixel_thumbnails(classified_env):
     pd.DataFrame(noise, columns=df.columns).to_parquet(dirs.features / "hc_leaf.parquet", index=False)
     pairs = wp5_experiments.run_errors(_quick(dirs), model="tree")
     assert len(pairs) == 10 and (out.figures / "fig57_misclassified.png").exists()
+
+
+# --- Task 12: CLI ---------------------------------------------------------------------------------
+
+def test_cli_classifiers_quick(synthetic_dir, out_dirs):
+    wp5_experiments.main(["classifiers", "--features-dir", str(synthetic_dir.features),
+                          "--data-dir", str(synthetic_dir.data), "--quick"])
+    assert (out_dirs.results / "wp5_classifiers.csv").exists()
+
+
+def test_cli_all_skips_tasks_without_inputs(classified_env, capsys, monkeypatch):
+    dirs, _ = classified_env
+    (dirs.data / "split.csv").unlink()
+    called = []
+    fake = {name: (lambda cfg, name=name: called.append(name) or pd.DataFrame()) for name in wp5_experiments.TASKS}
+    fake["leakage"] = wp5_experiments.run_leakage  # raises ValueError on the provisional split
+    monkeypatch.setattr(wp5_experiments, "TASKS", fake)
+    wp5_experiments.main(["all", "--features-dir", str(dirs.features), "--data-dir", str(dirs.data),
+                          "--allow-provisional", "--quick"])
+    assert "leakage: skipped" in capsys.readouterr().out
+    assert called == [n for n in fake if n != "leakage"]
