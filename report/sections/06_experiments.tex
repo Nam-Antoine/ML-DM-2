@@ -7,8 +7,8 @@
 \section{Experimental protocol and classification}\label{sec:experiments}
 
 \subsection{Experimental protocol}\label{sec:protocol}
-\todo{T6.4: copy docs/protocol.md (T5.1) in prose. Official leaf-grouped split; model selection by
-5-fold \texttt{StratifiedGroupKFold} grouped by \texttt{leaf\_id} (DM4); why not leave-one-out;
+\todo{T6.4: copy docs/protocol.md (T5.1) in prose. Image-based split (near-duplicate groups on one side); model selection by
+5-fold \texttt{StratifiedGroupKFold} grouped by near-duplicate group (DM4); why not leave-one-out;
 normalisation + optional PCA + classifier in one pipeline; metrics: confusion matrix, precision,
 recall, accuracy, macro-F1 (primary); baselines (majority, chance $=1/38\approx2.6\,\%$);
 hardware, software, seed 42.}
@@ -43,7 +43,7 @@ choice of threshold (a missed disease costs more than a false alarm).}
 \placeholderfig{fig53_roc.png}{ROC curves for healthy vs diseased. \todo{caption}}{fig:roc}
 
 \subsection{Leakage and bias experiments}\label{sec:leakage-bias}
-\todo{T6.4, WP5 (T5.5--T5.6). Random vs leaf-grouped split: macro-F1 gap
+\todo{T6.4, WP5 (T5.5--T5.6). Random vs near-duplicate-grouped split: macro-F1 gap
 \res{\TBD{gap, 95\,\% CI}}{results/wp5\_leakage.csv}. Background-only accuracy
 \res{\TBD{}}{results/wp5\_bias.csv} vs chance 2.6\,\% and Noyan's 49.0\,\%. Full image vs leaf only;
 VGG16 on color vs grayscale vs segmented.}

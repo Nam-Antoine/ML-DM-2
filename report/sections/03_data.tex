@@ -9,7 +9,7 @@
 \subsection{Data sources}\label{sec:sources}
 \todo{T6.4, from README §2. PlantVillage \citep{hughes2015,mohanty2016}: single leaves photographed in a lab
 on a uniform background, $256\times256$ RGB, three versions (color, grayscale, segmented), loaded from the
-Hugging Face copy that includes \texttt{leaf\_id}. PlantDoc \citep{singh2020}: field images from the internet,
+Hugging Face copy (image folders only; its leaf map and split lists are not used). PlantDoc \citep{singh2020}: field images from the internet,
 only the classes shared with PlantVillage, never used for training. Licenses: PlantVillage CC BY-SA 3.0.
 Explain the count differences (54{,}305 / 54{,}306 / 54{,}303) found in T1.1.}
 
@@ -29,12 +29,14 @@ PlantDoc, shared classes & \res{\TBD{}}{data/plantdoc\_metadata.csv} & External 
 \end{tabularx}
 \end{table}
 
-\subsection{Labels and metadata}\label{sec:labels}
-\todo{T6.4. Each image has \texttt{label} (crop and disease, e.g.\ \cls{Tomato___Early_blight}), \texttt{crop},
-\texttt{disease}, \texttt{is\_healthy} and \texttt{leaf\_id} (the physical leaf). Three label levels are used
+\subsection{Labels and image vectors}\label{sec:labels}
+\todo{T6.4. The only information per image is its pixels and its class label, the folder name
+(e.g.\ \cls{Tomato___Early_blight}); crop, disease and healthy/diseased are parsed from it. No metadata
+(leaf identifiers, provided split lists, file names) is used (lecturer's rule). Every image is converted
+into a vector (\cref{sec:features}). Three label levels are used
 in the analysis: crop (14), class (38), healthy vs diseased (2). Class imbalance figure from T2.1.}
 
 \subsection{Train/test split}\label{sec:split}
-\todo{T6.4. Official 80/20 split grouped by leaf: 43{,}596 train / 10{,}709 test images, so that no physical leaf
-appears in both sets. Explain why a random image-level split leaks (\cref{sec:leakage-bias}). One figure if useful.}
+\todo{T6.4. Our own 80/20 split, stratified by class, built from the images only: near-duplicate groups
+(found by perceptual hashing, \cref{sec:cleaning}) are kept on one side. Sizes \res{\TBD{train / test}}{data/split.csv}. Explain why a random image-level split leaks (\cref{sec:leakage-bias}). One figure if useful.}
 \placeholderfig{fig21_class_distribution.png}{Number of images per class in the train and test splits. \todo{caption from WP2 brief}}{fig:class-dist}
