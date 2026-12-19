@@ -15,14 +15,17 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
+from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import cross_val_score, train_test_split, validation_curve
 
 import src.config as config
 import src.plotting as plotting
 from src.config import DATA, FEATURES, SEED
 from src.io_utils import save_results
-from src.wp5_data import FeatureAlignmentError, Split, load_features, load_labels, load_pv_sub, load_split
-from src.wp5_eval import binomial_ensemble_error, evaluate, make_cv, paired_ci, precision_at_k, tune
+from src.wp5_data import FeatureAlignmentError, Split, is_healthy, load_features, load_labels, load_pv_sub, load_split
+from src.wp5_eval import (
+    binomial_ensemble_error, evaluate, make_cv, paired_ci, precision_at_k, predict_scores, tune,
+)
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
 
 PROVISIONAL = "provisional"
@@ -482,4 +485,41 @@ def run_bias(cfg: RunConfig) -> pd.DataFrame:
     df = pd.DataFrame(records).reindex(columns=columns)
     save_wp5(df, "wp5_bias", ctx.version)
     _plot_bias(df, ctx.version)
+    return df.assign(split_version=ctx.version)
+
+
+# --- T5.7 ---------------------------------------------------------------------------------------
+
+def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float = 0.95) -> pd.DataFrame:
+    """T5.7: healthy vs diseased on hc_leaf; ROC curves and AUC of the best models (DM4).
+
+    The positive class is "diseased": missing a disease costs more than a false alarm, so the summary also
+    gives the false-positive rate at the first threshold that reaches tpr_target.
+    """
+    ctx = load_context(cfg)
+    params = classifier_params(ctx.version)
+    models = list(models or (m for m, _ in best_models(4, ctx.version)))
+    X, _ = load_set(cfg, "hc_leaf")
+    diseased = (~is_healthy(ctx.y)).astype(int)
+    test = ctx.split.test_idx
+    curves, summary = [], []
+    fig, ax = plt.subplots(figsize=(3.5, 3.3))
+    for model in models:
+        fit_rows, _ = fit_rows_for(ctx, model)
+        pipe = make_tuned(model, params.get(model, {})).fit(X[fit_rows], diseased[fit_rows])
+        scores = predict_scores(pipe, X[test])
+        fpr, tpr, thresholds = roc_curve(diseased[test], scores)
+        auc = float(roc_auc_score(diseased[test], scores))
+        at = int(np.argmax(tpr >= tpr_target))
+        curves.append(pd.DataFrame({"model": model, "fpr": fpr, "tpr": tpr, "threshold": thresholds}))
+        summary.append({"model": model, "auc": auc, "tpr_target": tpr_target,
+                        "fpr_at_tpr_target": float(fpr[at]), "threshold_at_tpr_target": float(thresholds[at])})
+        ax.plot(fpr, tpr, label=f"{model} (AUC = {auc:.3f})")
+    ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
+    ax.set(xlabel="false positive rate", ylabel="true positive rate (diseased)", title="Healthy vs diseased")
+    ax.legend(loc="lower right")
+    save_wp5(pd.concat(curves, ignore_index=True), "wp5_binary_roc", ctx.version)
+    df = pd.DataFrame(summary)
+    save_wp5(df, "wp5_binary_auc", ctx.version)
+    savefig_wp5(fig, "fig53_roc", ctx.version)
     return df.assign(split_version=ctx.version)

@@ -188,3 +188,28 @@ def test_bias_notes_misaligned_set(classified_env):
     seg = df[df.feature_set == "vgg16_segmented"].iloc[0]
     assert seg.note.startswith("misaligned:") and np.isnan(seg.test_accuracy)
     assert df[df.feature_set != "vgg16_segmented"].test_accuracy.notna().all()
+
+
+# --- Task 9: T5.7 -------------------------------------------------------------------------------
+
+def test_roc_handles_models_without_proba(classified_env):
+    dirs, _ = classified_env
+    auc = wp5_experiments.run_roc(_quick(dirs), models=["perceptron", "linear_svm"])
+    assert set(auc.model) == {"perceptron", "linear_svm"} and auc["auc"].between(0, 1).all()
+
+
+def test_roc_outputs(classified_env):
+    dirs, out = classified_env
+    auc = wp5_experiments.run_roc(_quick(dirs))
+    assert [m for m, _ in best_models(4, "t1.6")] == auc.model.tolist()
+    assert (auc.tpr_target == 0.95).all() and auc.fpr_at_tpr_target.between(0, 1).all()
+    roc = pd.read_csv(out.results / "wp5_binary_roc.csv")
+    for _, curve in roc.groupby("model"):
+        assert curve.fpr.is_monotonic_increasing and curve.tpr.is_monotonic_increasing
+    assert (out.results / "wp5_binary_auc.csv").exists() and (out.figures / "fig53_roc.png").exists()
+
+
+def test_roc_positive_class_is_diseased(classified_env):
+    dirs, _ = classified_env
+    auc = wp5_experiments.run_roc(_quick(dirs), models=["forest"])
+    assert auc["auc"].iloc[0] > 0.5  # scores rank diseased leaves above healthy ones
