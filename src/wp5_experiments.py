@@ -436,3 +436,50 @@ def run_leakage(cfg: RunConfig, seeds: tuple[int, ...] = LEAKAGE_SEEDS) -> pd.Da
     df["seed"] = df["seed"].astype("Int64")
     save_wp5(df, "wp5_leakage", ctx.version)
     return df.assign(split_version=ctx.version)
+
+
+# --- T5.6 ---------------------------------------------------------------------------------------
+
+CHANCE = 1 / 38
+NOYAN_ACCURACY = 0.49  # Noyan (2022): 8 background pixels only
+
+
+def _plot_bias(df: pd.DataFrame, version: str) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3), gridspec_kw={"width_ratios": [1, 2.2]})
+    a = df[df.part == "a"].iloc[0]
+    axes[0].bar(["background\n(ours)", "Noyan\n(2022)", "chance"], [a.test_accuracy, NOYAN_ACCURACY, CHANCE],
+                color=["C0", "C7", "C3"])
+    axes[0].set(ylabel="accuracy (test)", title="(a) Background pixels only")
+    b = df[(df.part == "b") & df.test_macro_f1.notna()]
+    b.pivot_table(index="feature_set", columns="model", values="test_macro_f1").plot.bar(ax=axes[1], width=0.8)
+    axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Background vs leaf")
+    axes[1].tick_params(axis="x", labelrotation=30)
+    savefig_wp5(fig, "fig52_bias", version)
+
+
+def run_bias(cfg: RunConfig) -> pd.DataFrame:
+    """T5.6: (a) random forest on background-only features; (b) full image vs leaf only, and VGG16 color/gray/segmented."""
+    ctx = load_context(cfg)
+    params = classifier_params(ctx.version)
+    best2 = [m for m, _ in best_models(2, ctx.version)]
+    specs = ([("a", "background", "forest")]
+             + [("b", fs, m) for fs in ("hc_full", "hc_leaf") for m in best2]
+             + [("b", f"vgg16_{v}", "linear_svm") for v in ("color", "gray", "segmented")])
+    records = []
+    for part, feature_set, model in specs:
+        base = {"part": part, "feature_set": feature_set, "model": model, "chance": CHANCE,
+                "noyan_accuracy": NOYAN_ACCURACY if part == "a" else np.nan}
+        try:
+            X, _ = load_set(cfg, feature_set)
+        except (FileNotFoundError, ValueError) as error:
+            records.append(base | {"note": input_note(error)})
+            continue
+        fit_rows, _ = fit_rows_for(ctx, model)
+        metrics = evaluate(make_tuned(model, params.get(model, {})), X, ctx.y, fit_rows, ctx.split.test_idx)
+        records.append(base | {"test_macro_f1": metrics["test_macro_f1"], "test_accuracy": metrics["test_accuracy"],
+                               "note": ""})
+    columns = ["part", "feature_set", "model", "test_macro_f1", "test_accuracy", "chance", "noyan_accuracy", "note"]
+    df = pd.DataFrame(records).reindex(columns=columns)
+    save_wp5(df, "wp5_bias", ctx.version)
+    _plot_bias(df, ctx.version)
+    return df.assign(split_version=ctx.version)

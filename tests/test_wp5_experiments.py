@@ -165,3 +165,26 @@ def test_leakage_rows_and_gap(classified_env):
     gap = df[df.split_type == "gap"]
     assert len(gap) == 2 and ((gap.ci_low <= gap.gap_mean) & (gap.gap_mean <= gap.ci_high)).all()
     assert (out.results / "wp5_leakage.csv").exists()
+
+
+# --- Task 8: T5.6 -------------------------------------------------------------------------------
+
+def test_bias_rows(classified_env):
+    dirs, out = classified_env
+    df = wp5_experiments.run_bias(_quick(dirs))
+    assert set(df.part) == {"a", "b"}
+    assert set(df.feature_set) == {"background", "hc_full", "hc_leaf", "vgg16_color", "vgg16_gray", "vgg16_segmented"}
+    a = df[df.part == "a"].iloc[0]
+    assert a.model == "forest" and a.chance == pytest.approx(1 / 38) and a.noyan_accuracy == 0.49
+    assert df.test_accuracy.notna().all()
+    assert set(df.loc[df.feature_set.str.startswith("vgg16"), "model"]) == {"linear_svm"}
+    assert (out.results / "wp5_bias.csv").exists() and (out.figures / "fig52_bias.png").exists()
+
+
+def test_bias_notes_misaligned_set(classified_env):
+    dirs, _ = classified_env
+    np.save(dirs.features / "vgg16_segmented.npy", np.zeros((761, 16), np.float32))
+    df = wp5_experiments.run_bias(_quick(dirs))
+    seg = df[df.feature_set == "vgg16_segmented"].iloc[0]
+    assert seg.note.startswith("misaligned:") and np.isnan(seg.test_accuracy)
+    assert df[df.feature_set != "vgg16_segmented"].test_accuracy.notna().all()
