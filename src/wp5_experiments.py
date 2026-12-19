@@ -15,14 +15,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.model_selection import cross_val_score, validation_curve
+from sklearn.model_selection import cross_val_score, train_test_split, validation_curve
 
 import src.config as config
 import src.plotting as plotting
 from src.config import DATA, FEATURES, SEED
 from src.io_utils import save_results
 from src.wp5_data import FeatureAlignmentError, Split, load_features, load_labels, load_pv_sub, load_split
-from src.wp5_eval import binomial_ensemble_error, evaluate, make_cv, precision_at_k, tune
+from src.wp5_eval import binomial_ensemble_error, evaluate, make_cv, paired_ci, precision_at_k, tune
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
 
 PROVISIONAL = "provisional"
@@ -385,4 +385,54 @@ def run_ablation(cfg: RunConfig, models: tuple[str, str] | None = None) -> pd.Da
     df = pd.DataFrame(records).reindex(columns=columns)
     save_wp5(df, "wp5_ablation", ctx.version)
     _plot_ablation(df, ctx.version)
+    return df.assign(split_version=ctx.version)
+
+
+# --- T5.5 ---------------------------------------------------------------------------------------
+
+LEAKAGE_SEEDS = (42, 43, 44, 45, 46)
+LEAKAGE_MODELS = (("forest", "hc_leaf"), ("knn", "vgg16_color"))
+
+
+def leakage_splits(rows: np.ndarray, y: np.ndarray, groups: np.ndarray,
+                   seed: int) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Two 80/20 splits of the same rows: random image-level, and near-duplicate-grouped (first grouped fold)."""
+    random_train, random_test = train_test_split(rows, test_size=0.2, stratify=y[rows], random_state=seed)
+    train_pos, test_pos = next(make_cv(seed=seed).split(rows, y[rows], groups[rows]))
+    return {"random": (np.sort(random_train), np.sort(random_test)),
+            "grouped": (rows[train_pos], rows[test_pos])}
+
+
+def run_leakage(cfg: RunConfig, seeds: tuple[int, ...] = LEAKAGE_SEEDS) -> pd.DataFrame:
+    """T5.5: macro-F1 with a random image-level split vs a near-duplicate-grouped split, on train and test merged."""
+    ctx = load_context(cfg)
+    if ctx.version == PROVISIONAL:
+        raise ValueError("T5.5 needs the near-duplicate groups of T1.3 (data/split.csv from T1.6); "
+                         "the provisional split has none, so 'grouped' would equal 'random'")
+    params = classifier_params(ctx.version)
+    rows = np.sort(np.concatenate([ctx.split.train_idx, ctx.split.test_idx]))
+    if cfg.quick:
+        rows = sample_per_class(rows, ctx.y, 300)
+    records = []
+    for model, feature_set in LEAKAGE_MODELS:
+        try:
+            X, _ = load_set(cfg, feature_set)
+        except (FileNotFoundError, ValueError) as error:
+            records.append({"model": model, "feature_set": feature_set, "split_type": "gap", "note": input_note(error)})
+            continue
+        scores = {"random": [], "grouped": []}
+        for seed in seeds:
+            for split_type, (train, test) in leakage_splits(rows, ctx.y, ctx.split.groups, seed).items():
+                metrics = evaluate(make_tuned(model, params.get(model, {})), X, ctx.y, train, test)
+                scores[split_type].append(metrics["test_macro_f1"])
+                records.append({"model": model, "feature_set": feature_set, "seed": seed, "split_type": split_type,
+                                "test_macro_f1": metrics["test_macro_f1"], "test_accuracy": metrics["test_accuracy"]})
+        gap_mean, ci_low, ci_high = paired_ci(np.array(scores["random"]), np.array(scores["grouped"]))
+        records.append({"model": model, "feature_set": feature_set, "split_type": "gap",
+                        "gap_mean": gap_mean, "ci_low": ci_low, "ci_high": ci_high})
+    columns = ["model", "feature_set", "seed", "split_type", "test_macro_f1", "test_accuracy",
+               "gap_mean", "ci_low", "ci_high", "note"]
+    df = pd.DataFrame(records).reindex(columns=columns)
+    df["seed"] = df["seed"].astype("Int64")
+    save_wp5(df, "wp5_leakage", ctx.version)
     return df.assign(split_version=ctx.version)

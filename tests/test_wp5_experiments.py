@@ -133,3 +133,35 @@ def test_ablation_has_nine_normalisation_rows(classified_env):
     norm = wp5_experiments.run_ablation(_quick(dirs)).query("experiment == 'normalisation'")
     assert len(norm) == 9
     assert set(norm.scaler) == {"none", "minmax", "zscore"} and set(norm.model) == {"knn", "linear_svm", "rbf_svm"}
+
+
+# --- Task 7: T5.5 -------------------------------------------------------------------------------
+
+def test_leakage_refuses_provisional_split(classified_env):
+    dirs, _ = classified_env
+    (dirs.data / "split.csv").unlink()
+    with pytest.warns(UserWarning), pytest.raises(ValueError, match="T1.3"):
+        wp5_experiments.run_leakage(_quick(dirs, allow_provisional=True))
+
+
+def test_leakage_splits_keep_groups_only_when_grouped():
+    y = np.repeat(np.arange(5), 40)
+    groups = np.arange(200) // 4
+    rows = np.arange(200)
+    splits = wp5_experiments.leakage_splits(rows, y, groups, seed=42)
+    tr, te = splits["grouped"]
+    assert not set(groups[tr]) & set(groups[te])
+    tr, te = splits["random"]
+    assert len(te) == 40 and set(groups[tr]) & set(groups[te])  # a random split cuts groups
+
+
+def test_leakage_rows_and_gap(classified_env):
+    dirs, out = classified_env
+    df = wp5_experiments.run_leakage(_quick(dirs))
+    runs = df[df.split_type != "gap"]
+    assert len(runs) == 2 * 5 * 2 and set(runs.seed) == {42, 43, 44, 45, 46}
+    assert set(runs.model) == {"forest", "knn"}
+    assert set(runs.loc[runs.model == "knn", "feature_set"]) == {"vgg16_color"}
+    gap = df[df.split_type == "gap"]
+    assert len(gap) == 2 and ((gap.ci_low <= gap.gap_mean) & (gap.gap_mean <= gap.ci_high)).all()
+    assert (out.results / "wp5_leakage.csv").exists()
