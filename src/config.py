@@ -17,10 +17,6 @@ FIGURES = ROOT / "figures"
 CONFIGS = ROOT / "configs"
 DOCS = ROOT / "docs"
 
-METADATA_CSV = DATA / "metadata.csv"
-CLEAN_INDEX_CSV = DATA / "clean_index.csv"
-SUBSET_INDEX_CSV = DATA / "subset_index.csv"
-PLANTDOC_METADATA_CSV = DATA / "plantdoc_metadata.csv"
 PLANTDOC_MAPPING_CSV = CONFIGS / "plantdoc_mapping.csv"
 
 VERSIONS = ("color", "grayscale", "segmented")
