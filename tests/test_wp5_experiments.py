@@ -92,3 +92,44 @@ def test_best_models_ranked_by_cv_not_test(out_dirs):
 def test_make_tuned_applies_params():
     pipe = make_tuned("knn", json.loads('{"clf__metric": "cosine", "clf__n_neighbors": 5}'))
     assert pipe.named_steps["clf"].n_neighbors == 5 and pipe.named_steps["clf"].metric == "cosine"
+
+
+# --- Task 6: T5.4 -------------------------------------------------------------------------------
+
+def _quick(dirs, **kw):
+    return RunConfig(dirs.features, dirs.data, quick=True, **kw)
+
+
+def test_ablation_notes_missing_topk(classified_env):
+    dirs, out = classified_env
+    df = wp5_experiments.run_ablation(_quick(dirs))
+    topk = df[df.feature_set == "topk"]
+    assert len(topk) and (topk.note == "waiting for T4.1").all() and topk.test_macro_f1.isna().all()
+    assert (out.results / "wp5_ablation.csv").exists() and (out.figures / "fig51_ablation.png").exists()
+
+
+def test_ablation_uses_wp4_topk(classified_env):
+    dirs, out = classified_env
+    (out.results / "wp4_selected_features.json").write_text(json.dumps({"top_k": ["col_f0", "tex_f1"]}))
+    df = wp5_experiments.run_ablation(_quick(dirs))
+    topk = df[df.feature_set == "topk"]
+    assert (topk.n_features == 2).all() and topk.test_macro_f1.notna().all()
+
+
+def test_ablation_feature_sets_and_models(classified_env):
+    dirs, _ = classified_env
+    df = wp5_experiments.run_ablation(_quick(dirs))
+    sets = df[df.experiment == "feature_set"]
+    assert set(sets.feature_set) == set(wp5_experiments.ABLATION_SETS)
+    assert set(sets.loc[sets.feature_set == "vgg16_color", "model"]) == {"linear_svm"}
+    best2 = {m for m, _ in best_models(2, "t1.6")}
+    assert set(sets.loc[sets.feature_set == "color", "model"]) == best2
+    assert set(sets.loc[sets.feature_set == "hc_leaf+vgg16_color", "model"]) == best2 | {"linear_svm"}
+    assert (sets.loc[sets.feature_set == "hc_leaf+vgg16_color", "n_features"] == 8 + 16).all()
+
+
+def test_ablation_has_nine_normalisation_rows(classified_env):
+    dirs, _ = classified_env
+    norm = wp5_experiments.run_ablation(_quick(dirs)).query("experiment == 'normalisation'")
+    assert len(norm) == 9
+    assert set(norm.scaler) == {"none", "minmax", "zscore"} and set(norm.model) == {"knn", "linear_svm", "rbf_svm"}

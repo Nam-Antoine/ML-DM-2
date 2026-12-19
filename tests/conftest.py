@@ -109,3 +109,13 @@ def classified(tmp_path_factory: pytest.TempPathFactory):
         mp.setattr(src.plotting, "FIGURES", out.figures)
         df = run_classifiers(RunConfig(dirs.features, dirs.data, quick=True))
     return dirs, out, df
+
+
+@pytest.fixture
+def classified_env(classified, synthetic_dir: SyntheticDirs, out_dirs: OutDirs) -> tuple[SyntheticDirs, OutDirs]:
+    """A fresh synthetic set and output dirs that already hold the T5.3 results of `classified`."""
+    import shutil
+
+    _, out, _ = classified
+    shutil.copytree(out.results, out_dirs.results, dirs_exist_ok=True)
+    return synthetic_dir, out_dirs

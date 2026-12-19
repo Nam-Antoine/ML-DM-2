@@ -15,13 +15,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.model_selection import validation_curve
+from sklearn.model_selection import cross_val_score, validation_curve
 
 import src.config as config
 import src.plotting as plotting
 from src.config import DATA, FEATURES, SEED
 from src.io_utils import save_results
-from src.wp5_data import Split, load_features, load_labels, load_pv_sub, load_split
+from src.wp5_data import FeatureAlignmentError, Split, load_features, load_labels, load_pv_sub, load_split
 from src.wp5_eval import binomial_ensemble_error, evaluate, make_cv, precision_at_k, tune
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
 
@@ -273,3 +273,116 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
         save_wp5(theory, "wp5_ensemble_theory", ctx.version)
     _plot_overfitting(depth, theory, ctx.version)
     return result
+
+
+# --- shared by T5.4 to T5.10 --------------------------------------------------------------------
+
+def classifier_params(version: str) -> dict[str, dict]:
+    """Best parameters of every model in wp5_classifiers.csv (T5.4 to T5.10 reuse them, T5.1 section 5)."""
+    df = read_wp5("wp5_classifiers", version)
+    return {m: json.loads(p) for m, p in zip(df["model"], df["best_params"]) if m not in NOT_RANKED}
+
+
+def input_note(error: Exception) -> str:
+    """Note written in a results row when a feature set cannot be used."""
+    kind = "misaligned" if isinstance(error, FeatureAlignmentError) else "missing"
+    return f"{kind}: {error}"
+
+
+def score_model(ctx: Context, X: np.ndarray, model: str, params: dict, scaler: str = "zscore",
+                svd_components: int | None = None) -> dict[str, float]:
+    """Grouped 5-fold CV with fixed parameters on the train rows, then fit and test (kernel SVMs: CV on PV-Sub)."""
+    pipe = make_tuned(model, params, scaler=scaler, svd_components=svd_components)
+    cv_rows = ctx.pv_sub if model in TUNED_ON_PV_SUB else ctx.train
+    y, groups = ctx.y, ctx.split.groups
+    cv = cross_val_score(pipe, X[cv_rows], y[cv_rows], groups=groups[cv_rows], cv=make_cv(),
+                         scoring="f1_macro", n_jobs=-1)
+    fit_rows, _ = fit_rows_for(ctx, model)
+    return {"cv_mean": float(cv.mean()), "cv_std": float(cv.std())} | evaluate(clone(pipe), X, y, fit_rows,
+                                                                            ctx.split.test_idx)
+
+
+# --- T5.4 ---------------------------------------------------------------------------------------
+
+ABLATION_SETS = ("color", "texture", "shape", "lesion", "hog", "hc_leaf", "topk", "vgg16_color",
+                 "hc_leaf+vgg16_color")
+HOG_SVD_COMPONENTS = 100
+
+
+class WaitingForT41(FileNotFoundError):
+    """results/wp4_selected_features.json (Igor, T4.1) does not exist yet."""
+
+
+def _topk_features(cfg: RunConfig) -> tuple[np.ndarray, list[str]]:
+    """hc_leaf columns listed under top_k in results/wp4_selected_features.json (Igor, T4.1)."""
+    path = config.RESULTS / "wp4_selected_features.json"
+    if not path.exists():
+        raise WaitingForT41(str(path))
+    wanted = json.loads(path.read_text(encoding="utf-8"))["top_k"]
+    X, cols = load_set(cfg, "hc_leaf")
+    unknown = sorted(set(wanted) - set(cols))
+    if unknown:
+        raise ValueError(f"top_k columns not in hc_leaf.parquet: {unknown}")
+    return X[:, [cols.index(c) for c in wanted]], list(wanted)
+
+
+def _plot_ablation(df: pd.DataFrame, version: str) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3), gridspec_kw={"width_ratios": [3, 1.4]})
+    sets = df[(df.experiment == "feature_set") & df.test_macro_f1.notna()]
+    table = sets.pivot_table(index="feature_set", columns="model", values="test_macro_f1")
+    table = table.reindex([s for s in ABLATION_SETS if s in table.index])
+    table.plot.bar(ax=axes[0], width=0.8)
+    axes[0].set(xlabel="", ylabel="macro-F1 (test)", title="(a) Feature sets")
+    axes[0].tick_params(axis="x", labelrotation=45)
+    norm = df[df.experiment == "normalisation"].pivot_table(index="model", columns="scaler", values="test_macro_f1")
+    norm.plot.bar(ax=axes[1], width=0.8)
+    axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Normalisation")
+    axes[1].tick_params(axis="x", labelrotation=0)
+    savefig_wp5(fig, "fig51_ablation", version)
+
+
+def run_ablation(cfg: RunConfig, models: tuple[str, str] | None = None) -> pd.DataFrame:
+    """T5.4: feature sets with the 2 best classifiers (linear SVM for VGG16), and none/min-max/z-score scaling."""
+    ctx = load_context(cfg)
+    params = classifier_params(ctx.version)
+    models = tuple(models or (m for m, _ in best_models(2, ctx.version)))
+    records = []
+
+    def add(experiment: str, feature_set: str, model: str, scaler: str = "zscore", X=None, error=None,
+            svd: int | None = None) -> None:
+        base = {"experiment": experiment, "feature_set": feature_set, "model": model, "scaler": scaler}
+        if error is not None:
+            note = "waiting for T4.1" if isinstance(error, WaitingForT41) else input_note(error)
+            records.append(base | {"n_features": np.nan, "note": note})
+            return
+        records.append(base | {"n_features": X.shape[1], "note": ""}
+                       | score_model(ctx, X, model, params.get(model, {}), scaler, svd))
+
+    for feature_set in ABLATION_SETS:
+        if feature_set == "vgg16_color":
+            set_models = ("linear_svm",)
+        elif feature_set == "hc_leaf+vgg16_color":
+            set_models = tuple(dict.fromkeys(models + ("linear_svm",)))
+        else:
+            set_models = models
+        try:
+            X, _ = _topk_features(cfg) if feature_set == "topk" else load_set(cfg, feature_set)
+        except (FileNotFoundError, ValueError) as error:
+            for model in set_models:
+                add("feature_set", feature_set, model, error=error)
+            continue
+        svd = min(HOG_SVD_COMPONENTS, X.shape[1] - 1) if feature_set == "hog" else None
+        for model in set_models:
+            add("feature_set", feature_set, model, X=X, svd=svd)
+
+    X, _ = load_set(cfg, "hc_leaf")
+    for scaler in ("none", "minmax", "zscore"):
+        for model in ("knn", "linear_svm", "rbf_svm"):
+            add("normalisation", "hc_leaf", model, scaler=scaler, X=X)
+
+    columns = ["experiment", "feature_set", "model", "scaler", "n_features", "cv_mean", "cv_std",
+               "test_macro_f1", "test_accuracy", "train_time_s", "infer_ms_per_image", "note"]
+    df = pd.DataFrame(records).reindex(columns=columns)
+    save_wp5(df, "wp5_ablation", ctx.version)
+    _plot_ablation(df, ctx.version)
+    return df.assign(split_version=ctx.version)
