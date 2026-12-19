@@ -63,7 +63,7 @@ T5.4 to T5.10 reuse the best parameters found in T5.3, without new tuning, so th
 | T5.8 complexity | T5.3 timings, T3.6 extraction times | all | course complexity, measured times, Pareto front | `wp5_complexity.csv` |
 | T5.9 benchmark | published numbers (README §7.2); tomato subset (10 classes) | best handcrafted, linear SVM on VGG16 | like-for-like with Tan et al. (2021) | `wp5_benchmark.csv` |
 
-In T5.7 the positive class is "diseased": missing a disease costs more than a false alarm.
+In T5.7 the positive class is "diseased": missing a disease costs more than a false alarm. The threshold that reaches TPR ≥ 0.95 is chosen on out-of-fold scores of the training rows (grouped 5-fold CV), never on the test set; the test TPR and FPR are then reported at that threshold.
 
 ## 8. Statistics
 
