@@ -1,0 +1,13 @@
+# LaTeX build files (the final report.pdf is committed at T6.8)
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+main.pdf

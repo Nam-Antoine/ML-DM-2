@@ -1,0 +1,43 @@
+% ---------------------------------------------------------------------
+% 5. Data analysis and pattern mining - budget 2 pages (largest section). Task T6.4.
+% Inputs: docs/sections/02_eda.md (Greg, WP2),
+%         docs/sections/04_pattern_mining.md (Igor, WP4),
+%         docs/sections/01_data_audit.md part T1.8 (Antoine).
+% Use the course formulas: PCA 5 steps, NMI, Davies-Bouldin, Dunn (T6.5).
+% ---------------------------------------------------------------------
+\section{Data analysis and pattern mining}\label{sec:analysis}
+
+\subsection{Descriptive statistics}\label{sec:stats}
+\todo{T6.4, WP2 (T2.1--T2.3). Class distribution, imbalance ratio
+\res{\TBD{ratio}}{results/wp2\_class\_stats.csv}, normalised entropy; per-class pixel statistics and
+the average-leaf grid; hypothesis tests (Mann--Whitney, Holm, Cliff's $\delta$) on key descriptors.}
+\placeholderfig{fig22_mean_leaves.png}{Mean image of each of the 38 classes. \todo{caption}}{fig:mean-leaves}
+
+\subsection{Feature analysis, PCA and eigenleaves}\label{sec:pca}
+\todo{T6.4, WP2 (T2.4--T2.5). Pearson correlation and redundant pairs; PCA with the 5 steps of the course
+(center, covariance matrix $\Sigma=\frac{1}{n}X^\top X$, eigenvectors, keep $p$ components for 80--90\,\% of the variance,
+project); scree plot and $p$ = \res{\TBD{p}}{results/wp2\_pca.csv}; eigenleaves and reconstruction error;
+t-SNE of handcrafted vs VGG16 features.}
+\placeholderfig{fig29_eigenleaves.png}{Eigenleaves: mean leaf, first principal components and reconstructions. \todo{caption}}{fig:eigenleaves}
+
+\subsection{Feature selection}\label{sec:selection}
+\todo{T6.4, WP4 (T4.1). Filters (variance, Laplacian score \citep{he2005}), wrappers (forward/backward
+with kNN), embedded (random forest importance, L1 SVM). Accuracy and NMI vs number of features (course experiment).
+Most discriminative family: \res{\TBD{family}}{results/wp4\_feature\_ranking.csv}.}
+\placeholderfig{fig41_importance_by_family.png}{Feature importance aggregated by family. \todo{caption}}{fig:importance}
+
+\subsection{Clustering: crop or disease?}\label{sec:clustering}
+\todo{T6.4, WP4 (T4.2--T4.5). k-means, hierarchical (single/complete), DBSCAN \citep{ester1996}, SOM \citep{kohonen1982}.
+Internal (Davies--Bouldin \citep{davies1979}, Dunn \citep{dunn1973}) and external validation (NMI, Rand, Jaccard)
+against crop, disease and healthy labels: NMI crop \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}
+vs NMI disease \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}. Within-crop clustering; disease similarity tree.}
+\placeholderfig{fig45_som_map.png}{SOM map of leaf diseases (U-matrix and class hit maps). \todo{caption}}{fig:som}
+
+\subsection{Association rules: symptom \texorpdfstring{$\to$}{to} disease}\label{sec:rules}
+\todo{T6.4, WP4 (T4.6--T4.7). Discretisation into tertiles (DM2), Apriori \citep{agrawal1994} per crop,
+class association rules \citep{liu1998}; support, confidence, lift and stability on test.
+Table: top rules vs known symptoms (agreement yes/partly/no).}
+
+\subsection{Anomalies and label noise}\label{sec:anomalies}
+\todo{T6.4, WP1 (T1.8). Three detectors (DBSCAN noise, distance to centroid, kNN label disagreement),
+manual review of the top 100, label-noise rate \res{\TBD{rate, 95\,\% CI}}{results/wp1\_label\_noise.csv}.}

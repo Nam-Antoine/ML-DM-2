@@ -1,0 +1,30 @@
+% ---------------------------------------------------------------------
+% 2. Background and related work - budget 1 page. Task T6.3 (Nam).
+% Topic sheet requires: "Study image classification in general".
+% Sources: lectures DM1-DM5 + docs/literature_notes.md (T0.5).
+% ---------------------------------------------------------------------
+\section{Background and related work}\label{sec:background}
+
+\subsection{Data mining and the KDD process}\label{sec:kdd}
+\todo{T6.3. KDD steps \citep{fayyad1996} as in DM1: selection, preprocessing, transformation,
+data mining, interpretation/evaluation. Descriptive vs predictive objectives. Data preparation
+(DM2): cleaning, integration, transformation, reduction. Cite the lectures \citep{doan2026}.}
+
+\subsection{Image classification}\label{sec:imgclass}
+\todo{T6.3. General problem: image $\to$ vector $\to$ classifier. Two families:
+(a) handcrafted descriptors: color moments and histograms, GLCM/Haralick \citep{haralick1973},
+LBP \citep{ojala2002}, HOG \citep{dalal2005}, shape moments; then a classical classifier
+(kNN, SVM \citep{cortes1995}, random forest \citep{breiman2001});
+(b) CNN features: VGG16 \citep{simonyan2015} used as a fixed extractor (DM2.5) vs end-to-end training.
+Image classification as content-based retrieval (DM1). Mention standard benchmarks (MNIST, COIL-20)
+from the topic sheet in one sentence.}
+
+\subsection{Plant disease detection}\label{sec:plant}
+\todo{T6.3. PlantVillage \citep{hughes2015}; Mohanty et al.\ \citep{mohanty2016} (GoogLeNet,
+color/grayscale/segmented, F1 0.993); classical ML vs deep learning on tomato \citep{tan2021}
+(SVM 91.0\,\% vs ResNet34 99.7\,\%); PlantDoc field images \citep{singh2020}.}
+
+\subsection{Dataset bias and leakage}\label{sec:bias}
+\todo{T6.3. Noyan \citep{noyan2022}: background-only model, 49\,\% accuracy. Leakage from
+multiple images of the same leaf; why grouped splits matter. The lab-to-field gap.
+Position our work: we measure these effects with data mining tools instead of chasing accuracy.}

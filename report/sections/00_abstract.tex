@@ -1,0 +1,31 @@
+% ---------------------------------------------------------------------
+% Abstract + keywords - own page (front matter). Input: all briefs.
+% Write LAST (T6.8). Problem, data, method, 3 key findings with numbers (\res).
+% ---------------------------------------------------------------------
+\begin{abstract}
+\todo{Write last, 200--250 words in two paragraphs, as in the reference report.
+Paragraph 1: the problem (deep models reach about 99\,\% on PlantVillage, which says little about the data),
+the data (PlantVillage: 54k leaf images, 38 classes, 14 crops; PlantDoc field images), and the approach
+(the KDD process: cleaning, image-to-vector features, statistics and PCA, feature selection, clustering,
+association rules, with the course classifiers used to measure what the features contain).
+Paragraph 2: the three key findings with their numbers: leakage inflation \TBD{wp5\_leakage},
+background-only accuracy \TBD{wp5\_bias}, lab-to-field drop \TBD{wp3\_lab\_to\_field};
+plus the best classifier and its cost.}
+\end{abstract}
+
+\vspace{0.6cm}
+\begin{center}\small
+\begin{tabularx}{0.92\linewidth}{@{}>{\bfseries}p{4.9cm}X@{}}
+\toprule
+\textnormal{\textbf{Keyword}} & \textbf{Description} \\
+\midrule
+KDD process & Selection, preprocessing, transformation, data mining and interpretation steps that structure the project. \\
+Image-to-vector features & Color, texture (GLCM, LBP), shape, lesion and HOG descriptors, plus VGG16 features used without training. \\
+Feature selection & Filter, wrapper and embedded methods that show which descriptors carry the disease information. \\
+Clustering & k-means, hierarchical clustering, DBSCAN and SOM, used to test whether images group by crop or by disease. \\
+Association rules & Apriori class association rules of the form ``visual pattern $\Rightarrow$ disease''. \\
+Data leakage & Images of the same physical leaf in both the training and the test set, which inflates accuracy. \\
+Dataset bias & Capture conditions (background, lighting) that a model can learn instead of the symptoms. \\
+\bottomrule
+\end{tabularx}
+\end{center}

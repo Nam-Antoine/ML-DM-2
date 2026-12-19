@@ -1,0 +1,56 @@
+% ---------------------------------------------------------------------
+% 1. Introduction - budget 0.75 page. Task T6.2 (Nam), based on README §1.
+% Guideline covered: Introduction / Motivation / Contribution.
+% Subsections follow the reference report: problem statement, objectives,
+% scope and assumptions.
+% ---------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+\todo{T6.2. Two paragraphs of motivation, no subsection heading (as in the reference report).
+Plant diseases and yield loss; expert diagnosis is scarce; leaf-photo diagnosis is an image
+classification problem. PlantVillage \citep{hughes2015,mohanty2016} made it popular: CNNs reach a mean
+F1 of about 0.99. Three reasons this says little about the data:
+(i) the same physical leaf is photographed several times, so random splits leak;
+(ii) lab capture on uniform backgrounds: 8 background pixels give 49\,\% accuracy vs 2.6\,\% chance \citep{noyan2022};
+(iii) accuracy falls to about 31\,\% on images from other sources \citep{mohanty2016}.
+Then one paragraph on the workflow: the report follows the KDD process from raw images to knowledge
+(\cref{sec:method}).}
+
+\subsection{Problem statement and research questions}\label{sec:rq}
+\todo{T6.2. One paragraph: about 54k RGB single-leaf images labelled by crop and disease. Two goals:
+(1) discover and validate the visual patterns that characterise plant diseases;
+(2) measure how much of the accuracy comes from symptoms and how much from artefacts.
+Then introduce \cref{tab:rq}.}
+
+\begin{table}[t]\centering\small
+\caption{Research questions, the data mining objective they serve (DM1: understanding = descriptive,
+prediction = predictive) and the sections that answer them.}\label{tab:rq}
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+\# & Question & Objective & Answered in \\
+\midrule
+RQ1 & What is the quality and structure of the data (imbalance, duplicates, leaf groups, image quality, label noise)? & Understanding & \cref{sec:cleaning,sec:stats} \\
+RQ2 & Which visual descriptors (color, texture, shape, lesions, VGG16 features) separate the diseases, and which ones does feature selection keep? & Understanding & \cref{sec:features,sec:selection} \\
+RQ3 & Without labels, do images group by crop species or by disease symptom? Which diseases look alike? & Understanding & \cref{sec:clustering} \\
+RQ4 & Can we mine human-readable rules linking visual patterns to diseases that agree with plant pathology? & Understanding & \cref{sec:rules} \\
+RQ5 & How much do leakage and background or capture bias inflate performance? & Prediction & \cref{sec:leakage-bias} \\
+RQ6 & How well do patterns mined on lab images transfer to field images? & Prediction & \cref{sec:lab-field} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Project objectives}\label{sec:objectives}
+\todo{T6.2. Bullet list (as in the reference report), one line each, from README §1.4:}
+\begin{itemize}
+  \item Audit the quality of PlantVillage: duplicates, leaf groups, image quality and label noise.
+  \item Turn each image into a vector of interpretable descriptors (color, texture, shape, lesions), plus HOG and VGG16 features.
+  \item Find which descriptors matter (feature selection) and which structures exist without labels (clustering, association rules).
+  \item Measure the effect of leakage, background bias and the lab-to-field shift.
+  \item Compare the course classifiers with published benchmarks, including their complexity and running time.
+\end{itemize}
+
+\subsection{Scope and assumptions}\label{sec:scope}
+\todo{T6.2, from README §1.5. In scope: data preparation, statistics and PCA, feature selection, clustering,
+association rules, anomaly detection, the course classifiers (kNN, Perceptron, SVM, decision tree, random forest,
+bagging, voting). Out of scope: training or fine-tuning deep networks (VGG16 is only a fixed feature extractor),
+object detection, deployment. Assumptions: the official leaf-grouped split is the reference; nothing is fitted on
+test images; costly algorithms run on \PVsub{}.}

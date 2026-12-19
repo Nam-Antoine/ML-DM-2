@@ -1,0 +1,72 @@
+% ---------------------------------------------------------------------
+% 4. Methodology, preprocessing and feature engineering - budget 1.5 pages.
+% Task T6.4. Inputs: README §3, docs/sections/01_data_audit.md (Antoine, WP1),
+% docs/sections/03_features.md (Minh, WP3), docs/feature_dictionary.md.
+% Guideline covered: "detail your learning steps", project process.
+% ---------------------------------------------------------------------
+\section{Methodology, preprocessing and feature engineering}\label{sec:process}
+
+\subsection{Overall pipeline: the KDD process}\label{sec:method}
+\todo{T6.4. Short paragraph: we follow the KDD process \citep{fayyad1996}; each stage is owned by a work
+package (\cref{fig:kdd}). The course methods used at each stage are listed in \cref{tab:course-mapping}.}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[
+  stage/.style={draw, rounded corners=2pt, fill=gray!8, align=center, font=\scriptsize,
+                text width=1.95cm, minimum height=1.25cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  wp/.style={font=\tiny\itshape, text=gray!70!black, align=center}]
+  \node[stage] (s1) {Selection\\PlantVillage,\\PlantDoc};
+  \node[stage, right=0.28cm of s1] (s2) {Preprocessing\\cleaning,\\segmentation};
+  \node[stage, right=0.28cm of s2] (s3) {Transformation\\image $\to$ vector};
+  \node[stage, right=0.28cm of s3] (s4) {Data mining\\statistics, PCA,\\selection, clusters,\\rules};
+  \node[stage, right=0.28cm of s4] (s5) {Interpretation\\classifiers, bias,\\leakage, benchmark};
+  \node[stage, right=0.28cm of s5, fill=gray!20] (s6) {Knowledge\\report and\\slides};
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6} \draw[arr] (\a) -- (\b);
+  \node[wp, below=1pt of s1] {WP1};
+  \node[wp, below=1pt of s2] {WP1, WP3};
+  \node[wp, below=1pt of s3] {WP3};
+  \node[wp, below=1pt of s4] {WP2, WP4, T1.8};
+  \node[wp, below=1pt of s5] {WP5, T3.9};
+  \node[wp, below=1pt of s6] {WP6};
+\end{tikzpicture}
+\caption{The KDD process followed in this project, from raw images to knowledge, with the work package
+responsible for each stage.}\label{fig:kdd}
+\end{figure}
+
+\input{tables/course_mapping}
+
+\subsection{Data cleaning and integration}\label{sec:cleaning}
+\todo{T6.4, from WP1 brief (T1.1--T1.7). Integrity checks; exact (MD5) and near duplicates
+(pHash/dHash, Hamming threshold calibrated by eye); the four pair types (same leaf, same class, label conflict,
+train/test leakage); leaf groups; image-quality profiling; cleaning rules and the cleaning log;
+PlantDoc $\to$ PlantVillage class mapping (data integration, DM2). Learning steps: what the first
+threshold missed and how it was changed.}
+\placeholderfig{fig11_duplicates.png}{Examples of near-duplicate pairs found by perceptual hashing. \todo{caption from WP1 brief}}{fig:duplicates}
+
+\subsection{Preprocessing and segmentation}\label{sec:preproc}
+\todo{T6.4, from WP3 brief (T3.1--T3.3). Color spaces, median filter, CLAHE (ablation result);
+leaf masks by k-means ($k=2$) on Lab colors vs ExG + Otsu, IoU and Dice against the segmented version;
+lesion detection with a k-means color codebook ($k=8$): green, yellow (chlorosis), brown (necrosis).}
+\placeholderfig{fig33_lesions.png}{Lesion detection with the k-means color codebook. \todo{caption from WP3 brief}}{fig:lesions}
+
+\subsection{Feature engineering: from image to vector}\label{sec:features}
+\todo{T6.4, from WP3 brief (T3.4--T3.8). Introduce \cref{tab:features}: two variants (full image vs leaf only),
+background-only bias features, extraction cost (T3.6). Describe parameters in words, never as code.}
+
+\begin{table}[t]\centering\small
+\caption{Feature families extracted from each image (\texttt{docs/feature\_dictionary.md} gives every feature).
+Variant A uses the full image, variant B the leaf pixels only.}\label{tab:features}
+\begin{tabularx}{\linewidth}{@{}lX r@{}}
+\toprule
+Family & Descriptors & Dim. \\
+\midrule
+Color & Color moments (mean, std, skewness) in RGB, HSV and Lab; hue and saturation histograms; ExG mean and std; k-means codebook histogram & 61 \\
+Texture & GLCM (Haralick) contrast, dissimilarity, homogeneity, energy, correlation, ASM \citep{haralick1973}; uniform LBP histograms \citep{ojala2002} & 40 \\
+Shape (B) & Area, perimeter, circularity, eccentricity, solidity, aspect ratio, 7 log-Hu moments & 13 \\
+Lesion (B) & Lesion area ratio, blob count and size, mean Lab of lesions, yellow and brown ratios & $\approx$10 \\
+Gradient & HOG on $128\times128$ gray images \citep{dalal2005}, reduced later by SVD & 1{,}764 \\
+VGG16 & Global-average-pooled last convolutional block, ImageNet weights, no training \citep{simonyan2015} & 512 \\
+\bottomrule
+\end{tabularx}
+\end{table}

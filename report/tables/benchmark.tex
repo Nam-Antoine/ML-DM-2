@@ -1,0 +1,19 @@
+% Benchmark table (README §7.2). Required in the report. Fill the last column from
+% results/wp5_benchmark.csv, wp5_ablation.csv, wp5_bias.csv, wp3_lab_to_field.csv (T5.9).
+\begin{table}[t]\centering\footnotesize
+\caption{Our results compared with published benchmarks on PlantVillage. Published numbers are
+accuracy unless stated; ours are macro-F1 on the official leaf-grouped test split unless stated.}\label{tab:benchmark}
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+Source & Setting & Published & Ours \\
+\midrule
+\citet{mohanty2016} & GoogLeNet, transfer learning, color, 80--20 & F1 = 0.9934 & \TBD{T5.4/T5.9} \\
+\citet{mohanty2016} & GoogLeNet, transfer learning, grayscale, 80--20 & F1 = 0.9800 & \TBD{T5.6b} \\
+\citet{mohanty2016} & GoogLeNet, transfer learning, segmented, 80--20 & F1 = 0.9925 & \TBD{T5.6b} \\
+\citet{mohanty2016} & Best model tested on internet images & $\approx$ 31.4\,\% & \TBD{T3.9} \\
+\citet{noyan2022} & Only 8 background pixels (chance 2.6\,\%) & 49.0\,\% & \TBD{T5.6a} \\
+\citet{tan2021} & SVM on color + GLCM, tomato (10 classes) & 91.0\,\% & \TBD{T5.9} \\
+\citet{tan2021} & ResNet34, tomato (10 classes) & 99.7\,\% & \TBD{T5.9} \\
+\bottomrule
+\end{tabularx}
+\end{table}
