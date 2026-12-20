@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import zipfile
+from pathlib import Path, PurePosixPath
 
 from huggingface_hub import hf_hub_download
 
@@ -30,15 +31,57 @@ HF_FILES = [
 PLANTDOC_URL = "https://github.com/pratikkayal/PlantDoc-Dataset.git"
 
 
+def _safe_zip_target(destination: Path, name: str) -> Path:
+    """Resolve an archive member while refusing paths outside the destination."""
+    normalized = name.replace("\\", "/")
+    if (not normalized or normalized.startswith("/") or re.match(r"^[A-Za-z]:", normalized)
+            or ".." in PurePosixPath(normalized).parts or "\0" in normalized):
+        raise ValueError(f"unsafe path in PlantVillage archive: {name!r}")
+    root = destination.resolve()
+    target = (root / normalized).resolve()
+    if target != root and root not in target.parents:
+        raise ValueError(f"unsafe path in PlantVillage archive: {name!r}")
+    return target
+
+
+def _plantvillage_archive_is_extracted(archive_path: Path, destination: Path) -> bool:
+    """Detect incomplete extractions so a rerun can safely fill in missing files."""
+    versions = {"color", "grayscale", "segmented"}
+    raw = destination / "raw"
+    if not all((raw / version).is_dir() for version in versions):
+        return False
+    extracted_versions = set()
+    with zipfile.ZipFile(archive_path) as archive:
+        for info in archive.infolist():
+            target = _safe_zip_target(destination, info.filename)
+            if not info.is_dir() and (not target.is_file() or target.stat().st_size != info.file_size):
+                return False
+            parts = PurePosixPath(info.filename.replace("\\", "/")).parts
+            if not info.is_dir() and len(parts) > 2 and parts[:1] == ("raw",) and parts[1] in versions:
+                extracted_versions.add(parts[1])
+    return extracted_versions == versions
+
+
+def _extract_plantvillage_archive(archive_path: Path, destination: Path) -> None:
+    """Validate every member before extraction to prevent path traversal."""
+    destination.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive_path) as archive:
+        for info in archive.infolist():
+            _safe_zip_target(destination, info.filename)
+        archive.extractall(destination)
+
+
 def download_plantvillage() -> None:
     PV_HF.mkdir(parents=True, exist_ok=True)
     for f in HF_FILES:
         path = hf_hub_download(HF_REPO, f, repo_type="dataset", local_dir=PV_HF)
         print("ok", path)
-    if not (PV_ROOT / "raw" / "color").exists():
+    archive_path = PV_HF / "data.zip"
+    if not _plantvillage_archive_is_extracted(archive_path, PV_ROOT):
         print("extracting data.zip ...")
-        with zipfile.ZipFile(PV_HF / "data.zip") as z:
-            z.extractall(PV_ROOT)
+        _extract_plantvillage_archive(archive_path, PV_ROOT)
+        if not _plantvillage_archive_is_extracted(archive_path, PV_ROOT):
+            raise RuntimeError("PlantVillage archive extraction is incomplete or missing a raw version")
     print("PlantVillage ready in", PV_ROOT / "raw")
 
 
@@ -57,7 +100,7 @@ def download_plantdoc() -> None:
     so a plain checkout fails on Windows. The original names are kept in
     PD_ROOT/original_names.csv and later in data/plantdoc_metadata.csv.
     """
-    if (PD_ROOT / "original_names.csv").exists():
+    if (PD_ROOT / "original_names.csv").exists() and (PD_ROOT / "COMMIT").exists():
         print("PlantDoc already present in", PD_ROOT)
         return
     PD_ROOT.parent.mkdir(parents=True, exist_ok=True)
