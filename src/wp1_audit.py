@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from collections import defaultdict
 from functools import lru_cache
 from itertools import combinations
@@ -46,13 +47,18 @@ PUBLISHED_COUNTS = (
 )
 METADATA_COLUMNS = (
     "image_id", "color_path", "grayscale_path", "segmented_path", "label", "crop", "disease",
-    "is_healthy", "leaf_id", "leaf_id_source", "split", "split_manifest_mismatch", "width",
-    "height", "channels", "color_mode", "file_size",
+    "is_healthy", "leaf_id", "leaf_id_source", "leaf_id_candidates", "leaf_split_conflict", "split", "color_split",
+    "grayscale_split", "segmented_split", "split_manifest_mismatch", "grayscale_match_status",
+    "grayscale_match_method", "grayscale_match_candidates", "segmented_match_status",
+    "segmented_match_method", "segmented_match_candidates", "width", "height", "channels",
+    "color_mode", "file_size",
 )
 INTEGRITY_COLUMNS = (
     "image_id", "color_readable", "color_dimensions_ok", "color_rgb", "color_mode",
-    "grayscale_exists", "grayscale_readable", "grayscale_dimensions_ok", "segmented_exists",
-    "segmented_readable", "segmented_dimensions_ok", "split_manifest_mismatch", "issues",
+    "grayscale_match_status", "grayscale_exists", "grayscale_readable", "grayscale_dimensions_ok",
+    "segmented_match_status", "segmented_exists", "segmented_readable", "segmented_dimensions_ok",
+    "color_split", "grayscale_split", "segmented_split", "split_manifest_mismatch",
+    "leaf_split_conflict", "issues",
 )
 DUPLICATE_COLUMNS = (
     "image_a_id", "image_b_id", "image_a_path", "image_b_path", "label_a", "label_b",
@@ -61,8 +67,8 @@ DUPLICATE_COLUMNS = (
     "label_conflict", "train_test_leakage", "shared_official_leaf",
 )
 LEAF_GROUP_COLUMNS = (
-    "label", "leaf_id", "leaf_id_source", "image_count", "train_count", "test_count",
-    "split_values", "is_multi_image_leaf",
+    "label", "leaf_id", "leaf_id_source", "leaf_id_sources", "image_count", "train_count", "test_count",
+    "split_values", "is_multi_image_leaf", "leaf_split_conflict",
 )
 LEAF_SUMMARY_COLUMNS = (
     "label", "official_leaf_groups", "official_images", "multi_image_leaf_groups",
@@ -97,6 +103,16 @@ COUNT_COMPARISON_COLUMNS = (
     "interpretation",
 )
 PLANTDOC_INTEGRITY_COLUMNS = ("image_id", "path", "readable", "dimensions", "channels", "issues")
+PAIRING_REVIEW_COLUMNS = (
+    "image_id", "color_path", "label", "version", "match_status", "match_method",
+    "version_path", "candidate_paths",
+)
+SPLIT_ISSUE_COLUMNS = (
+    "image_id", "color_path", "label", "leaf_id", "leaf_id_source", "leaf_id_candidates", "split", "color_split",
+    "grayscale_split", "segmented_split", "split_manifest_mismatch", "leaf_split_conflict", "issues",
+)
+UUID_PREFIX = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}___", re.IGNORECASE)
+COPY_SUFFIX = re.compile(r"(?:\s+copy(?:\s*\d+)?|(?<=[0-9_])copy(?:\s*\d+)?)$", re.IGNORECASE)
 
 
 def _is_image(path: Path) -> bool:
@@ -151,22 +167,77 @@ def _read_split_manifest(hf_root: Path) -> Tuple[Dict[str, str], Dict[str, Dict[
     return color_split, version_splits
 
 
-def _leaf_identifier(filename: str, class_name: str, leaf_map: dict) -> Tuple[str, str]:
-    """Mirror the lookup/fallback behavior of the official Hugging Face loader."""
-    image_identifier = filename.replace("_final_masked", "")
+def _version_stem_key(relative: str, version: str) -> Tuple[str, str]:
+    path = PurePosixPath(relative)
+    stem = path.stem
+    if version == "segmented" and stem.endswith("_final_masked"):
+        stem = stem[:-len("_final_masked")]
+    return path.parent.as_posix(), stem
+
+
+def _without_uuid(key: Tuple[str, str]) -> Tuple[str, str]:
+    return key[0], UUID_PREFIX.sub("", key[1], count=1)
+
+
+def _version_path_indexes(relatives: Sequence[str], version: str) -> Tuple[dict, dict]:
+    exact = defaultdict(list)
+    without_uuid = defaultdict(list)
+    for relative in sorted(relatives):
+        key = _version_stem_key(relative, version)
+        exact[key].append(relative)
+        without_uuid[_without_uuid(key)].append(relative)
+    return exact, without_uuid
+
+
+def _match_version(relative: str, color_indexes: Tuple[dict, dict], version_indexes: Tuple[dict, dict]) -> Tuple[Optional[str], str, str, List[str]]:
+    key = _version_stem_key(relative, "color")
+    exact = version_indexes[0].get(key, [])
+    if exact:
+        if len(exact) == 1 and len(color_indexes[0].get(key, [])) == 1:
+            return exact[0], "matched", "exact_stem", []
+        return None, "ambiguous", "", exact
+
+    key = _without_uuid(key)
+    candidates = version_indexes[1].get(key, [])
+    if not candidates:
+        return None, "missing", "", []
+    if len(candidates) == 1 and len(color_indexes[1].get(key, [])) == 1:
+        return candidates[0], "matched", "unique_without_uuid", []
+    return None, "ambiguous", "", candidates
+
+
+def _version_split(relative: Optional[str], splits: Dict[str, set]) -> str:
+    if relative is None:
+        return "unavailable"
+    memberships = [split for split in ("train", "test") if relative in splits[split]]
+    if len(memberships) == 1:
+        return memberships[0]
+    return "ambiguous" if memberships else "unlisted"
+
+
+def _leaf_identifier(filename: str, class_name: str, leaf_map: dict) -> Tuple[str, str, List[str]]:
+    """Compare exact and copy-normalized leaf-map entries without guessing conflicts."""
+    image_identifier = os.path.splitext(filename.replace("_final_masked", ""))[0]
     if "___" in image_identifier:
         image_identifier = image_identifier.split("___")[-1]
-    image_identifier = image_identifier.split("copy")[0]
-    image_identifier = os.path.splitext(image_identifier)[0].strip()
-    lookup_key = image_identifier.lower().strip()
-    suggestions = leaf_map.get(lookup_key)
-    if suggestions:
-        if len(suggestions) == 1:
-            return str(suggestions[0]), "official_leaf_map"
-        for suggestion in suggestions:
-            if class_name in str(suggestion):
-                return str(suggestion), "official_leaf_map"
-    return f"fallback_{image_identifier}", "filename_fallback"
+    direct_key = image_identifier.lower().strip()
+    base_key = COPY_SUFFIX.sub("", direct_key).strip()
+    direct_suggestions = {str(value) for value in leaf_map.get(direct_key, [])}
+    base_suggestions = {str(value) for value in leaf_map.get(base_key, [])} if base_key != direct_key else set()
+    direct_matches = {value for value in direct_suggestions if value.split(":::", 1)[0] == class_name}
+    base_matches = {value for value in base_suggestions if value.split(":::", 1)[0] == class_name}
+    matches = direct_matches | base_matches
+    candidates = sorted(direct_suggestions | base_suggestions)
+    if len(matches) > 1:
+        return f"fallback_{base_key}", "leaf_map_ambiguous", candidates
+    if direct_suggestions and not direct_matches:
+        return f"fallback_{base_key}", "leaf_map_class_mismatch", candidates
+    if matches:
+        source = "official_leaf_map" if direct_matches else "leaf_map_copy_fallback"
+        return matches.pop(), source, []
+    if candidates:
+        return f"fallback_{base_key}", "leaf_map_class_mismatch", candidates
+    return f"fallback_{base_key}", "filename_fallback", []
 
 
 def _image_details(path: Path) -> Tuple[Optional[int], Optional[int], Optional[int], Optional[str], Optional[str]]:
@@ -196,18 +267,23 @@ def build_plantvillage_metadata(pv_root: Path, hf_root: Path) -> List[dict]:
     with leaf_map_path.open(encoding="utf-8") as source:
         leaf_map = json.load(source)
 
-    split_manifest_mismatch = any(
-        version_splits[version][split] != version_splits["color"][split]
-        for version in ("grayscale", "segmented")
-        for split in ("train", "test")
-    )
-
     actual_paths = {
         path.relative_to(color_root).as_posix(): path
         for path in color_root.rglob("*")
         if _is_image(path)
     }
     all_relatives = sorted(set(actual_paths) | set(color_splits))
+    color_indexes = _version_path_indexes(all_relatives, "color")
+    version_indexes = {}
+    for version in ("grayscale", "segmented"):
+        version_root = raw_root / version
+        relatives = [
+            path.relative_to(version_root).as_posix()
+            for path in version_root.rglob("*")
+            if _is_image(path)
+        ]
+        version_indexes[version] = _version_path_indexes(relatives, version)
+
     records = []
     for relative in all_relatives:
         color_path = actual_paths.get(relative, color_root / Path(relative))
@@ -219,21 +295,40 @@ def build_plantvillage_metadata(pv_root: Path, hf_root: Path) -> List[dict]:
             crop, disease = label.split("___", 1)
         else:
             crop, disease = label, "unknown"
-        leaf_id, leaf_source = _leaf_identifier(color_path.name, label, leaf_map)
+        leaf_id, leaf_source, leaf_candidates = _leaf_identifier(color_path.name, label, leaf_map)
         width, height, channels, color_mode, _ = _image_details(color_path)
         image_id = hashlib.sha256(f"plantvillage\0{relative}".encode("utf-8")).hexdigest()[:20]
+        color_split = color_splits.get(relative, "unlisted")
+        version_fields = {}
+        for version in ("grayscale", "segmented"):
+            version_root = raw_root / version
+            matched, status, method, candidates = _match_version(relative, color_indexes, version_indexes[version])
+            version_fields[f"{version}_path"] = _display_path(version_root / matched) if matched else ""
+            version_fields[f"{version}_match_status"] = status
+            version_fields[f"{version}_match_method"] = method
+            version_fields[f"{version}_match_candidates"] = (
+                json.dumps([_display_path(version_root / candidate) for candidate in candidates], ensure_ascii=False)
+                if candidates else ""
+            )
+            version_fields[f"{version}_split"] = _version_split(matched, version_splits[version])
+        split_manifest_mismatch = color_split in {"train", "test"} and any(
+            version_fields[f"{version}_split"] in {"train", "test"}
+            and version_fields[f"{version}_split"] != color_split
+            for version in ("grayscale", "segmented")
+        )
         records.append({
             "image_id": image_id,
             "color_path": _display_path(color_path),
-            "grayscale_path": _display_path(raw_root / "grayscale" / Path(relative)),
-            "segmented_path": _display_path(raw_root / "segmented" / Path(relative)),
+            **version_fields,
             "label": label,
             "crop": crop,
             "disease": disease,
             "is_healthy": disease.lower() == "healthy",
             "leaf_id": leaf_id,
             "leaf_id_source": leaf_source,
-            "split": color_splits.get(relative, "unlisted"),
+            "leaf_id_candidates": json.dumps(leaf_candidates, ensure_ascii=False) if leaf_candidates else "",
+            "split": color_split,
+            "color_split": color_split,
             "split_manifest_mismatch": split_manifest_mismatch,
             "width": width,
             "height": height,
@@ -241,6 +336,13 @@ def build_plantvillage_metadata(pv_root: Path, hf_root: Path) -> List[dict]:
             "color_mode": color_mode,
             "file_size": color_path.stat().st_size if color_path.is_file() else None,
         })
+
+    leaf_splits = defaultdict(set)
+    for row in records:
+        if row["split"] in {"train", "test"}:
+            leaf_splits[row["leaf_id"]].add(row["split"])
+    for row in records:
+        row["leaf_split_conflict"] = leaf_splits[row["leaf_id"]] == {"train", "test"}
     return records
 
 
@@ -262,36 +364,56 @@ def check_plantvillage_integrity(metadata: Sequence[dict]) -> List[dict]:
 
         version_info = {}
         for version in ("grayscale", "segmented"):
-            path = _resolve_path(row[f"{version}_path"])
-            exists = path.is_file()
+            path_value = row.get(f"{version}_path", "")
+            match_status = row.get(f"{version}_match_status", "matched" if path_value else "missing")
+            path = _resolve_path(path_value) if path_value else None
+            exists = path is not None and path.is_file()
             version_width, version_height, _, _, version_error = _image_details(path) if exists else (None, None, None, None, "missing")
             readable = exists and version_error is None
             size_ok = readable and (version_width, version_height) == EXPECTED_SIZE
-            if not exists:
+            if match_status == "ambiguous":
+                issues.append(f"ambiguous_{version}")
+            elif not exists:
                 issues.append(f"missing_{version}")
             elif not readable:
                 issues.append(f"unreadable_{version}")
             elif not size_ok:
                 issues.append(f"wrong_{version}_dimensions")
-            version_info[version] = (exists, readable, size_ok)
+            version_info[version] = (match_status, exists, readable, size_ok)
+            version_split = row.get(f"{version}_split")
+            if version_split in {"unlisted", "ambiguous"}:
+                issues.append(f"{version_split}_{version}_split")
 
         if row.get("split") == "unlisted":
             issues.append("not_in_official_split")
         if row.get("split_manifest_mismatch"):
             issues.append("version_split_manifest_mismatch")
+        if row.get("leaf_id_source") in {"leaf_map_class_mismatch", "leaf_map_ambiguous"}:
+            issues.append(row["leaf_id_source"])
+        if row.get("leaf_split_conflict"):
+            issues.append(
+                "official_leaf_group_train_test_leakage" if row.get("leaf_id_source") == "official_leaf_map"
+                else "potential_leaf_group_train_test_leakage"
+            )
         results.append({
             "image_id": row["image_id"],
             "color_readable": color_readable,
             "color_dimensions_ok": color_size_ok,
             "color_rgb": color_rgb,
             "color_mode": mode or "",
-            "grayscale_exists": version_info["grayscale"][0],
-            "grayscale_readable": version_info["grayscale"][1],
-            "grayscale_dimensions_ok": version_info["grayscale"][2],
-            "segmented_exists": version_info["segmented"][0],
-            "segmented_readable": version_info["segmented"][1],
-            "segmented_dimensions_ok": version_info["segmented"][2],
+            "grayscale_match_status": version_info["grayscale"][0],
+            "grayscale_exists": version_info["grayscale"][1],
+            "grayscale_readable": version_info["grayscale"][2],
+            "grayscale_dimensions_ok": version_info["grayscale"][3],
+            "segmented_match_status": version_info["segmented"][0],
+            "segmented_exists": version_info["segmented"][1],
+            "segmented_readable": version_info["segmented"][2],
+            "segmented_dimensions_ok": version_info["segmented"][3],
+            "color_split": row.get("color_split", row.get("split", "")),
+            "grayscale_split": row.get("grayscale_split", ""),
+            "segmented_split": row.get("segmented_split", ""),
             "split_manifest_mismatch": bool(row.get("split_manifest_mismatch")),
+            "leaf_split_conflict": bool(row.get("leaf_split_conflict")),
             "issues": ";".join(issues),
         })
     return results
@@ -380,19 +502,21 @@ class _BKTree:
 
 def _pair_row(left: dict, right: dict, pair_type: str, phash_distance: Optional[int], dhash_distance: Optional[int]) -> dict:
     same_class = left["label"] == right["label"]
-    same_leaf = (
-        same_class
-        and left.get("leaf_id_source") == "official_leaf_map"
+    official_leaves = (
+        left.get("leaf_id_source") == "official_leaf_map"
         and right.get("leaf_id_source") == "official_leaf_map"
-        and left.get("leaf_id") == right.get("leaf_id")
     )
+    same_leaf = same_class and official_leaves and left.get("leaf_id") == right.get("leaf_id")
+    different_leaf = same_class and official_leaves and left.get("leaf_id") != right.get("leaf_id")
     groups = []
     if not same_class:
         groups.append("different_class_label_conflict")
     elif same_leaf:
         groups.append("same_class_same_leaf")
-    else:
+    elif different_leaf:
         groups.append("same_class_different_leaf")
+    else:
+        groups.append("same_class_leaf_unverified")
     split_leakage = {left.get("split"), right.get("split")} == {"train", "test"}
     if split_leakage:
         groups.append("different_split_train_test_leakage")
@@ -412,7 +536,7 @@ def _pair_row(left: dict, right: dict, pair_type: str, phash_distance: Optional[
         "dhash_hamming": dhash_distance,
         "pair_groups": ";".join(groups),
         "same_class_same_leaf": same_leaf,
-        "same_class_different_leaf": same_class and not same_leaf,
+        "same_class_different_leaf": different_leaf,
         "label_conflict": not same_class,
         "train_test_leakage": split_leakage,
         "shared_official_leaf": same_leaf,
@@ -488,19 +612,22 @@ def find_duplicate_pairs(
 def make_leaf_group_rows(metadata: Sequence[dict]) -> List[dict]:
     groups = defaultdict(list)
     for row in metadata:
-        groups[(row["label"], row["leaf_id"], row.get("leaf_id_source", ""))].append(row)
+        groups[(row["label"], row["leaf_id"])].append(row)
     results = []
-    for (label, leaf_id, source), images in sorted(groups.items()):
+    for (label, leaf_id), images in sorted(groups.items()):
         splits = sorted({row.get("split", "") for row in images})
+        sources = sorted({row.get("leaf_id_source", "") for row in images})
         results.append({
             "label": label,
             "leaf_id": leaf_id,
-            "leaf_id_source": source,
+            "leaf_id_source": sources[0] if len(sources) == 1 else "mixed_sources",
+            "leaf_id_sources": ";".join(sources),
             "image_count": len(images),
             "train_count": sum(row.get("split") == "train" for row in images),
             "test_count": sum(row.get("split") == "test" for row in images),
             "split_values": ";".join(splits),
             "is_multi_image_leaf": len(images) > 1,
+            "leaf_split_conflict": any(row.get("leaf_split_conflict", False) for row in images),
         })
     return results
 
@@ -549,8 +676,8 @@ def _quality_values(row: dict) -> Optional[dict]:
         )
         saturation = hsv[..., 1] / 255.0
         leaf_share = float("nan")
-        segmented_path = _resolve_path(row["segmented_path"])
-        if segmented_path.is_file():
+        segmented_path = _resolve_path(row["segmented_path"]) if row.get("segmented_path") else None
+        if segmented_path and segmented_path.is_file():
             with Image.open(segmented_path) as segmented:
                 pixels = np.asarray(segmented.convert("RGB"), dtype=np.uint8)
             leaf_share = float(np.any(pixels != 0, axis=2).mean())
@@ -619,10 +746,16 @@ def build_clean_index(metadata: Sequence[dict], integrity: Sequence[dict], dupli
         elif issues & {"unreadable_color", "wrong_color_dimensions", "non_rgb_color"}:
             remove_reason[row["image_id"]] = "invalid_color_image"
         elif any(issue in issues for issue in (
-            "missing_grayscale", "unreadable_grayscale", "wrong_grayscale_dimensions",
-            "missing_segmented", "unreadable_segmented", "wrong_segmented_dimensions",
+            "missing_grayscale", "ambiguous_grayscale", "unreadable_grayscale", "wrong_grayscale_dimensions",
+            "missing_segmented", "ambiguous_segmented", "unreadable_segmented", "wrong_segmented_dimensions",
         )):
             remove_reason[row["image_id"]] = "missing_or_invalid_version_twin"
+        elif issues & {"unlisted_grayscale_split", "ambiguous_grayscale_split", "unlisted_segmented_split", "ambiguous_segmented_split"}:
+            remove_reason[row["image_id"]] = "missing_or_ambiguous_version_split"
+        elif row.get("leaf_id_source") == "leaf_map_ambiguous":
+            remove_reason[row["image_id"]] = "ambiguous_leaf_identity"
+        elif row.get("leaf_split_conflict"):
+            remove_reason[row["image_id"]] = "leaf_group_train_test_leakage"
 
     exact_neighbors = defaultdict(set)
     for pair in duplicate_pairs:
@@ -686,6 +819,7 @@ def build_clean_index(metadata: Sequence[dict], integrity: Sequence[dict], dupli
         rule_counts[row["removal_rule"]] += 1
     ordered_rules = (
         "not_in_official_split", "invalid_color_image", "missing_or_invalid_version_twin",
+        "missing_or_ambiguous_version_split", "ambiguous_leaf_identity", "leaf_group_train_test_leakage",
         "exact_duplicate_label_conflict", "exact_duplicate_copy",
     )
     log = [{"rule": rule, "images_removed": rule_counts[rule]} for rule in ordered_rules]
@@ -800,6 +934,65 @@ def _write_csv(path: Path, rows: Sequence[dict], columns: Optional[Sequence[str]
             writer.writerow({key: row.get(key, "") for key in columns})
 
 
+def _pairing_review(metadata: Sequence[dict], pv_root: Path) -> List[dict]:
+    versions = ("grayscale", "segmented")
+    paired = {version: set() for version in versions}
+    ambiguous = {version: set() for version in versions}
+    review = []
+    for row in metadata:
+        for version in versions:
+            path = row[f"{version}_path"]
+            status = row[f"{version}_match_status"]
+            method = row[f"{version}_match_method"]
+            candidates = row[f"{version}_match_candidates"]
+            if path:
+                paired[version].add(path)
+            if candidates:
+                ambiguous[version].update(json.loads(candidates))
+            if status != "matched" or method != "exact_stem":
+                review.append({
+                    "image_id": row["image_id"], "color_path": row["color_path"], "label": row["label"],
+                    "version": version, "match_status": status, "match_method": method,
+                    "version_path": path, "candidate_paths": candidates,
+                })
+
+    for version in versions:
+        version_root = Path(pv_root) / "raw" / version
+        for path in sorted(path for path in version_root.rglob("*") if _is_image(path)):
+            display_path = _display_path(path)
+            if display_path not in paired[version]:
+                review.append({
+                    "image_id": "", "color_path": "", "label": path.relative_to(version_root).parts[0],
+                    "version": version,
+                    "match_status": "ambiguous_candidate" if display_path in ambiguous[version] else "unpaired_version_file",
+                    "match_method": "", "version_path": display_path, "candidate_paths": "",
+                })
+    return review
+
+
+def _split_issues(metadata: Sequence[dict]) -> List[dict]:
+    results = []
+    for row in metadata:
+        issues = []
+        for version in ("color", "grayscale", "segmented"):
+            split = row[f"{version}_split"]
+            if split not in {"train", "test"}:
+                issues.append(f"{version}_split_{split}")
+        if row["split_manifest_mismatch"]:
+            issues.append("version_split_manifest_mismatch")
+        if row["leaf_id_source"] in {"leaf_map_class_mismatch", "leaf_map_ambiguous"}:
+            issues.append(row["leaf_id_source"])
+        if row["leaf_split_conflict"]:
+            issues.append(
+                "official_leaf_group_train_test_leakage" if row["leaf_id_source"] == "official_leaf_map"
+                else "potential_leaf_group_train_test_leakage"
+            )
+        if issues:
+            results.append({**{column: row[column] for column in SPLIT_ISSUE_COLUMNS if column != "issues"},
+                            "issues": ";".join(issues)})
+    return results
+
+
 def _count_comparison(metadata: Sequence[dict]) -> List[dict]:
     manifest_counts = defaultdict(int)
     observed_counts = defaultdict(int)
@@ -837,6 +1030,7 @@ def _write_figures(
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.colors import LogNorm
 
     figures_dir.mkdir(parents=True, exist_ok=True)
     candidates = [row for row in duplicate_pairs if row["pair_type"] == "perceptual_candidate"][:8]
@@ -865,26 +1059,34 @@ def _write_figures(
         fig.savefig(figures_dir / "fig11_duplicates.png", dpi=150)
         plt.close(fig)
 
-    official = [row for row in leaf_groups if row["leaf_id_source"] == "official_leaf_map"]
-    by_class = defaultdict(lambda: [0, 0])
-    for row in official:
-        by_class[row["label"]][0] += row["image_count"]
-        if row["is_multi_image_leaf"]:
-            by_class[row["label"]][1] += row["image_count"]
-    if by_class:
-        labels = sorted(by_class)
-        shares = [by_class[label][1] / by_class[label][0] if by_class[label][0] else 0 for label in labels]
-        fig, axis = plt.subplots(figsize=(10, max(5, 0.25 * len(labels))))
-        axis.barh(labels, shares)
-        axis.set_xlim(0, 1)
-        axis.set_xlabel("Share of images in multi-image official leaf groups")
-        axis.set_title("PlantVillage leaf groups by class (official leaf map only)")
-        fig.tight_layout()
+    if leaf_groups:
+        labels = sorted({row["label"] for row in leaf_groups})
+        sizes = sorted({row["image_count"] for row in leaf_groups})
+        label_positions = {label: index for index, label in enumerate(labels)}
+        size_positions = {size: index for index, size in enumerate(sizes)}
+        matrices = [np.zeros((len(labels), len(sizes)), dtype=int) for _ in range(2)]
+        for row in leaf_groups:
+            panel = 0 if row["leaf_id_source"] == "official_leaf_map" else 1
+            matrices[panel][label_positions[row["label"]], size_positions[row["image_count"]]] += 1
+        maximum = max(2, *(int(matrix.max()) for matrix in matrices))
+        norm = LogNorm(vmin=1, vmax=maximum)
+        fig, axes = plt.subplots(1, 2, sharey=True, figsize=(13, max(5, 0.3 * len(labels) + 2)))
+        ticks = np.unique(np.linspace(0, len(sizes) - 1, min(12, len(sizes)), dtype=int))
+        for axis, matrix, title in zip(axes, matrices, ("Official leaf-map IDs", "Fallback IDs (unverified)")):
+            heatmap = axis.imshow(np.ma.masked_equal(matrix, 0), aspect="auto", interpolation="nearest", norm=norm)
+            axis.set_xticks(ticks, [str(sizes[index]) for index in ticks])
+            axis.set_yticks(np.arange(len(labels)), labels)
+            axis.set_xlabel("Images per leaf")
+            axis.set_title(title)
+            axis.tick_params(axis="both", labelsize=7)
+        fig.suptitle("Number of leaf IDs by class and images per leaf")
+        fig.subplots_adjust(left=0.34, right=0.88, bottom=0.1, top=0.92, wspace=0.1)
+        fig.colorbar(heatmap, ax=axes, label="Number of leaf IDs", shrink=0.8)
         fig.savefig(figures_dir / "fig12_leaf_groups.png", dpi=150)
         plt.close(fig)
     else:
         fig, axis = plt.subplots(figsize=(6, 3))
-        axis.text(0.5, 0.5, "No official leaf-map groups found", ha="center", va="center")
+        axis.text(0.5, 0.5, "No leaf groups found", ha="center", va="center")
         axis.axis("off")
         fig.savefig(figures_dir / "fig12_leaf_groups.png", dpi=150)
         plt.close(fig)
@@ -930,6 +1132,8 @@ def run_audit(
     paths = {
         "metadata": data_dir / "metadata.csv",
         "integrity": results_dir / "wp1_integrity.csv",
+        "pairing_review": results_dir / "wp1_pairing_review.csv",
+        "split_issues": results_dir / "wp1_split_issues.csv",
         "duplicates": results_dir / "wp1_duplicates.csv",
         "duplicate_review": results_dir / "wp1_duplicate_review_sample.csv",
         "leaf_groups": results_dir / "wp1_leaf_groups.csv",
@@ -945,6 +1149,8 @@ def run_audit(
     }
     _write_csv(paths["metadata"], metadata, METADATA_COLUMNS)
     _write_csv(paths["integrity"], integrity, INTEGRITY_COLUMNS)
+    _write_csv(paths["pairing_review"], _pairing_review(metadata, pv_root), PAIRING_REVIEW_COLUMNS)
+    _write_csv(paths["split_issues"], _split_issues(metadata), SPLIT_ISSUE_COLUMNS)
     _write_csv(paths["duplicates"], duplicate_pairs, DUPLICATE_COLUMNS)
 
     rng = np.random.default_rng(seed)
