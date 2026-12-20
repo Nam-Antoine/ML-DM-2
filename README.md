@@ -212,15 +212,17 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 ### WP0: Project setup (owner Antoine, with everyone) · Phase 0
 
-> **Status (11 Dec 2026): T0.1 to T0.4 delivered.** Still to do by hand: upload `data/raw/` to the shared Drive; run `notebooks/00_setup_check.ipynb` on each machine; announce `src/config.py` and [`results/README.md`](results/README.md) to the team. T0.5 is open: `docs/literature_notes.md` holds the template and a suggested reading list.
+> **Status checked (20 Dec 2026): WP0 is not fully validated.** The repository, setup notebook, download script, shared conventions and literature-note template are present, but this checkout has no `data/raw/`. Its `.venv` uses Python 3.15.2, while the pinned environment was tested with Python 3.12.10; the saved setup-notebook outputs are from one Windows run on 11 Dec and are not current verification. The shared-Drive upload, setup check on all six machines, team announcement and members' reading confirmations remain outstanding.
 
-- [x] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure) and a `.gitignore` (data, features, models).
+> **To finish WP0:** create a clean Python 3.12 environment and install `requirements.txt`; run `python -m src.download_data`; upload `data/raw/` to the team's shared Drive (the Colab notebook expects `ML-DM-2/data/` and `ML-DM-2/features/` there); then run `notebooks/00_setup_check.ipynb` on each machine or Colab and report completion. Share `src/config.py` and [`results/README.md`](results/README.md) with the team. Each member still needs to read two papers and their WP lectures, then validate their own notes in `docs/literature_notes.md`.
+
+- [ ] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure) and a `.gitignore` (data, features, models). The files are present in this checkout; confirm that every member can clone it.
   *Done when* every member can clone the repo.
-- [x] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps.
+- [ ] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps. The notebook and Colab instructions are present; confirm the check on all six machines or Colab.
   *Done when* the setup check runs on all 6 machines (or on Colab).
-- [x] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. Upload a copy to the shared Drive.
+- [ ] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. The script is present; download the data and upload a copy to the shared Drive.
   *Done when* the data is on Drive and the download script is merged.
-- [x] **T0.4 Shared conventions.** Write `src/config.py` (paths, `SEED = 42`, class order, color palette for 14 crops and 38 classes) and `src/plotting.py` (figure style). Fix the results file format ([§8.3](#83-conventions)).
+- [ ] **T0.4 Shared conventions.** Write `src/config.py` (paths, `SEED = 42`, class order, color palette for 14 crops and 38 classes) and `src/plotting.py` (figure style). Fix the results file format ([§8.3](#83-conventions)). The files are present; announce them to the team.
   *Done when* the files are merged and announced to the team.
 - [ ] **T0.5 Literature and course (all members).** Each member re-reads the lecture(s) for their WP ([§3.2](#32-mapping-to-the-course)) and at least 2 papers from [§13](#13-references). Each writes 5 to 8 lines per paper in `docs/literature_notes.md`: problem, data, method, result, and what we reuse.
   *Done when* there are 12 or more notes. These feed the report's background section (T6.3).
@@ -695,7 +697,7 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 
 ### 8.2 Environment
 
-Python 3.11. Main libraries:
+Python 3.12 (the pinned environment was tested with Python 3.12.10). Main libraries:
 
 ```
 numpy  pandas  pyarrow  scipy  statsmodels
