@@ -59,7 +59,8 @@ def l1_svm_weights(X, y, C: float = 0.01) -> np.ndarray:
     Xs = StandardScaler().fit_transform(X)
 
     def fit(c):
-        svm = LinearSVC(penalty="l1", dual=False, C=C, class_weight="balanced", random_state=SEED)
+        svm = LinearSVC(penalty="l1", dual=False, C=C, class_weight="balanced", max_iter=5000, tol=1e-3,
+                        random_state=SEED)
         return np.abs(svm.fit(Xs, y == c).coef_[0])
 
     return np.mean(Parallel(n_jobs=-1)(delayed(fit)(c) for c in np.unique(y)), axis=0)
