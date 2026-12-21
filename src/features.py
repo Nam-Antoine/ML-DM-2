@@ -1,10 +1,12 @@
 """Shared image preprocessing and feature extraction for WP3."""
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Iterable
 
 import cv2
 import numpy as np
+from scipy.ndimage import binary_fill_holes
 from skimage import filters, morphology
 from skimage.feature import graycomatrix, graycoprops, hog, local_binary_pattern
 from skimage.measure import label, perimeter, regionprops
@@ -80,7 +82,11 @@ def preprocess_rgb(rgb: np.ndarray, median: bool = False, clahe: bool = True) ->
 
 
 def lab_kmeans_mask(rgb: np.ndarray, k: int = 2) -> np.ndarray:
-    """Segment a leaf from Lab pixel colours with k-means (k=2)."""
+    """Segment a leaf from the a*b* pixel colours with k-means (k=2).
+
+    Brown lesions are close to the gray background in a*b*, so they end up as holes in the leaf cluster:
+    the holes are filled to keep the lesions inside the mask.
+    """
     cv2.setRNGSeed(SEED)
     lab = cv2.cvtColor(img_as_ubyte(rgb), cv2.COLOR_RGB2LAB)
     pixels = lab[..., 1:].reshape(-1, 2).astype(np.float32)
@@ -108,7 +114,7 @@ def lab_kmeans_select_leaf(label_image: np.ndarray, centroids: np.ndarray, exg: 
     for component in range(centroids.shape[0]):
         component_pixels = exg_flat[label_image.ravel() == component]
         scores.append(float(component_pixels.mean()) if component_pixels.size else -np.inf)
-    return (label_image == int(np.argmax(scores))).astype(np.uint8)
+    return binary_fill_holes(label_image == int(np.argmax(scores))).astype(np.uint8)
 
 
 def excess_green(rgb: np.ndarray) -> np.ndarray:
@@ -150,8 +156,9 @@ def clean_mask(mask: np.ndarray) -> np.ndarray:
 
 
 def fit_color_codebook(pixels: np.ndarray, k: int = 8) -> tuple[np.ndarray, np.ndarray]:
+    """k-means on the a*b* values of Lab pixels. With L*, the centroids only separate light from dark green."""
     cv2.setRNGSeed(SEED)
-    pixels = np.asarray(pixels, dtype=np.float32)
+    pixels = np.asarray(pixels, dtype=np.float32)[:, 1:].copy()
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_MAX_ITER, 100, 0.1)
     _, labels, centroids = cv2.kmeans(
         pixels,
@@ -164,27 +171,38 @@ def fit_color_codebook(pixels: np.ndarray, k: int = 8) -> tuple[np.ndarray, np.n
     return centroids.astype(np.float32), labels.ravel()
 
 
+@lru_cache(maxsize=4)
+def _codebook_table(codebook: bytes) -> np.ndarray:
+    """Nearest centroid of each of the 256 x 256 possible (a*, b*) values."""
+    centroids = np.frombuffer(codebook, dtype=np.float32).reshape(-1, 2)
+    a, b = np.meshgrid(np.arange(256), np.arange(256), indexing="ij")
+    distances = [(a - ca) ** 2 + (b - cb) ** 2 for ca, cb in centroids]
+    return np.argmin(distances, axis=0)
+
+
+def assign_codebook(lab: np.ndarray, codebook: np.ndarray) -> np.ndarray:
+    """Index of the nearest a*b* centroid for every pixel of a uint8 Lab image."""
+    table = _codebook_table(np.asarray(codebook, dtype=np.float32).tobytes())
+    return table[lab[..., 1], lab[..., 2]]
+
+
 def lesion_mask(lab: np.ndarray, mask: np.ndarray, codebook: np.ndarray, lesion_ids: Iterable[int]) -> np.ndarray:
-    lab_pixels = lab[..., :].reshape(-1, 3).astype(np.float32)
-    distances = np.linalg.norm(lab_pixels[:, None, :] - codebook[None, :, :], axis=2)
-    assignments = distances.argmin(axis=1).reshape(lab.shape[:2])
-    lesion_ids = set(lesion_ids)
-    return np.asarray(mask, dtype=bool) & np.isin(assignments, list(lesion_ids))
+    assignments = assign_codebook(lab, codebook)
+    return np.asarray(mask, dtype=bool) & np.isin(assignments, list(set(lesion_ids)))
 
 
 def centroid_color_names(codebook: np.ndarray) -> list[str]:
+    """Name the centroids by their Lab hue angle: red-brown < 90 deg < yellow < 105 deg < green."""
     labels = []
-    for centroid in codebook.round().astype(np.uint8).reshape(-1, 1, 1, 3):
-        rgb = cv2.cvtColor(centroid, cv2.COLOR_LAB2RGB).reshape(3).astype(np.int16)
-        hsv = cv2.cvtColor(np.uint8([[rgb.clip(0, 255)]]), cv2.COLOR_RGB2HSV).reshape(3)
-        hue, saturation, value = map(float, hsv)
-        if saturation < 35:
+    for a, b in codebook.astype(float) - 128:  # OpenCV stores a* and b* with an offset of 128
+        hue = np.degrees(np.arctan2(b, a)) % 360
+        if np.hypot(a, b) < 8:
             labels.append("other")
-        elif 20 <= hue <= 42 and value >= 90:
-            labels.append("yellow")
-        elif hue <= 25 or (hue >= 170 and saturation >= 40):
+        elif hue < 90 or hue > 330:
             labels.append("brown")
-        elif hue >= 35:
+        elif hue < 105:
+            labels.append("yellow")
+        elif hue < 200:
             labels.append("green")
         else:
             labels.append("other")
@@ -196,12 +214,10 @@ def codebook_histogram(
     mask: np.ndarray | None,
     codebook: np.ndarray,
 ) -> np.ndarray:
-    mask_bool = np.ones(lab.shape[:2], dtype=bool) if mask is None else np.asarray(mask, dtype=bool)
-    pixels = lab[mask_bool].astype(np.float32).reshape(-1, 3)
-    if pixels.shape[0] == 0:
+    assignments = assign_codebook(lab, codebook)
+    assignments = assignments.ravel() if mask is None else assignments[np.asarray(mask, dtype=bool)]
+    if assignments.size == 0:
         return np.zeros(len(codebook), dtype=np.float32)
-    distances = np.linalg.norm(pixels[:, None, :] - codebook[None, :, :], axis=2)
-    assignments = distances.argmin(axis=1)
     hist = np.bincount(assignments, minlength=len(codebook)).astype(np.float32)
     return hist / hist.sum()
 
@@ -212,9 +228,7 @@ def lesion_features(
     codebook: np.ndarray,
 ) -> np.ndarray:
     mask_bool = np.asarray(mask, dtype=bool)
-    lab_pixels = lab.reshape(-1, 3).astype(np.float32)
-    distances = np.linalg.norm(lab_pixels[:, None, :] - codebook[None, :, :], axis=2)
-    assignments = distances.argmin(axis=1).reshape(lab.shape[:2])
+    assignments = assign_codebook(lab, codebook)
 
     names = centroid_color_names(codebook)
     yellow_ids = [i for i, name in enumerate(names) if name == "yellow"]
@@ -317,7 +331,7 @@ def color_features(
         mean = pixels.mean(axis=0)
         std = pixels.std(axis=0)
         centered = pixels - mean
-        skew = (centered**3).mean(axis=0) / (std**3 + 1e-6)
+        skew = (centered * centered * centered).mean(axis=0) / (std**3 + 1e-6)
         out.extend([mean, std, skew])
     out = [np.asarray(v).ravel() for v in out]
 

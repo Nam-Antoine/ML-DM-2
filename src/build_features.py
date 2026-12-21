@@ -122,12 +122,14 @@ def sample_leaf_pixels(budget: int = 200_000, per_class: int = 20, n_jobs: int =
 
 def segmentation_metrics(rows: list[tuple[int, Path]], sample_size: int = 500) -> pd.DataFrame:
     records = []
-    for row_number, color_path in rows[:sample_size]:
+    rng = np.random.default_rng(SEED)
+    sample = rng.choice(len(rows), size=min(sample_size, len(rows)), replace=False)
+    for row_number, color_path in (rows[i] for i in sorted(sample)):
         try:
             relative = color_path.relative_to(PV_ROOT / "raw" / "color")
         except ValueError:
             continue
-        segmented_path = PV_ROOT / "raw" / "segmented" / relative
+        segmented_path = PV_ROOT / "raw" / "segmented" / relative.parent / f"{relative.stem}_final_masked.jpg"
         if not segmented_path.exists():
             continue
         color_bgr = cv2.imread(str(color_path), cv2.IMREAD_COLOR)
