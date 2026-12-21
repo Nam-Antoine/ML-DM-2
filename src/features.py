@@ -174,7 +174,7 @@ def lesion_mask(lab: np.ndarray, mask: np.ndarray, codebook: np.ndarray, lesion_
 
 def centroid_color_names(codebook: np.ndarray) -> list[str]:
     labels = []
-    for centroid in codebook.astype(np.uint8).reshape(-1, 1, 3):
+    for centroid in codebook.round().astype(np.uint8).reshape(-1, 1, 1, 3):
         rgb = cv2.cvtColor(centroid, cv2.COLOR_LAB2RGB).reshape(3).astype(np.int16)
         hsv = cv2.cvtColor(np.uint8([[rgb.clip(0, 255)]]), cv2.COLOR_RGB2HSV).reshape(3)
         hue, saturation, value = map(float, hsv)
