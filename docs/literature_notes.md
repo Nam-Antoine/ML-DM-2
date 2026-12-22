@@ -28,6 +28,20 @@ Copy this block for each paper:
 
 <!-- Add your notes below, one ### heading per paper. -->
 
+### [8] He, Cai, Niyogi (2005). Laplacian Score for Feature Selection. (Igor)
+- **Problem:** choose features without class labels. Variance keeps features that spread the data, but they do not always separate the classes.
+- **Data:** Iris, and the CMU PIE face database (68 people, 32 × 32 images = 1,024 pixel features).
+- **Method:** a filter. Build a k-nearest-neighbour graph (k = 5) with heat-kernel weights, then score each feature by how little it changes between neighbours, divided by its variance. A small score is a good feature.
+- **Result:** k-means on PIE with 68 clusters: NMI = 0.843 with the 200 best Laplacian-score features, 0.651 with the 200 best variance features and 0.662 with all 1,024.
+- **What we reuse:** T4.1: the score with the same k = 5, and the same experiment (k-means accuracy and NMI against the number of features, Laplacian score vs variance).
+
+### [16] Agrawal & Srikant (1994). Fast Algorithms for Mining Association Rules. (Igor)
+- **Problem:** find all rules X → Y above a minimum support and confidence in a large database of sales transactions.
+- **Data:** synthetic basket data that imitates retail transactions.
+- **Method:** Apriori. An itemset can only be frequent if all its subsets are frequent, so the candidates of size k are built from the frequent sets of size k − 1 and the others are never counted. AprioriTid and AprioriHybrid are variants of it.
+- **Result:** faster than the earlier AIS and SETM algorithms, from a factor of 3 on small problems to more than 10 on large ones.
+- **What we reuse:** T4.6: Apriori on descriptors cut into low / medium / high, with minimum support 2 % and confidence 0.6. We keep only the rules that end with a class.
+
 ### [2] Hughes & Salathé (2015). An open access repository of images on plant health to enable the development of mobile disease diagnostics. (preparation note; Antoine to validate)
 - **Problem:** Make curated plant-health imagery available to support computer-vision research and mobile disease diagnosis.
 - **Data:** The paper announces more than 50,000 expert-curated images of healthy and infected crop leaves through PlantVillage.
