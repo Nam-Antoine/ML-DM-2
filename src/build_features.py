@@ -16,6 +16,7 @@ import pandas as pd
 from joblib import Parallel, delayed
 
 from src.config import (
+    DATA,
     FEATURES,
     PV_ROOT,
     RESULTS,
@@ -34,6 +35,7 @@ from src.features import (
     lab_kmeans_mask,
     mask_metrics,
     otsu_exg_mask,
+    preprocess_rgb,
     reference_mask,
 )
 
@@ -52,6 +54,11 @@ def pv_image_paths(limit: int | None = None) -> list[tuple[int, Path]]:
 
 def train_image_paths(limit: int | None = None) -> list[tuple[int, Path]]:
     all_rows = pv_image_paths()
+    split_csv = DATA / "split.csv"  # T1.6; image_id = row number
+    if split_csv.exists():
+        split = pd.read_csv(split_csv)
+        train = set(split.loc[split["split"] == "train", "image_id"])
+        return [row for row in all_rows if row[0] in train][:limit]
     root = PV_ROOT / "raw" / "color"
     by_class: dict[str, list[tuple[int, Path]]] = {}
     for row_number, path in all_rows:
@@ -87,14 +94,42 @@ def extract_one(row_number: int, path: Path, codebook: np.ndarray | None) -> tup
     return row_number, class_label, full, leaf, hog, background, pixels64
 
 
+def leaf_pixels(path: Path, count: int) -> np.ndarray:
+    """At most count Lab pixels, evenly spaced over the leaf mask of one image."""
+    rgb = cv2.cvtColor(cv2.imread(str(path), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    mask = lab_kmeans_mask(rgb).astype(bool)  # a uint8 mask would index rows 0 and 1 instead of masking
+    pixels = preprocess_rgb(rgb)["lab"][mask].astype(np.float32)
+    if len(pixels) == 0:
+        return np.empty((0, 3), dtype=np.float32)
+    return pixels[np.linspace(0, len(pixels) - 1, min(count, len(pixels)), dtype=int)]
+
+
+def sample_leaf_pixels(budget: int = 200_000, per_class: int = 20, n_jobs: int = -1) -> np.ndarray:
+    """Leaf pixels from train images of all classes, the same number of images per class (T3.3)."""
+    by_class: dict[str, list[Path]] = {}
+    for _, path in train_image_paths():
+        by_class.setdefault(path.parent.name, []).append(path)
+    rng = np.random.default_rng(SEED)
+    chosen = []
+    for label in sorted(by_class):
+        paths = by_class[label]
+        for i in rng.choice(len(paths), size=min(per_class, len(paths)), replace=False):
+            chosen.append(paths[i])
+    count = budget // len(chosen)
+    samples = Parallel(n_jobs=n_jobs)(delayed(leaf_pixels)(path, count) for path in chosen)
+    return np.concatenate(samples)
+
+
 def segmentation_metrics(rows: list[tuple[int, Path]], sample_size: int = 500) -> pd.DataFrame:
     records = []
-    for row_number, color_path in rows[:sample_size]:
+    rng = np.random.default_rng(SEED)
+    sample = rng.choice(len(rows), size=min(sample_size, len(rows)), replace=False)
+    for row_number, color_path in (rows[i] for i in sorted(sample)):
         try:
             relative = color_path.relative_to(PV_ROOT / "raw" / "color")
         except ValueError:
             continue
-        segmented_path = PV_ROOT / "raw" / "segmented" / relative
+        segmented_path = PV_ROOT / "raw" / "segmented" / relative.parent / f"{relative.stem}_final_masked.jpg"
         if not segmented_path.exists():
             continue
         color_bgr = cv2.imread(str(color_path), cv2.IMREAD_COLOR)
@@ -127,34 +162,8 @@ def build_features(limit: int | None = None, n_jobs: int = -1) -> dict[str, Path
             "Run python -m src.download_data first."
         )
 
-    cv2.setRNGSeed(42)
-    train_rows = train_image_paths()
-    pixel_samples = []
-    sample_budget = 200_000
-    for _, path in train_rows:
-        bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
-        if bgr is None:
-            continue
-        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-        from src.features import lab_kmeans_mask, preprocess_rgb
-
-        representations = preprocess_rgb(rgb)
-        mask = lab_kmeans_mask(rgb)
-        pixels = representations["lab"][mask].astype(np.float32)
-        if pixels.size:
-            take = min(len(pixels), max(1, sample_budget - sum(p.shape[0] for p in pixel_samples)))
-            if take > 0:
-                pixel_samples.append(pixels[np.linspace(0, len(pixels) - 1, take, dtype=int)])
-        if sum(p.shape[0] for p in pixel_samples) >= sample_budget:
-            break
-
-    if pixel_samples:
-        sampled_pixels = np.concatenate(pixel_samples, axis=0)[:sample_budget]
-        codebook, _ = fit_color_codebook(sampled_pixels, k=8)
-    else:
-        codebook = None
-    if codebook is not None:
-        np.save(FEATURES / "color_codebook.npy", codebook)
+    codebook, _ = fit_color_codebook(sample_leaf_pixels(n_jobs=n_jobs), k=8)
+    np.save(FEATURES / "color_codebook.npy", codebook)
 
     extracted = Parallel(n_jobs=n_jobs, prefer="processes", batch_size=16)(
         delayed(extract_one)(row_number, path, codebook) for row_number, path in rows
