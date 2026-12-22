@@ -13,7 +13,7 @@ Written before any WP5 experiment is run. Nam copies it into the report (section
 
 ## 2. Model selection
 
-- 5-fold cross-validation (DM4) on the train split only: `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`, with the near-duplicate groups as groups, so that two near-identical images never sit on both sides of a fold.
+- 5-fold cross-validation (DM4) on the train split only: `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`, with the near-duplicate groups as groups, so that fewer near-identical images sit on both sides of a fold.
 - Leave-one-out is not used: with about 43,000 train images it needs about 43,000 fits per configuration.
 - The best configuration is the one with the highest mean cross-validated macro-F1 (`cv_mean`). The test split is never used to choose a model, a feature set or a parameter.
 

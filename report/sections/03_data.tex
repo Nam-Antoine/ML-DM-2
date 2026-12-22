@@ -30,7 +30,7 @@ PlantVillage, color & \res{54{,}305}{results/wp1\_integrity.csv} & Main dataset:
 PlantVillage, grayscale & \res{54{,}305}{results/wp1\_integrity.csv} & Shows how much color is important (bias test). \\
 PlantVillage, segmented & \res{54{,}305}{results/wp1\_integrity.csv} & Reference to measure the quality of our leaf masks. \\
 PlantVillage after cleaning & \res{54{,}279}{results/wp1\_cleaning\_log.csv} & Clean index for all analyses (\cref{sec:cleaning}). \\
-\PVsub{} & \TBD{$\le$ 11{,}400} & Subset for the costly algorithms: at most 300 training images for each class, seed 42. \\
+\PVsub{} & \res{11{,}126}{data/subset\_index.csv} & Subset for the costly algorithms: at most 300 training images for each class, seed 42. \\
 PlantDoc & \res{2{,}578}{results/wp1\_plantdoc\_integrity.csv} & Field test set (laboratory $\to$ field). Never used for training. \\
 \bottomrule
 \end{tabularx}
@@ -47,7 +47,7 @@ file is image $i$ of the image index. We do not use the file name or the file pa
 
 \subsection{Train/test split}\label{sec:split}
 We make our own 80/20 split from the images, stratified by class. We keep each group of
-near-duplicate images on one side of the split (\cref{sec:cleaning}). Thus, two almost identical images
-are never in the training set and in the test set at the same time. The split sizes are
-\res{\TBD{train / test}}{data/split.csv}.
-\todo{T1.6: data/split.csv is not produced yet. It needs features/vgg16\_color.npy (T3.5) and the threshold.}
+near-duplicate images on one side of the split (\cref{sec:cleaning}). This decreases the number of similar
+images that are in the training set and in the test set, but it does not remove all of them
+(\cref{sec:limitations}). The training set has \res{43{,}423}{data/split.csv} images and the test set has
+\res{10{,}856}{data/split.csv} images.

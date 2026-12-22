@@ -56,10 +56,10 @@ between two photographs. Thus, we use the hashes only to examine the data, and n
 \textbf{Near-duplicate groups.} We make the groups with clusters of VGG16 vectors. First, we scale each
 vector to length 1. Then we apply PCA (128 components) and scale each component to unit variance. In each
 class, we use hierarchical clustering (average linkage, cosine distance, DM3). We cut the tree at the distance
-\res{\TBD{threshold}}{results/wp1\_dup\_groups.csv}. A team member examined
+\res{0.50}{results/wp1\_dup\_groups.csv}. A team member examined
 \res{\TBD{50}}{results/wp1\_group\_review.csv} pairs of images to select this distance. We make the groups
 before the split, thus this PCA uses all clean images. No classifier uses it. The groups with two images or
-more contain \res{\TBD{share}}{results/wp1\_dup\_groups.csv} of the images (\cref{fig:groups}).
+more contain \res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images (\cref{fig:groups}).
 
 \placeholderfig{fig12_dup_groups.png}{Size of the near-duplicate groups in each class.}{fig:groups}
 

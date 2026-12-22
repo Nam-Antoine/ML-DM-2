@@ -123,7 +123,7 @@ The course (DM1) splits data mining into two objectives: **understanding**, with
 - The download also brings `leaf_grouping/` and `splits/`. **Do not use them**: they are metadata (§2.3, rule 0).
 - Do not use TensorFlow Datasets `plant_village`, so that everyone works on the same files.
 
-> ⚠️ **Never split PlantVillage image by image for evaluation.** Several images show the same physical leaf, so near-identical images would land in both train and test. Use the split from T1.6, which keeps each group of near-duplicates (found from the pixels, T1.4) on one side.
+> ⚠️ **Never split PlantVillage image by image for evaluation.** Several images show the same physical leaf, so near-identical images would land in both train and test. Use the split from T1.6, which keeps each group of near-duplicates (found from the pixels, T1.4) on one side. It decreases the leakage but does not remove it.
 
 ### 2.2 External test set: PlantDoc (field images)
 
@@ -225,7 +225,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 *Goal: know exactly what is in the data (RQ1) and produce the clean index that every other WP uses. Course: DM2 (cleaning, integration), DM1 (anomaly detection).*
 
-> **Status (22 Dec 2026):** the audit was run on the 54,305 images. The split waits for `features/vgg16_color.npy` (T3.5) and for the threshold, which a person chooses by eye.
+> **Status (22 Dec 2026):** the audit was run on the 54,305 images. The split uses the threshold 0.50: 43,423 train images, 10,856 test images and 11,126 images in PV-Sub. `data/*.csv` and `features/vgg16_color*.npy` are not in Git: get them from the shared Drive.
 
 > **Run WP1:** in the project environment:
 > 1. `python -m src.wp1_audit` writes `data/metadata.csv`, `data/clean_index.csv`, `data/plantdoc_metadata.csv`, `results/wp1_*.csv` and the figures 11 and 13.
@@ -251,7 +251,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   - Inside each class, run hierarchical clustering (average linkage, cosine distance, DM3) and cut the tree at a distance threshold.
   - Choose the threshold by eye on 50 pairs, never with the leaf map.
   - Plot the size of the groups, by class. Report the share of images in a group of 2 or more, and how the groups change with the threshold.
-  - Known limit: some photos of the same leaf stay in different groups, so some leakage remains. State it in the report.
+  - Known limit: many photos of the same leaf stay in different groups, so leakage remains and the test scores can be too high. State it in the report.
   *Output:* `results/wp1_dup_groups.csv`, `results/wp1_dup_groups_by_threshold.csv`, `results/wp1_group_review.csv`, `figures/fig12_dup_groups.png`.
 - [ ] **T1.5 Image-quality profiling.**
   - Compute per image: brightness, RMS contrast, sharpness (variance of the Laplacian), mean saturation, and the share of leaf pixels (from the segmented mask).

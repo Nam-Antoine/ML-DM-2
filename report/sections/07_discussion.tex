@@ -66,8 +66,8 @@ Thus, those curves are a little optimistic. We compare the feature sets again on
 
 \subsection{Limitations}\label{sec:limitations}
 \begin{itemize}
-  \item The near-duplicate groups are not perfect. Some photographs of the same leaf stay in different groups.
-        Thus, a part of the leakage remains in the split.
+  \item The near-duplicate groups do not find all the photographs of a leaf. Many photographs of the same leaf
+        stay in different groups. Thus, leakage remains in the split, and the test scores can be too high.
   \item The $O(n^2)$ methods and the kernel SVMs use \PVsub{}, not the full training split. Thus, the
         kernel SVMs learn from fewer images than the other models.
   \item The k-means mask can include background pixels or miss leaf pixels on field images.
