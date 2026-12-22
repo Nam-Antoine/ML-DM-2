@@ -1,30 +1,76 @@
 % ---------------------------------------------------------------------
 % 2. Background and related work - budget 1 page. Task T6.3 (Nam).
 % Topic sheet requires: "Study image classification in general".
-% Sources: lectures DM1-DM5 + docs/literature_notes.md (T0.5).
+% Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \section{Background and related work}\label{sec:background}
 
 \subsection{Data mining and the KDD process}\label{sec:kdd}
-\todo{T6.3. KDD steps \citep{fayyad1996} as in DM1: selection, preprocessing, transformation,
-data mining, interpretation/evaluation. Descriptive vs predictive objectives. Data preparation
-(DM2): cleaning, integration, transformation, reduction. Cite the lectures \citep{doan2026}.}
+Data mining is one step of \emph{knowledge discovery in databases} (KDD). \citet{fayyad1996} define
+KDD as the process that finds valid, new, useful and understandable patterns in data. The process
+has five stages \citep{fayyad1996,doan2026}: select the data; preprocess the data (clean and
+integrate); transform the data into a form for mining; mine the data; and interpret and evaluate
+the patterns.
+
+The course gives two objectives. \emph{Descriptive} methods (statistics, clustering, association
+rules, anomaly detection) help us to understand the data. \emph{Predictive} methods
+(classification) put new objects into known classes. Before mining, we must prepare the data:
+remove duplicates and bad records, normalise and discretise the values, and decrease the
+dimension with PCA or feature selection \citep{doan2026}. This project follows these stages in
+sequence (\cref{sec:method}).
 
 \subsection{Image classification}\label{sec:imgclass}
-\todo{T6.3. General problem: image $\to$ vector $\to$ classifier. Two families:
-(a) handcrafted descriptors: color moments and histograms, GLCM/Haralick \citep{haralick1973},
-LBP \citep{ojala2002}, HOG \citep{dalal2005}, shape moments; then a classical classifier
-(kNN, SVM \citep{cortes1995}, random forest \citep{breiman2001});
-(b) CNN features: VGG16 \citep{simonyan2015} used as a fixed extractor (DM2.5) vs end-to-end training.
-Image classification as content-based retrieval (DM1). Mention standard benchmarks (MNIST, COIL-20)
-from the topic sheet in one sentence.}
+An image classifier gives a label to an image. A color image of $256\times256$ pixels has
+$256\times256\times3$ values. Thus, the first step is always to change the image into a vector
+$\mathbf{x}\in\R^d$. There are three usual types of vectors.
+
+\textbf{Raw pixels.} We make the image smaller and put all its values in one long vector. The
+benchmarks MNIST (handwritten digits, $28\times28$) \citep{lecun1998} and COIL-20 (20 objects in
+different rotations) \citep{nene1996} use this vector. The dimension is high, and adjacent values
+have a strong correlation. Thus, we usually apply PCA first. PCA keeps most of the variance in a
+small number of components \citep{doan2026}.
+
+\textbf{Handcrafted descriptors.} A person selects each value of the vector. Examples are:
+color statistics and histograms; texture, from the grey-level co-occurrence matrix (GLCM)
+\citep{haralick1973} or local binary patterns (LBP) \citep{ojala2002}; shape, from region and moment
+descriptors; and gradient orientation, from HOG \citep{dalal2005}. These vectors are short and easy to
+interpret. Usual classifiers for them are kNN, support vector machines \citep{cortes1995} and random
+forests \citep{breiman2001}.
+
+\textbf{Learned features.} A convolutional neural network learns the features and the classifier
+together. Since \citet{krizhevsky2012}, these networks get the best results on image benchmarks.
+We can also use a network that was trained on ImageNet as a fixed \emph{feature extractor}. The values
+of its last layers give a vector for each new image. We use VGG16 \citep{simonyan2015} in this way,
+with no training. Thus, the project stays inside the methods of the course.
 
 \subsection{Plant disease detection}\label{sec:plant}
-\todo{T6.3. PlantVillage \citep{hughes2015}; Mohanty et al.\ \citep{mohanty2016} (GoogLeNet,
-color/grayscale/segmented, F1 0.993); classical ML vs deep learning on tomato \citep{tan2021}
-(SVM 91.0\,\% vs ResNet34 99.7\,\%); PlantDoc field images \citep{singh2020}.}
+\citet{hughes2015} published PlantVillage, a set of leaf images from a laboratory.
+\citet{mohanty2016} trained AlexNet and GoogLeNet on its 54{,}306 images (14 crops, 26 diseases,
+38 classes). They trained the networks from the start and also by transfer learning from ImageNet.
+Their best model got an accuracy of 99.35\,\% and a mean F1 score of 0.9934 on the color images.
+The scores on the grayscale and segmented versions were a little lower.
+
+\citet{tan2021} compared classical methods and deep networks on tomato leaves. An SVM on color and
+GLCM features got 91.0\,\%. ResNet34 got 99.7\,\%.
+
+Field images are more difficult. PlantDoc \citep{singh2020} has 2{,}598 images from the internet,
+in 13 species and 27 classes. The images have complex backgrounds and many leaves. The authors show
+that models trained on PlantVillage do not work well on these images. Training on field images
+decreases the error by up to 31\,\%.
 
 \subsection{Dataset bias and leakage}\label{sec:bias}
-\todo{T6.3. Noyan \citep{noyan2022}: background-only model, 49\,\% accuracy. Leakage from
-multiple images of the same leaf; why grouped splits matter. The lab-to-field gap.
-Position our work: we measure these effects with data mining tools instead of chasing accuracy.}
+A test score measures a method correctly only if two conditions are true. The test set must be
+independent of the training set. The test set must also be similar to the real use. PlantVillage
+does not fully satisfy these conditions:
+\begin{itemize}
+  \item Many images show the same leaf. A random split puts near-copies of training images in the
+        test set. Thus, the score measures partly the recognition of images that the model saw before.
+  \item The capture conditions are different between the classes. \citet{noyan2022} trained a
+        model on only 8 background pixels of each image, with no leaf pixels. It got 49.0\,\% accuracy.
+        Random guessing gets 2.6\,\%.
+  \item The best PlantVillage model gets only about 31\,\% on images from other sources \citep{mohanty2016}.
+\end{itemize}
+These studies use deep networks. Our project measures the same effects with the methods of the
+course and with vectors from the images only. We find near-duplicates from the pixel content. We
+measure the effect of the background: we compare the features of the full image with the
+features of the leaf only.

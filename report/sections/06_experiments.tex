@@ -1,54 +1,93 @@
 % ---------------------------------------------------------------------
 % 6. Experiments - budget 1.5 pages. Task T6.4.
-% Inputs: docs/protocol.md (T5.1, copy it here), docs/sections/05_experiments.md
-%         (Joseph, WP5), results/wp3_timing.csv (T3.6).
-% Guideline covered: experimental protocols, complexity, running time.
+% Inputs: docs/protocol.md (T5.1), docs/sections/05_experiments.md (Joseph, WP5).
+% Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \section{Experimental protocol and classification}\label{sec:experiments}
 
 \subsection{Experimental protocol}\label{sec:protocol}
-\todo{T6.4: copy docs/protocol.md (T5.1) in prose. Official leaf-grouped split; model selection by
-5-fold \texttt{StratifiedGroupKFold} grouped by \texttt{leaf\_id} (DM4); why not leave-one-out;
-normalisation + optional PCA + classifier in one pipeline; metrics: confusion matrix, precision,
-recall, accuracy, macro-F1 (primary); baselines (majority, chance $=1/38\approx2.6\,\%$);
-hardware, software, seed 42.}
+We wrote the protocol before we started the experiments. All WP5 results obey it.
+
+\textbf{Data.} The inputs are the image pixels and the class label only. The feature sets are the
+leaf-only and full-image handcrafted features, HOG, the background features, raw $64\times64$ pixels and
+the VGG16 features of the three image versions. We use only the image-based split of \cref{sec:split}.
+A feature file with a wrong number of rows causes an error. We never cut it to the correct length.
+
+\textbf{Model selection.} We use 5-fold cross-validation (DM4) on the training split only. The folds
+keep each near-duplicate group together. Thus, two almost identical images are never on the two sides of
+a fold. We do not use leave-one-out: with about 43{,}000 training images, it needs about 43{,}000 fits
+for each configuration. The best configuration has the highest mean cross-validated macro-F1. We never
+use the test split to select a model, a feature set or a parameter.
+
+\textbf{Pipeline.} The scaler, the optional SVD (for HOG only, 100 components) and the classifier make
+one pipeline. We fit the pipeline on the training folds only. Thus, no information goes from one fold
+to another fold.
+
+\textbf{Metrics.} We use the confusion matrix, precision, recall and accuracy (DM4). The primary metric
+is the \emph{macro-F1}: the harmonic mean of precision and recall, averaged over the classes. Large
+classes do not control this metric, and the benchmark papers use it. Two baselines give the minimum
+score: the majority class, and stratified random guessing. The uniform chance level is
+$1/38\approx2.6\,\%$. We also measure the training time and the prediction time for each image.
+
+\textbf{Hardware and software.} AMD Ryzen 7 7735HS (8 cores), 15 GB of RAM, Windows 11; VGG16 features on
+a Colab GPU. Python 3.12.10 and scikit-learn 1.10.0. The seed is 42 for all random operations.
 
 \subsection{Classifiers and ensembles}\label{sec:classifiers}
-\todo{T6.4, WP5 (T5.2--T5.4). Introduce \cref{tab:classifiers}, then the results table (CV mean $\pm$ std,
-test macro-F1, times) from results/wp5\_classifiers.csv. Overfitting curves; binomial ensemble error vs real
-forest error (DM5). Feature-set and normalisation ablation.}
+\Cref{tab:classifiers} gives the classifiers of the course (DM4, DM5) and their parameters. We tune the
+kernel SVMs on \PVsub{}, because their training cost increases quickly with $n$. Then we fit them on the
+full training split. The later experiments (T5.4 to T5.10) use the best parameters again, with no new
+tuning. Thus, each comparison changes only one factor.
+
+The best classifier gets a test macro-F1 of \res{\TBD{}}{results/wp5\_classifiers.csv}.
+\todo{WP5 results table (CV mean $\pm$ std, test macro-F1, times) when the split and the features are final.}
 
 \begin{table}[t]\centering\small
-\caption{Classifiers compared in this project, with the lecture they come from and the hyperparameters tuned
-by grouped cross-validation.}\label{tab:classifiers}
+\caption{Classifiers of this project, with the lecture they come from and the parameters that grouped
+cross-validation tunes.}\label{tab:classifiers}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-Model & Course & Tuned & Expected weakness \\
+Model & Course & Tuned & Possible weakness \\
 \midrule
-kNN & DM4 & $k$; Euclidean, Manhattan, Chebyshev, cosine distance & Slow at prediction; sensitive to near-duplicates and scaling \\
-Perceptron (one-vs-rest) & DM4 & Learning rate & Linear boundaries only; does not converge if classes overlap \\
-Linear SVM & DM4 & $C$ & Linear boundaries only \\
-Polynomial / Gaussian SVM & DM4 & Degree or $\gamma$; $C$ & Training cost grows quickly with $n$ (tuned on \PVsub{}) \\
-Decision tree & DM5 & Entropy or Gini; maximum depth & High variance, overfits deep trees \\
-Random forest & DM5 & Number of trees $K$; features per split $m$ & Less interpretable than one tree \\
-Bagging, voting & DM4, DM5 & Number of trees; members of the vote & Gains limited when members are correlated \\
+kNN & DM4 & $k\in\{1,3,5,11,21\}$; Euclidean, Manhattan, Chebyshev, cosine distance & Slow prediction; sensitive to near-duplicates and to scaling \\
+Perceptron (one-vs-rest) & DM4 & Learning rate $\in\{0.01,0.1,1\}$ & Linear boundaries only \\
+Linear SVM & DM4 & $C\in\{0.01,0.1,1\}$ & Linear boundaries only \\
+Polynomial SVM & DM4 & Degree $\in\{2,3\}$, $C\in\{1,10\}$ & Training cost increases quickly with $n$ \\
+Gaussian SVM & DM4 & $C\in\{1,10,100\}$, $\gamma$ & Training cost increases quickly with $n$ \\
+Decision tree & DM5 & Entropy or Gini; depth $\in\{5,10,20,\infty\}$ & High variance; a deep tree overfits \\
+Random forest & DM5 & Trees $K\in\{50,100,300\}$; features per split $m\in\{\sqrt d, 0.3d\}$ & More difficult to interpret than one tree \\
+Bagging & DM5 & 100 bootstrap trees & Small gain if the trees are similar \\
+Voting & DM5 & Majority vote of the best kNN, Gaussian SVM and random forest & Small gain if the members make the same errors \\
 \bottomrule
 \end{tabularx}
 \end{table}
-\placeholderfig{fig51_ablation.png}{Feature-set and normalisation ablation. \todo{caption}}{fig:ablation}
+
+\textbf{Ablation.} We compare the feature families (color, texture, shape, lesion, HOG, all handcrafted,
+the top-$k$ features of \cref{sec:selection}, VGG16, and handcrafted with VGG16). We also compare three
+scalers: none, min-max and z-score (DM2).
+\placeholderfig{fig51_ablation.png}{Macro-F1 for each feature set and each scaler. \todo{caption}}{fig:ablation}
 
 \subsection{Healthy vs diseased: ROC analysis}\label{sec:roc}
-\todo{T6.4, WP5 (T5.7). ROC curves of the 4 best classifiers, AUC \res{\TBD{}}{results/wp5\_binary\_roc.csv},
-choice of threshold (a missed disease costs more than a false alarm).}
+We also solve a problem with two classes: healthy or diseased. The positive class is ``diseased'',
+because a missed disease costs more than a false alarm. We plot the ROC curves of the 4 best
+classifiers. We select the threshold that gives a true positive rate of at least 0.95 on the training
+folds. Then we report the rates on the test split at this threshold. The best AUC is
+\res{\TBD{}}{results/wp5\_binary\_auc.csv}.
 \placeholderfig{fig53_roc.png}{ROC curves for healthy vs diseased. \todo{caption}}{fig:roc}
 
 \subsection{Leakage and bias experiments}\label{sec:leakage-bias}
-\todo{T6.4, WP5 (T5.5--T5.6). Random vs leaf-grouped split: macro-F1 gap
-\res{\TBD{gap, 95\,\% CI}}{results/wp5\_leakage.csv}. Background-only accuracy
-\res{\TBD{}}{results/wp5\_bias.csv} vs chance 2.6\,\% and Noyan's 49.0\,\%. Full image vs leaf only;
-VGG16 on color vs grayscale vs segmented.}
+\textbf{Leakage.} We compare two 80/20 splits of all clean images: a random split image by image, and a
+split that keeps each near-duplicate group on one side. We use a random forest on the leaf-only features
+and kNN on VGG16, with five seeds (42 to 46). The difference in macro-F1 (random minus grouped) is
+\res{\TBD{gap, 95\,\% CI}}{results/wp5\_leakage.csv}. A paired Student interval with 4 degrees of freedom
+gives the 95\,\% confidence interval (\cref{alg:leakage}).
+
+\textbf{Background bias.} A random forest uses only the 24 background features. Its accuracy is
+\res{\TBD{}}{results/wp5\_bias.csv}, against 2.6\,\% for chance and 49.0\,\% in \citet{noyan2022}. We also
+compare the full-image features with the leaf-only features, and VGG16 on the color, grayscale and
+segmented images.
 \placeholderfig{fig52_bias.png}{Bias experiments. \todo{caption}}{fig:bias}
 
 \subsection{Complexity and running time}\label{sec:complexity}
-\todo{T6.4, WP5 (T5.8) + T3.6. Introduce \cref{tab:complexity}, then the Pareto front (macro-F1 vs inference time).}
+\Cref{tab:complexity} gives the complexity of each method from the course and the measured times.
+\todo{WP5 (T5.8): Pareto front, macro-F1 against the prediction time.}
 \input{tables/complexity}

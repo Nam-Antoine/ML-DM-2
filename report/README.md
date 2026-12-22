@@ -35,6 +35,7 @@ The body pages (sections 1–8) count toward the 6-page minimum. The title page,
 
 ## Conventions (T6.5)
 
+- **Images only, no metadata (lecturer's rule, README §2.3 rule 0).** The report must show that every image is converted into a vector and that only the pixels and the class label are used. Never write that we used `leaf_id`, the leaf map, the provided split lists or file names. The split is "our image-based 80/20 split, with near-duplicate groups found from the pixels kept on one side". Leakage is "near-duplicate leakage".
 - **Every number goes through `\res{value}{results/file.csv}`.** In draft mode the source file shows next to the number, so each owner can check their numbers (T6.7). Set `\draftmodefalse` in `main.tex` for the final PDF.
 - `\TBD{...}` marks a missing value and `\todo{...}` a writing note. Both are red in draft mode, and `\todo` disappears in the final PDF. Before submission, search for `TBD` and `todo`: none may remain.
 - Figures: `\placeholderfig{figXY_name.png}{caption}{fig:label}` loads from `figures/` (300 dpi PNG made with `src/plotting.py`). Plan for 8 to 10 figures and about 5 tables.
