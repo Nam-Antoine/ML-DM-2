@@ -55,5 +55,5 @@ Copy this block for each paper:
 - **Data:** PlantVillage, described as 54,305 RGB images at 256 × 256 pixels across 38 classes and 14 crops.
 - **Method:** A Random Forest used only eight border pixels (four corners and four side-centres); its evaluation used a random 80/20 image split.
 - **Result:** Accuracy was 49.0% versus 2.6% chance for 38 classes; a blur-only comparison also remained above chance after foreground/background processing.
-- **What we reuse:** T2.6 and T5.6 motivate background/capture-bias checks; T1.3 and the official leaf-grouped split matter when interpreting the paper's random-split result.
+- **What we reuse:** T2.6 and T5.6 motivate background/capture-bias checks; the image-based grouped split (T1.4, T1.6) matters when interpreting the paper's random-split result.
 - **Source:** [arXiv:2206.04374](https://arxiv.org/abs/2206.04374).

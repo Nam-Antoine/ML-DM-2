@@ -12,7 +12,7 @@ Every number in the report must come from a file in this folder (README §8.3).
 - UTF-8, comma separator, one header row, no index column.
 - Column names in snake_case. Put the unit in the name when there is one: `train_time_s`, `infer_ms_per_image`, `file_size_bytes`.
 - Raw numbers only: no `%` sign, no rounding for display (proportions stay in [0, 1]), no thousands separator. Missing value: empty cell.
-- Per-image tables are keyed by `image_id` (from `data/metadata.csv`). Class columns use the exact PlantVillage label, e.g. `Tomato___Early_blight`.
+- Per-image tables are keyed by `image_id`, the row number in `data/metadata.csv`. Do not repeat file paths: only the files made for a manual review need them. Class columns use the exact PlantVillage label, e.g. `Tomato___Early_blight`.
 - Cross-validation results: one row per configuration, with `cv_mean` and `cv_std` columns, plus `test` when the test split is used.
 - Write files with `src.io_utils.save_results(df, "wp<k>_<name>")`, which applies these rules (`index=False`, 6 significant digits).
 
