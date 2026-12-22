@@ -821,4 +821,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # Worker processes cannot find the functions of __main__: run the copy that they can import.
+    from src.wp1_audit import main as importable_main
+
+    importable_main()

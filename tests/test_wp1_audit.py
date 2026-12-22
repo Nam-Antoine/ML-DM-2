@@ -1,7 +1,9 @@
 """Synthetic, local-only checks for the WP1 audit pipeline."""
 import csv
 import json
+import runpy
 import tempfile
+import warnings
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -243,6 +245,16 @@ class Wp1AuditTests(unittest.TestCase):
             left, right = _close_pairs(hashes, 2, block=block)
             self.assertEqual(set(zip(left.tolist(), right.tolist())), expected)
         self.assertTrue(expected)
+
+    def test_parallel_workers_give_the_same_pairs(self):
+        metadata = build_plantvillage_metadata(self.pv_root)
+        self.assertEqual(find_duplicate_pairs(metadata, n_jobs=2), find_duplicate_pairs(metadata, n_jobs=1))
+
+    def test_command_line_runs_the_importable_module_that_workers_can_load(self):
+        with mock.patch.object(wp1_audit, "main") as main, warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # runpy: the module is already imported
+            runpy.run_module("src.wp1_audit", run_name="__main__")
+        main.assert_called_once_with()
 
     def test_quality_profile_keeps_reviews_pending(self):
         quality, review, limits = profile_image_quality(build_plantvillage_metadata(self.pv_root), seed=42, review_size=30)
