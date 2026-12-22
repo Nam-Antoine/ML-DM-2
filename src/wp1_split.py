@@ -31,7 +31,7 @@ from src.mining import linkage_tree
 
 N_COMPONENTS = 128
 TEST_SHARE_RANGE = (0.15, 0.25)  # a class outside this range is reported
-REVIEW_BINS = np.linspace(0, 1, 11)  # merge distances shown on the contact sheet, one line per bin
+REVIEW_BINS = np.linspace(0, 1, 11)  # merge distances shown on the contact sheet
 Trees = dict[str, tuple[np.ndarray, np.ndarray]]  # label -> (row positions, linkage matrix)
 
 
@@ -78,7 +78,10 @@ def threshold_table(trees: Trees, n_rows: int) -> pd.DataFrame:
 
 
 def review_pairs(trees: Trees, n_pairs: int = 50, seed: int = SEED) -> pd.DataFrame:
-    """Random merges, the same number per distance bin; one image from each side of the merge."""
+    """Random merges, spread over the distance bins; one image from each side of the merge.
+
+    Every bin gives the same number of pairs. When a bin has too few merges, the fuller bins give more.
+    """
     rng = np.random.default_rng(seed)
     merges = []
     for label, (rows, tree) in trees.items():
@@ -89,8 +92,11 @@ def review_pairs(trees: Trees, n_pairs: int = 50, seed: int = SEED) -> pd.DataFr
             member.append(pair[rng.integers(2)])
     merges = pd.DataFrame(merges, columns=["label", "row_a", "row_b", "merge_distance"])
     bins = pd.cut(merges["merge_distance"], REVIEW_BINS, include_lowest=True)
-    per_bin = n_pairs // (len(REVIEW_BINS) - 1)
-    chosen = [part.sample(min(per_bin, len(part)), random_state=rng) for _, part in merges.groupby(bins, observed=True)]
+    parts = sorted((part for _, part in merges.groupby(bins, observed=True)), key=len)
+    chosen, missing = [], n_pairs
+    for done, part in enumerate(parts):
+        chosen.append(part.sample(min(missing // (len(parts) - done), len(part)), random_state=rng))
+        missing -= len(chosen[-1])
     return pd.concat(chosen).sort_values("merge_distance", ignore_index=True)
 
 

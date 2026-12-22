@@ -83,6 +83,16 @@ def test_pv_sub_holds_train_rows_only_and_is_capped():
     np.testing.assert_array_equal(sub, make_pv_sub(labels, split, per_class=3))
 
 
+def test_review_pairs_reach_the_requested_number_when_a_distance_bin_is_nearly_empty():
+    distances = np.r_[0.05, np.linspace(0.41, 0.99, 98)]  # one close merge, all the others far away
+    left = np.r_[0, np.arange(100, 198)]
+    tree = np.c_[left, np.arange(1, 100), distances, np.arange(2, 101)]
+    pairs = review_pairs({"a": (np.arange(100), tree)}, n_pairs=50)
+    assert len(pairs) == 50
+    assert not pairs.duplicated(["row_a", "row_b"]).any()
+    assert pairs["merge_distance"].min() == 0.05
+
+
 def test_review_pairs_cover_the_distance_range_and_stay_in_one_class():
     vgg, labels, _ = fake_vgg()
     pairs = review_pairs(class_trees(embed(vgg), labels), n_pairs=20)
