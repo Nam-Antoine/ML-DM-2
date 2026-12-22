@@ -212,15 +212,17 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 ### WP0: Project setup (owner Antoine, with everyone) · Phase 0
 
-> **Status (11 Dec 2026): T0.1 to T0.4 delivered.** Still to do by hand: upload `data/raw/` to the shared Drive; run `notebooks/00_setup_check.ipynb` on each machine; announce `src/config.py` and [`results/README.md`](results/README.md) to the team. T0.5 is open: `docs/literature_notes.md` holds the template and a suggested reading list.
+> **Status reported (20 Dec 2026):** Antoine reports WP0 completed. `data/raw/` and a Python 3.12 environment named `venv` are present locally; team-wide setup, Drive sharing, merge and reading confirmations were not independently rechecked here. The setup notebook's saved outputs are from an earlier Windows run, not proof of the current installation.
 
-- [x] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure) and a `.gitignore` (data, features, models).
+> **WP0 evidence:** retain the team's confirmations for the shared Drive, six setup checks, conventions and readings before ticking the tasks below. The Colab notebook expects `ML-DM-2/data/` and `ML-DM-2/features/` on the shared Drive.
+
+- [ ] **T0.1 Repository.** Create the repo with the structure in [§8.1](#81-structure) and a `.gitignore` (data, features, models). The files are present in this checkout; confirm that every member can clone it.
   *Done when* every member can clone the repo.
-- [x] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps.
+- [ ] **T0.2 Environment.** Pin versions in `requirements.txt` ([§8.2](#82-environment)). Create `notebooks/00_setup_check.ipynb`, which imports every library and loads 10 images. Add a Colab notebook for GPU steps. The notebook and Colab instructions are present; confirm the check on all six machines or Colab.
   *Done when* the setup check runs on all 6 machines (or on Colab).
-- [x] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. Upload a copy to the shared Drive.
+- [ ] **T0.3 Data download.** Write `src/download_data.py`: PlantVillage `color`, `grayscale` and `segmented`, plus PlantDoc. The script is present; download the data and upload a copy to the shared Drive.
   *Done when* the data is on Drive and the download script is merged.
-- [x] **T0.4 Shared conventions.** Write `src/config.py` (paths, `SEED = 42`, class order, color palette for 14 crops and 38 classes) and `src/plotting.py` (figure style). Fix the results file format ([§8.3](#83-conventions)).
+- [ ] **T0.4 Shared conventions.** Write `src/config.py` (paths, `SEED = 42`, class order, color palette for 14 crops and 38 classes) and `src/plotting.py` (figure style). Fix the results file format ([§8.3](#83-conventions)). The files are present; announce them to the team.
   *Done when* the files are merged and announced to the team.
 - [ ] **T0.5 Literature and course (all members).** Each member re-reads the lecture(s) for their WP ([§3.2](#32-mapping-to-the-course)) and at least 2 papers from [§13](#13-references). Each writes 5 to 8 lines per paper in `docs/literature_notes.md`: problem, data, method, result, and what we reuse.
   *Done when* there are 12 or more notes. These feed the report's background section (T6.3).
@@ -229,6 +231,14 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 *Goal: know exactly what is in the data (RQ1) and produce the clean index that every other WP uses. Course: DM2 (cleaning, integration), DM1 (anomaly detection).*
 
+> **Implementation status checked (20 Dec 2026):** `src/wp1_audit.py`, the PlantDoc candidate map, tests and local data are present. The full audit has **not** yet been run; an end-to-end check used six real images in a temporary directory. The current upstream PlantDoc tree exposes 28 class folders, while §2.2 reports 27 classes; reconcile the downloaded revision and its non-empty folders before claiming mapping coverage. T1.7's expected 21 shared classes also remains unverified: the cautious map has 17 candidate targets and leaves generic folders unmapped pending Greg's review.
+
+> **Run the audit:** with the project's Python 3.12 environment active, run `python -m src.wp1_audit`. It writes `data/metadata.csv`, `data/clean_index.csv`, `data/subset_index.csv`, `data/plantdoc_metadata.csv` (when PlantDoc is present), `results/wp1_*.csv`, and the WP1 figures in `figures/`. Inspect `results/wp1_pairing_review.csv` for inferred, missing, ambiguous or unpaired files, and `results/wp1_split_issues.csv` for partition and leaf-identity issues. The default pHash/dHash thresholds of 8 are provisional: review `results/wp1_duplicate_review_sample.csv` (up to 50 pairs) and inspect up to 30 flagged images in `results/wp1_quality_review.csv`. **Copy annotated review files before rerunning:** generated files are overwritten and judgments are not reimported automatically.
+
+> **Common split:** `split` retains the official **color** assignment and is the single assignment to use for every representation; `color_split`, `grayscale_split` and `segmented_split` preserve the original lists. A name-only comparison of this checkout's manifests found 26,543 of 54,305 presumed triplets with differing assignments. No lists are rewritten. Groups of the same official or name-inferred `leaf_id` spanning train and test, and images with contradictory leaf-map identities, are excluded from the clean index rather than reassigned; inferred groups need review. The leaf map and name fallback are incomplete, so absence of detected conflicts does **not** prove independence of physical leaves. Minh must use the shared index and validate it before M1a.
+
+> **Integration gate:** `src/build_features.py` currently selects an image-level training subset independently and does not key feature rows by the new `image_id`/`clean_index.csv`. Do not claim M1a or use its feature tables for T1.8 until Minh changes and validates that integration. Greg must also approve the pending mappings in `configs/plantdoc_mapping.csv`; only rows marked `approved` or `greg_approved` become usable PlantVillage labels in `data/plantdoc_metadata.csv`.
+
 - [ ] **T1.1 Metadata table.** One row per image with these columns: `image_id`, paths for color, grayscale and segmented, `label`, `crop`, `disease`, `is_healthy`, `leaf_id`, `split`, `width`, `height`, `channels`, `file_size`. Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
   *Output:* `data/metadata.csv`.
 - [ ] **T1.2 Integrity checks.** Look for unreadable files, wrong sizes and non-RGB images. Check that every color image has a grayscale and a segmented twin. Pair the versions by identifier or file name. If the Hugging Face configs cannot be paired image by image, use the GitHub `raw/` folders and pair by file-name stem.
@@ -236,7 +246,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 - [ ] **T1.3 Duplicates and near-duplicates.**
   - Use MD5 to find exact duplicates.
   - Use perceptual hashes (pHash and dHash, 64-bit, `imagehash`) to find near-duplicates, with a Hamming distance ≤ *t*. Calibrate *t* by checking 50 pairs by eye.
-  - Sort every pair into one of four groups: same class and same leaf; same class and different leaf; **different class (label conflict)**; **different split (train/test leakage)**.
+  - Sort supported pairs into same class and same leaf; same class and different leaf; **different class (label conflict)**; **different split (train/test leakage)**. Keep unverified leaf identities explicitly uncertain.
   - Make a figure that shows example pairs.
   *Output:* `results/wp1_duplicates.csv`, `figures/fig11_duplicates.png`.
 - [ ] **T1.4 Leaf-group analysis.** Plot the number of images per `leaf_id`, by class. Report the share of images that belong to a multi-image leaf, and the share of near-duplicate pairs explained by a shared `leaf_id`.
@@ -695,7 +705,7 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 
 ### 8.2 Environment
 
-Python 3.11. Main libraries:
+Python 3.12 (the pinned environment was tested with Python 3.12.10). Main libraries:
 
 ```
 numpy  pandas  pyarrow  scipy  statsmodels

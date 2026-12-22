@@ -41,3 +41,19 @@ Copy this block for each paper:
 - **Method:** Apriori. An itemset can only be frequent if all its subsets are frequent, so the candidates of size k are built from the frequent sets of size k − 1 and the others are never counted. AprioriTid and AprioriHybrid are variants of it.
 - **Result:** faster than the earlier AIS and SETM algorithms, from a factor of 3 on small problems to more than 10 on large ones.
 - **What we reuse:** T4.6: Apriori on descriptors cut into low / medium / high, with minimum support 2 % and confidence 0.6. We keep only the rules that end with a class.
+
+### [2] Hughes & Salathé (2015). An open access repository of images on plant health to enable the development of mobile disease diagnostics. (preparation note; Antoine to validate)
+- **Problem:** Make curated plant-health imagery available to support computer-vision research and mobile disease diagnosis.
+- **Data:** The paper announces more than 50,000 expert-curated images of healthy and infected crop leaves through PlantVillage.
+- **Method:** It describes the image repository and its crowdsourcing platform rather than evaluating a trained disease classifier.
+- **Result:** The contribution is dataset availability and a platform for continued collection; it does not report a classification-accuracy benchmark.
+- **What we reuse:** T1.1 uses this as context for PlantVillage's origin; cite the project's specific split and image counts from our audit, not this paper's broad collection description.
+- **Source:** [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
+
+### [4] Noyan (2022). Uncovering bias in the PlantVillage dataset. (preparation note; Antoine to validate)
+- **Problem:** Test whether PlantVillage image backgrounds/capture conditions contain label-correlated signals that can inflate apparent disease-classification performance.
+- **Data:** PlantVillage, described as 54,305 RGB images at 256 × 256 pixels across 38 classes and 14 crops.
+- **Method:** A Random Forest used only eight border pixels (four corners and four side-centres); its evaluation used a random 80/20 image split.
+- **Result:** Accuracy was 49.0% versus 2.6% chance for 38 classes; a blur-only comparison also remained above chance after foreground/background processing.
+- **What we reuse:** T2.6 and T5.6 motivate background/capture-bias checks; T1.3 and the official leaf-grouped split matter when interpreting the paper's random-split result.
+- **Source:** [arXiv:2206.04374](https://arxiv.org/abs/2206.04374).
