@@ -1,56 +1,80 @@
 % ---------------------------------------------------------------------
-% 1. Introduction - budget 0.75 page. Task T6.2 (Nam), based on README §1.
-% Guideline covered: Introduction / Motivation / Contribution.
-% Subsections follow the reference report: problem statement, objectives,
-% scope and assumptions.
+% 1. Introduction - budget 0.75 page (+ RQ table). Task T6.2 (Nam).
+% Style: ASD-STE100 (short sentences, active voice, one idea per sentence).
 % ---------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
-\todo{T6.2. Two paragraphs of motivation, no subsection heading (as in the reference report).
-Plant diseases and yield loss; expert diagnosis is scarce; leaf-photo diagnosis is an image
-classification problem. PlantVillage \citep{hughes2015,mohanty2016} made it popular: CNNs reach a mean
-F1 of about 0.99. Three reasons this says little about the data:
-(i) the same physical leaf is photographed several times, so random splits leak;
-(ii) lab capture on uniform backgrounds: 8 background pixels give 49\,\% accuracy vs 2.6\,\% chance \citep{noyan2022};
-(iii) accuracy falls to about 31\,\% on images from other sources \citep{mohanty2016}.
-Then one paragraph on the workflow: the report follows the KDD process from raw images to knowledge
-(\cref{sec:method}).}
+
+Plant diseases decrease crop yields every season. Usually an expert must identify the disease,
+but experts are not always in the field. A photograph of a leaf is easy to take. Thus, the
+identification of a disease from a leaf photograph is a typical \emph{image classification}
+problem.
+
+The PlantVillage dataset \citep{hughes2015} made this problem popular. It has more than 54{,}000
+images of single leaves from 14 crops, in 38 crop--disease classes. On this dataset, deep
+convolutional networks get an accuracy of 99.35\,\% and a mean F1 score of 0.9934
+\citep{mohanty2016}.
+
+These scores do not tell us what the images contain. There are three known problems:
+\begin{itemize}
+  \item The dataset has many photographs of the same leaf. A random split can put almost
+        identical images in the training set and in the test set.
+  \item A laboratory took all the images on uniform backgrounds. A model that uses only
+        8 background pixels gets 49.0\,\% accuracy. Random guessing gets 2.6\,\% \citep{noyan2022}.
+  \item The same deep models get only about 31\,\% accuracy on leaf images from other sources
+        \citep{mohanty2016}.
+        % VERIFY (Nam): 31.40 % / 31.69 % in Mohanty et al. 2016, Results section (full PDF).
+\end{itemize}
+Thus, we must examine the data to know where the accuracy comes from. Data mining gives the
+tools for this examination.
 
 \subsection{Problem statement and research questions}\label{sec:rq}
-\todo{T6.2. One paragraph: about 54k RGB single-leaf images labelled by crop and disease. Two goals:
-(1) discover and validate the visual patterns that characterise plant diseases;
-(2) measure how much of the accuracy comes from symptoms and how much from artefacts.
-Then introduce \cref{tab:rq}.}
+We use the data mining methods of the course to classify plant diseases from leaf images. We use
+the PlantVillage images and a set of field images, PlantDoc \citep{singh2020}. The lecturer gave
+one rule: we use only the image and its class label. We change each image into a vector before
+the analysis. We do not use metadata (file names, leaf identifiers or the split lists that come
+with the dataset).
+
+The project has two goals:
+\begin{enumerate}
+  \item Find, describe and validate the visual patterns of each disease.
+  \item Measure how much of the accuracy comes from real symptoms, and how much comes from
+        artefacts of the dataset.
+\end{enumerate}
+\Cref{tab:rq} gives the six research questions. Four questions help us to \emph{understand} the
+data (descriptive methods, DM1). Two questions are about \emph{prediction}.
 
 \begin{table}[t]\centering\small
-\caption{Research questions, the data mining objective they serve (DM1: understanding = descriptive,
-prediction = predictive) and the sections that answer them.}\label{tab:rq}
+\caption{Research questions, their data mining objective (DM1) and the sections that answer them.}\label{tab:rq}
 \begin{tabularx}{\linewidth}{@{}lXll@{}}
 \toprule
 \# & Question & Objective & Answered in \\
 \midrule
-RQ1 & What is the quality and structure of the data (imbalance, duplicates, leaf groups, image quality, label noise)? & Understanding & \cref{sec:cleaning,sec:stats} \\
-RQ2 & Which visual descriptors (color, texture, shape, lesions, VGG16 features) separate the diseases, and which ones does feature selection keep? & Understanding & \cref{sec:features,sec:selection} \\
-RQ3 & Without labels, do images group by crop species or by disease symptom? Which diseases look alike? & Understanding & \cref{sec:clustering} \\
-RQ4 & Can we mine human-readable rules linking visual patterns to diseases that agree with plant pathology? & Understanding & \cref{sec:rules} \\
-RQ5 & How much do leakage and background or capture bias inflate performance? & Prediction & \cref{sec:leakage-bias} \\
-RQ6 & How well do patterns mined on lab images transfer to field images? & Prediction & \cref{sec:lab-field} \\
+RQ1 & What is the quality and structure of the data (imbalance, duplicates, near-duplicates, image quality, label noise)? & Understanding & \cref{sec:cleaning,sec:stats} \\
+RQ2 & Which visual descriptors (color, texture, shape, lesions, VGG16 features) separate the diseases? Which descriptors does feature selection keep? & Understanding & \cref{sec:features,sec:selection} \\
+RQ3 & Without labels, do the images make groups by crop or by disease? Which diseases look alike? & Understanding & \cref{sec:clustering} \\
+RQ4 & Can we find rules that a person can read, which link visual patterns to diseases and agree with plant pathology? & Understanding & \cref{sec:rules} \\
+RQ5 & How much do near-duplicate leakage and background bias increase the performance? & Prediction & \cref{sec:leakage-bias} \\
+RQ6 & Do the patterns from laboratory images also work on field images? & Prediction & \cref{sec:lab-field} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Project objectives}\label{sec:objectives}
-\todo{T6.2. Bullet list (as in the reference report), one line each, from README §1.4:}
 \begin{itemize}
-  \item Audit the quality of PlantVillage: duplicates, leaf groups, image quality and label noise.
-  \item Turn each image into a vector of interpretable descriptors (color, texture, shape, lesions), plus HOG and VGG16 features.
-  \item Find which descriptors matter (feature selection) and which structures exist without labels (clustering, association rules).
-  \item Measure the effect of leakage, background bias and the lab-to-field shift.
-  \item Compare the course classifiers with published benchmarks, including their complexity and running time.
+  \item Examine the quality of PlantVillage from the images only: duplicates, image quality and label noise.
+  \item Change each image into vectors: raw pixels, descriptors that a person can interpret (color, texture, shape, lesions), HOG and VGG16 features.
+  \item Find the descriptors that carry the disease information (feature selection). Find the structures that exist without labels (clustering, association rules).
+  \item Measure the effect of leakage, of background bias and of the change from laboratory to field images.
+  \item Compare the classifiers of the course with published results. Include their complexity and running time.
 \end{itemize}
 
 \subsection{Scope and assumptions}\label{sec:scope}
-\todo{T6.2, from README §1.5. In scope: data preparation, statistics and PCA, feature selection, clustering,
-association rules, anomaly detection, the course classifiers (kNN, Perceptron, SVM, decision tree, random forest,
-bagging, voting). Out of scope: training or fine-tuning deep networks (VGG16 is only a fixed feature extractor),
-object detection, deployment. Assumptions: the official leaf-grouped split is the reference; nothing is fitted on
-test images; costly algorithms run on \PVsub{}.}
+The project uses the steps of the course: data preparation, statistics and PCA, feature selection,
+clustering, association rules, anomaly detection and classification (kNN, Perceptron, SVM, decision
+tree, random forest, bagging and voting). We do not train a deep network. We use a pretrained VGG16
+\citep{simonyan2015} only to extract fixed features. Object detection and deployment are out of scope.
+
+We make our own 80/20 split from the images. We keep each group of near-duplicate images on one side
+of the split. We fit nothing on the test images. Some algorithms have a cost that increases with the
+square of the number of images. These algorithms use a subset, \PVsub{}: at most 300 training images
+for each class, seed 42.

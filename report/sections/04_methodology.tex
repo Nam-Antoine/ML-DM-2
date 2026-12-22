@@ -1,14 +1,14 @@
 % ---------------------------------------------------------------------
 % 4. Methodology, preprocessing and feature engineering - budget 1.5 pages.
-% Task T6.4. Inputs: README §3, docs/sections/01_data_audit.md (Antoine, WP1),
-% docs/sections/03_features.md (Minh, WP3), docs/feature_dictionary.md.
-% Guideline covered: "detail your learning steps", project process.
+% Task T6.4. Inputs: docs/sections/01_data_audit.md (Antoine, WP1),
+% docs/sections/03_features.md (Minh, WP3), docs/feature_dictionary.md,
+% PR #8 (Igor's fixes to WP3), results/wp1_*.csv. Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \section{Methodology, preprocessing and feature engineering}\label{sec:process}
 
 \subsection{Overall pipeline: the KDD process}\label{sec:method}
-\todo{T6.4. Short paragraph: we follow the KDD process \citep{fayyad1996}; each stage is owned by a work
-package (\cref{fig:kdd}). The course methods used at each stage are listed in \cref{tab:course-mapping}.}
+We follow the KDD process \citep{fayyad1996}. One work package (WP) of the team is responsible for each
+stage (\cref{fig:kdd}). \Cref{tab:course-mapping} gives the course methods that we use at each stage.
 
 \begin{figure}[t]\centering
 \begin{tikzpicture}[
@@ -30,43 +30,109 @@ package (\cref{fig:kdd}). The course methods used at each stage are listed in \c
   \node[wp, below=1pt of s5] {WP5, T3.9};
   \node[wp, below=1pt of s6] {WP6};
 \end{tikzpicture}
-\caption{The KDD process followed in this project, from raw images to knowledge, with the work package
+\caption{The KDD process of this project, from raw images to knowledge, with the work package that is
 responsible for each stage.}\label{fig:kdd}
 \end{figure}
 
 \input{tables/course_mapping}
 
 \subsection{Data cleaning and integration}\label{sec:cleaning}
-\todo{T6.4, from WP1 brief (T1.1--T1.7). Integrity checks; exact (MD5) and near duplicates
-(pHash/dHash, Hamming threshold calibrated by eye); the four pair types (same leaf, same class, label conflict,
-train/test leakage); leaf groups; image-quality profiling; cleaning rules and the cleaning log;
-PlantDoc $\to$ PlantVillage class mapping (data integration, DM2). Learning steps: what the first
-threshold missed and how it was changed.}
-\placeholderfig{fig11_duplicates.png}{Examples of near-duplicate pairs found by perceptual hashing. \todo{caption from WP1 brief}}{fig:duplicates}
+\textbf{Integrity checks.} We open all \res{54{,}305}{results/wp1\_integrity.csv} color images. All images
+are readable and have the size $256\times256$. One color image has four channels (RGBA), not three.
+Each color image has a grayscale and a segmented version. Four segmented images have a wrong size.
 
-\subsection{Preprocessing and segmentation}\label{sec:preproc}
-\todo{T6.4, from WP3 brief (T3.1--T3.3). Color spaces, median filter, CLAHE (ablation result);
-leaf masks by k-means ($k=2$) on Lab colors vs ExG + Otsu, IoU and Dice against the segmented version;
-lesion detection with a k-means color codebook ($k=8$): green, yellow (chlorosis), brown (necrosis).}
-\placeholderfig{fig33_lesions.png}{Lesion detection with the k-means color codebook. \todo{caption from WP3 brief}}{fig:lesions}
+\textbf{Duplicates.} We use two methods. MD5 finds exact copies: there are
+\res{21}{results/wp1\_duplicates.csv} pairs, and both images of each pair have the same class.
+Perceptual hashes (pHash and dHash, 64 bits) find near-copies. Two images are a candidate pair when
+the Hamming distance between their hashes is at most 8. With this threshold, we find
+\res{67{,}253}{results/wp1\_duplicates.csv} candidate pairs. But \res{31{,}241}{results/wp1\_duplicates.csv}
+of these pairs (46\,\%) have two different classes. These pairs cannot show the same leaf. A probable
+cause is the uniform background, which is similar in all images. Thus, the threshold 8 is too high. A team member must examine
+\res{50}{results/wp1\_duplicate\_review\_sample.csv} sample pairs to set a better threshold.
+\Cref{fig:duplicates} shows examples.
+\todo{Learning step: give the final threshold after the manual review (T1.3).}
 
-\subsection{Feature engineering: from image to vector}\label{sec:features}
-\todo{T6.4, from WP3 brief (T3.4--T3.8). Introduce \cref{tab:features}: two variants (full image vs leaf only),
-background-only bias features, extraction cost (T3.6). Describe parameters in words, never as code.}
+\placeholderfig{fig11_duplicates.png}{Examples of candidate pairs from perceptual hashing.}{fig:duplicates}
+
+\textbf{Image quality.} For each image, we calculate five values: brightness, RMS contrast, sharpness
+(variance of the Laplacian), mean saturation and the share of leaf pixels. An image is an outlier if
+one value is below the 1st percentile or above the 99th percentile. There are
+\res{4{,}283}{results/wp1\_quality.csv} outliers (7.9\,\% of the images). We select
+\res{30}{results/wp1\_quality\_review.csv} outliers for a manual review (\cref{fig:quality}).
+
+\placeholderfig{fig13_quality.png}{Distribution of the five image-quality values, with the 1st and 99th percentiles.}{fig:quality}
+
+\textbf{Cleaning rules.} \Cref{tab:cleaning} gives the rules and the number of images that each rule
+removes. We remove \res{575}{results/wp1\_cleaning\_log.csv} images in total. The clean index keeps
+\res{53{,}730}{results/wp1\_cleaning\_log.csv} images. We do not remove the perceptual candidates
+automatically.
+\todo{Two rules (marked $\dagger$) use the leaf map of the dataset. This is in conflict with the
+lecturer's rule (\cref{sec:rq}). The team must replace them with an image-based rule (T1.6).}
 
 \begin{table}[t]\centering\small
-\caption{Feature families extracted from each image (\texttt{docs/feature\_dictionary.md} gives every feature).
-Variant A uses the full image, variant B the leaf pixels only.}\label{tab:features}
+\caption{Cleaning rules and the number of images that each rule removes.}\label{tab:cleaning}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Rule & Images removed \\
+\midrule
+Color image is not valid (RGBA) & \res{1}{results/wp1\_cleaning\_log.csv} \\
+Grayscale or segmented version is missing or not valid & \res{4}{results/wp1\_cleaning\_log.csv} \\
+Exact copy in the same class (we keep one copy) & \res{16}{results/wp1\_cleaning\_log.csv} \\
+Exact copy with a different label & \res{0}{results/wp1\_cleaning\_log.csv} \\
+Leaf identity is ambiguous$^\dagger$ & \res{21}{results/wp1\_cleaning\_log.csv} \\
+Same leaf in the provided training and test lists$^\dagger$ & \res{533}{results/wp1\_cleaning\_log.csv} \\
+\midrule
+Total & \res{575}{results/wp1\_cleaning\_log.csv} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Integration of PlantDoc.} PlantDoc has \res{28}{configs/plantdoc\_mapping.csv} class folders.
+We give a PlantVillage class to \res{17}{configs/plantdoc\_mapping.csv} of them. The other 11 folders
+are too general, and we do not use them. A second team member must approve the mapping.
+\todo{Greg: approve configs/plantdoc\_mapping.csv (T1.7).}
+
+\subsection{Preprocessing and segmentation}\label{sec:preproc}
+\textbf{Color spaces.} We change each image from RGB to HSV, Lab and grayscale. CLAHE (clip limit 2.0,
+$8\times8$ tiles) increases the contrast of the L channel. A $3\times3$ median filter is optional.
+The effect of CLAHE is \res{\TBD{}}{results/wp3\_preprocessing\_ablation.csv}.
+
+\textbf{Leaf masks.} We use clustering for segmentation (DM3). k-means with $k=2$ divides the pixels
+into two groups by their Lab color. The leaf is the group with the higher mean Excess Green
+($\mathrm{ExG}=2g-r-b$). k-means cuts the brown spots out of the leaf. Thus, we fill the holes in the
+mask. We use the same method on all images. We use the segmented PlantVillage images only to measure
+the quality of our masks (IoU and Dice): \res{\TBD{Dice}}{results/wp3\_segmentation.csv}.
+
+\textbf{Lesion detection.} k-means with $k=8$ makes a color codebook from leaf pixels. We use only the
+a\textsuperscript{*} and b\textsuperscript{*} channels: with L\textsuperscript{*}, all centroids were
+light or dark green, and the brown ratio was always 0. Without L\textsuperscript{*}, one centroid is
+brown (necrosis) and one is yellow (chlorosis). We fit the codebook on 20 training images of each class.
+The pixels near the brown and yellow centroids are lesion pixels (\cref{fig:lesions}).
+
+\placeholderfig{fig33_lesions.png}{Lesion detection with the k-means color codebook. \todo{caption from WP3}}{fig:lesions}
+
+\subsection{Feature engineering: from image to vector}\label{sec:features}
+We change each image into several vectors (\cref{tab:features}). The handcrafted vector has two
+variants. Variant A uses all pixels of the image. Variant B uses only the pixels in the leaf mask, and
+adds the shape and lesion features. Variant B has $61+40+13+9=123$ features.
+We also calculate 24 background features from the border of the image (8 border pixels and a 10-pixel
+frame). We use them only for the bias test (\cref{sec:leakage-bias}). The time to extract the features
+is \res{\TBD{ms per image}}{results/wp3\_timing.csv}.
+
+\begin{table}[t]\centering\small
+\caption{Feature families for each image (\texttt{docs/feature\_dictionary.md} gives every feature).
+Variant A uses the full image. Variant B uses the leaf pixels only.}\label{tab:features}
 \begin{tabularx}{\linewidth}{@{}lX r@{}}
 \toprule
 Family & Descriptors & Dim. \\
 \midrule
-Color & Color moments (mean, std, skewness) in RGB, HSV and Lab; hue and saturation histograms; ExG mean and std; k-means codebook histogram & 61 \\
-Texture & GLCM (Haralick) contrast, dissimilarity, homogeneity, energy, correlation, ASM \citep{haralick1973}; uniform LBP histograms \citep{ojala2002} & 40 \\
+Color & Mean, standard deviation and skewness in RGB, HSV and Lab; hue and saturation histograms; ExG mean and standard deviation; codebook histogram & 61 \\
+Texture & GLCM contrast, dissimilarity, homogeneity, energy, correlation and ASM, average of 4 angles, 2 distances \citep{haralick1973}; uniform LBP histograms \citep{ojala2002} & 40 \\
 Shape (B) & Area, perimeter, circularity, eccentricity, solidity, aspect ratio, 7 log-Hu moments & 13 \\
-Lesion (B) & Lesion area ratio, blob count and size, mean Lab of lesions, yellow and brown ratios & $\approx$10 \\
-Gradient & HOG on $128\times128$ gray images \citep{dalal2005}, reduced later by SVD & 1{,}764 \\
-VGG16 & Global-average-pooled last convolutional block, ImageNet weights, no training \citep{simonyan2015} & 512 \\
+Lesion (B) & Lesion area ratio, number and size of spots, mean Lab of lesions, yellow and brown ratios & 9 \\
+Gradient & HOG on $128\times128$ grayscale images \citep{dalal2005}, decreased later by SVD & 1{,}764 \\
+VGG16 & Average of the last convolutional block, ImageNet weights, no training \citep{simonyan2015} & 512 \\
+Background & 8 border pixels and the statistics of a 10-pixel border frame (bias test only) & 24 \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -1,43 +1,79 @@
 % ---------------------------------------------------------------------
 % 5. Data analysis and pattern mining - budget 2 pages (largest section). Task T6.4.
-% Inputs: docs/sections/02_eda.md (Greg, WP2),
+% Inputs: docs/sections/02_eda.md (Greg, WP2: not delivered yet),
 %         docs/sections/04_pattern_mining.md (Igor, WP4),
 %         docs/sections/01_data_audit.md part T1.8 (Antoine).
-% Use the course formulas: PCA 5 steps, NMI, Davies-Bouldin, Dunn (T6.5).
+% Style: ASD-STE100. Use the course formulas (PCA 5 steps, NMI, Davies-Bouldin, Dunn).
 % ---------------------------------------------------------------------
 \section{Data analysis and pattern mining}\label{sec:analysis}
+In this section, we fit all methods on the training images only. The inputs are the pixel
+descriptors of \cref{sec:features}. The crop and the disease are never inputs. We use them only to
+evaluate the results, or as the conclusion of a rule.
 
 \subsection{Descriptive statistics}\label{sec:stats}
-\todo{T6.4, WP2 (T2.1--T2.3). Class distribution, imbalance ratio
-\res{\TBD{ratio}}{results/wp2\_class\_stats.csv}, normalised entropy; per-class pixel statistics and
-the average-leaf grid; hypothesis tests (Mann--Whitney, Holm, Cliff's $\delta$) on key descriptors.}
-\placeholderfig{fig22_mean_leaves.png}{Mean image of each of the 38 classes. \todo{caption}}{fig:mean-leaves}
+\todo{WP2 (Greg, T2.1--T2.3): no brief and no results yet. Class distribution and imbalance ratio
+\res{\TBD{ratio}}{results/wp2\_class\_stats.csv}; statistics of the pixels for each class; hypothesis tests
+(Mann--Whitney, Holm, Cliff's $\delta$).}
 
-\subsection{Feature analysis, PCA and eigenleaves}\label{sec:pca}
-\todo{T6.4, WP2 (T2.4--T2.5). Pearson correlation and redundant pairs; PCA with the 5 steps of the course
-(center, covariance matrix $\Sigma=\frac{1}{n}X^\top X$, eigenvectors, keep $p$ components for 80--90\,\% of the variance,
-project); scree plot and $p$ = \res{\TBD{p}}{results/wp2\_pca.csv}; eigenleaves and reconstruction error;
-t-SNE of handcrafted vs VGG16 features.}
-\placeholderfig{fig29_eigenleaves.png}{Eigenleaves: mean leaf, first principal components and reconstructions. \todo{caption}}{fig:eigenleaves}
+\subsection{Feature analysis and PCA}\label{sec:pca}
+For the handcrafted features, we first calculate the z-score of each feature. We limit the z-scores to
+the interval $[-5, 5]$: some images have values near 100 on almost empty histogram bins, and these
+images made clusters of their own. Then we apply PCA with the five steps of the course: center the data;
+calculate the covariance matrix $\Sigma=\frac{1}{n}X^\top X$; calculate its eigenvectors; keep the $p$
+components that give 90\,\% of the variance; and project the data. For HOG and VGG16, the dimension is
+high. Thus, we use SVD with 100 components.
+The number of components is $p=$ \res{\TBD{p}}{results/wp4\_clustering\_metrics.csv}.
+\todo{WP2 (T2.4--T2.5): eigenleaves, reconstruction error, t-SNE.}
 
 \subsection{Feature selection}\label{sec:selection}
-\todo{T6.4, WP4 (T4.1). Filters (variance, Laplacian score \citep{he2005}), wrappers (forward/backward
-with kNN), embedded (random forest importance, L1 SVM). Accuracy and NMI vs number of features (course experiment).
-Most discriminative family: \res{\TBD{family}}{results/wp4\_feature\_ranking.csv}.}
-\placeholderfig{fig41_importance_by_family.png}{Feature importance aggregated by family. \todo{caption}}{fig:importance}
+We use the three types of selection methods of the course (DM2.5):
+\begin{itemize}
+  \item \textbf{Filters:} variance after min-max scaling, and the Laplacian score with $k=5$ \citep{he2005}.
+  \item \textbf{Wrappers:} forward search and backward search with kNN ($k=5$) and 5-fold
+        cross-validation. The wrappers are slow. Thus, they use 100 images for each class, and we
+        first remove one feature of each pair with $|r|>0.9$.
+  \item \textbf{Embedded methods:} random forest importance (entropy and Gini) and a linear SVM with an
+        L1 penalty.
+\end{itemize}
+Then we compare a kNN classifier on the top 10, 20 and 50 features with kNN on all features.
+The family with the most information is \res{\TBD{family}}{results/wp4\_feature\_ranking.csv}
+(\cref{fig:importance}).
+
+\placeholderfig{fig41_importance_by_family.png}{Feature importance for each feature family. \todo{caption}}{fig:importance}
 
 \subsection{Clustering: crop or disease?}\label{sec:clustering}
-\todo{T6.4, WP4 (T4.2--T4.5). k-means, hierarchical (single/complete), DBSCAN \citep{ester1996}, SOM \citep{kohonen1982}.
-Internal (Davies--Bouldin \citep{davies1979}, Dunn \citep{dunn1973}) and external validation (NMI, Rand, Jaccard)
-against crop, disease and healthy labels: NMI crop \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}
-vs NMI disease \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}. Within-crop clustering; disease similarity tree.}
-\placeholderfig{fig45_som_map.png}{SOM map of leaf diseases (U-matrix and class hit maps). \todo{caption}}{fig:som}
+We use four clustering methods of the course (DM3) on \PVsub{}:
+\begin{itemize}
+  \item k-means with $K=2$ to $60$ and 10 random starts;
+  \item hierarchical clustering with single, complete, average and Ward linkage;
+  \item DBSCAN \citep{ester1996}, with $\varepsilon$ from the $k$-distance plot;
+  \item a $20\times20$ self-organising map (SOM) \citep{kohonen1982}.
+\end{itemize}
+We use internal validation (Davies--Bouldin \citep{davies1979}, Dunn \citep{dunn1973}) and external
+validation (NMI, Rand, Jaccard). We compare the clusters with the crop, with the disease and with
+healthy/diseased. NMI with the crop is \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}, and NMI with
+the disease is \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}. Inside each crop, NMI with the disease
+is \res{\TBD{}}{results/wp4\_within\_crop.csv}.
+
+We also make a similarity tree of the 38 classes. Then we compare the distance between two classes with
+the rate of confusion between them (Spearman correlation
+\res{\TBD{$\rho$}}{results/wp4\_similarity\_spearman.csv}).
+
+\placeholderfig{fig45_som_map.png}{SOM map of the leaf diseases. \todo{caption}}{fig:som}
 
 \subsection{Association rules: symptom \texorpdfstring{$\to$}{to} disease}\label{sec:rules}
-\todo{T6.4, WP4 (T4.6--T4.7). Discretisation into tertiles (DM2), Apriori \citep{agrawal1994} per crop,
-class association rules \citep{liu1998}; support, confidence, lift and stability on test.
-Table: top rules vs known symptoms (agreement yes/partly/no).}
+We discretise ten descriptors into tertiles (low, medium, high) inside each crop (DM2). The descriptors
+are the yellow, brown and lesion ratios, the lesion count, the mean hue and saturation, the GLCM contrast
+and homogeneity, the LBP entropy and the circularity. Then we apply Apriori \citep{agrawal1994} for each
+crop. A rule must have a support of at least 2\,\%, a confidence of at least 0.6, a lift of at least 1.5
+and at most 3 conditions. The conclusion of a rule is always a class \citep{liu1998}.
+
+We test the top 3 rules of each disease on the test split. Before mining, we wrote a list of the known
+symptoms of 24 diseases, with their sources (\texttt{configs/known\_symptoms.csv}). Thus, we can compare
+the rules with plant pathology without bias. The confidence on the test split is
+\res{\TBD{}}{results/wp4\_rules\_test.csv}. The rules agree with the known symptoms for
+\res{\TBD{n}}{results/wp4\_rules\_vs\_symptoms.csv} diseases.
 
 \subsection{Anomalies and label noise}\label{sec:anomalies}
-\todo{T6.4, WP1 (T1.8). Three detectors (DBSCAN noise, distance to centroid, kNN label disagreement),
-manual review of the top 100, label-noise rate \res{\TBD{rate, 95\,\% CI}}{results/wp1\_label\_noise.csv}.}
+\todo{WP1 (T1.8): not done yet. Three detectors (DBSCAN noise, distance to the centroid, kNN label
+disagreement), manual review of the top 100, label-noise rate \res{\TBD{rate, 95\,\% CI}}{results/wp1\_label\_noise.csv}.}

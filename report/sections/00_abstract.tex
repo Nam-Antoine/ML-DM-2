@@ -1,16 +1,21 @@
 % ---------------------------------------------------------------------
 % Abstract + keywords - own page (front matter). Input: all briefs.
-% Write LAST (T6.8). Problem, data, method, 3 key findings with numbers (\res).
+% Finish LAST (T6.8): add the key findings with numbers (\res). Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \begin{abstract}
-\todo{Write last, 200--250 words in two paragraphs, as in the reference report.
-Paragraph 1: the problem (deep models reach about 99\,\% on PlantVillage, which says little about the data),
-the data (PlantVillage: 54k leaf images, 38 classes, 14 crops; PlantDoc field images), and the approach
-(the KDD process: cleaning, image-to-vector features, statistics and PCA, feature selection, clustering,
-association rules, with the course classifiers used to measure what the features contain).
-Paragraph 2: the three key findings with their numbers: leakage inflation \TBD{wp5\_leakage},
-background-only accuracy \TBD{wp5\_bias}, lab-to-field drop \TBD{wp3\_lab\_to\_field};
-plus the best classifier and its cost.}
+Deep networks get about 99\,\% accuracy on PlantVillage, a dataset of leaf images for plant disease
+detection. This score does not tell us what the images contain. In this project, we examine the data
+with the data mining methods of the course. We use PlantVillage (\res{54{,}305}{results/wp1\_integrity.csv}
+images, 38 classes, 14 crops) and PlantDoc field images. We use only the image pixels and the class
+labels. We follow the KDD process: we clean the data, change each image into vectors (color, texture,
+shape, lesion, HOG and VGG16 features), and apply statistics, PCA, feature selection, clustering and
+association rules. Then we use the course classifiers to measure what the features contain.
+
+The audit shows that the files are in good condition: the cleaning removes only
+\res{575}{results/wp1\_cleaning\_log.csv} images. But perceptual hashes find many similar pairs of
+images with different diseases, probably because of the uniform backgrounds. \TBD{Key findings when the WP5 results are available: leakage gap
+(wp5\_leakage), background-only accuracy (wp5\_bias), laboratory-to-field drop (wp3\_lab\_to\_field),
+best classifier and its cost.}
 \end{abstract}
 
 \vspace{0.6cm}
@@ -19,13 +24,13 @@ plus the best classifier and its cost.}
 \toprule
 \textnormal{\textbf{Keyword}} & \textbf{Description} \\
 \midrule
-KDD process & Selection, preprocessing, transformation, data mining and interpretation steps that structure the project. \\
-Image-to-vector features & Color, texture (GLCM, LBP), shape, lesion and HOG descriptors, plus VGG16 features used without training. \\
+KDD process & The stages of the project: selection, preprocessing, transformation, data mining and interpretation. \\
+Image-to-vector features & Color, texture (GLCM, LBP), shape, lesion and HOG descriptors, and VGG16 features with no training. \\
 Feature selection & Filter, wrapper and embedded methods that show which descriptors carry the disease information. \\
-Clustering & k-means, hierarchical clustering, DBSCAN and SOM, used to test whether images group by crop or by disease. \\
-Association rules & Apriori class association rules of the form ``visual pattern $\Rightarrow$ disease''. \\
-Data leakage & Images of the same physical leaf in both the training and the test set, which inflates accuracy. \\
-Dataset bias & Capture conditions (background, lighting) that a model can learn instead of the symptoms. \\
+Clustering & k-means, hierarchical clustering, DBSCAN and SOM, to find if the images make groups by crop or by disease. \\
+Association rules & Apriori rules of the form ``visual pattern $\Rightarrow$ disease''. \\
+Data leakage & Almost identical images in the training set and in the test set, which increase the accuracy. \\
+Dataset bias & Capture conditions (background, light) that a model can learn in place of the symptoms. \\
 \bottomrule
 \end{tabularx}
 \end{center}

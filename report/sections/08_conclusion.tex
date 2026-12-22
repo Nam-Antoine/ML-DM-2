@@ -1,13 +1,15 @@
 % ---------------------------------------------------------------------
 % 8. Conclusion and future work - budget 0.5 page. Task T6.4 (Nam).
 % Definition of done: each RQ1-RQ6 has an EXPLICIT answer here.
-% Structure follows the reference report: summary, main contributions,
-% future work table, final conclusion.
+% Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \section{Conclusion and future work}\label{sec:conclusion}
-\todo{One paragraph summary, then one sentence per research question, each with its key number.}
+We applied the KDD process to PlantVillage with the methods of the course. We used only the image
+pixels and the class labels. Each research question has a short answer:
 \begin{description}[leftmargin=1.2cm,style=sameline]
-  \item[RQ1] \TBD{data quality and structure}
+  \item[RQ1] The files are in good condition: the cleaning removes \res{575}{results/wp1\_cleaning\_log.csv}
+             of \res{54{,}305}{results/wp1\_integrity.csv} images. But perceptual hashes find many similar
+             pairs with different classes, probably because of the uniform backgrounds. \TBD{label-noise rate}
   \item[RQ2] \TBD{discriminative descriptors}
   \item[RQ3] \TBD{crop vs disease clusters}
   \item[RQ4] \TBD{rules vs symptoms}
@@ -16,27 +18,30 @@
 \end{description}
 
 \subsection{Main contributions}\label{sec:main-contrib}
-\todo{Bullet list, one line each, with the section where each appears: data-quality audit;
-feature dictionary; disease map and association rules; measured leakage, background bias and lab-to-field
-shift; benchmark comparison with complexity and running time.}
+\begin{itemize}
+  \item A data-quality audit of PlantVillage from the images: integrity, duplicates, image quality (\cref{sec:cleaning}).
+  \item A dictionary of 123 leaf-only features that a person can interpret (\cref{sec:features}).
+  \item A list of known symptoms, written before mining, to check the rules without bias (\cref{sec:rules}).
+  \item A fixed protocol for the measurement of leakage, background bias and the laboratory-to-field change (\cref{sec:protocol}).
+  \item A comparison of the course classifiers with published results, with their complexity and running time (\cref{sec:benchmarks}).
+\end{itemize}
 
 \subsection{Future work}\label{sec:future}
-\todo{Start from the tasks moved to future work (README §6 fallback list). Complete \cref{tab:future}.}
-
 \begin{table}[t]\centering\small
 \caption{Future work and expected benefit.}\label{tab:future}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5cm}X@{}}
 \toprule
-Future improvement & Expected benefit \\
+Future work & Expected benefit \\
 \midrule
-Fine-tune a CNN with a leaf-grouped split & Measures the real deep-learning accuracy without leakage \\
-Train on field images & Reduces the lab-to-field drop \\
-Lesion-level annotations & Lets us check that the lesion masks and rules match real symptoms \\
-\TBD{tasks moved to future work} & \\
+Fine-tune a CNN with the grouped split & Measures the real deep-learning accuracy without leakage \\
+Train on field images & Decreases the laboratory-to-field drop \\
+Annotate the lesions & Shows if the lesion masks and the rules agree with real symptoms \\
+Better near-duplicate groups (for example, clusters of VGG16 vectors) & Finds more photographs of the same leaf \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{tab:future} gives the future work.
 
 \subsection{Final conclusion}\label{sec:final}
-\todo{One short paragraph: what the project shows about the data, and the main lesson for anyone
-reading a ``99\,\% accuracy'' result.}
+\todo{One short paragraph when the WP5 results are available: what the project shows about the data,
+and the main lesson for a reader of a ``99\,\% accuracy'' result.}

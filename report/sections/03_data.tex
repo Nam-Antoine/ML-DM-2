@@ -1,40 +1,54 @@
 % ---------------------------------------------------------------------
 % 3. Data collection and dataset - budget 0.5 page. Task T6.4.
-% Inputs: README §2, docs/sections/01_data_audit.md (Antoine, WP1).
-% Structure follows the reference report: sources, components table,
-% variables, targets, train/test split figure.
+% Inputs: README §2, docs/sections/01_data_audit.md (Antoine, WP1),
+% results/wp1_*.csv. Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \section{Data collection and dataset}\label{sec:data}
 
 \subsection{Data sources}\label{sec:sources}
-\todo{T6.4, from README §2. PlantVillage \citep{hughes2015,mohanty2016}: single leaves photographed in a lab
-on a uniform background, $256\times256$ RGB, three versions (color, grayscale, segmented), loaded from the
-Hugging Face copy that includes \texttt{leaf\_id}. PlantDoc \citep{singh2020}: field images from the internet,
-only the classes shared with PlantVillage, never used for training. Licenses: PlantVillage CC BY-SA 3.0.
-Explain the count differences (54{,}305 / 54{,}306 / 54{,}303) found in T1.1.}
+\textbf{PlantVillage} \citep{hughes2015,mohanty2016} is the main dataset. Each image shows one leaf on a
+uniform background, in a laboratory. The images are $256\times256$ RGB. There are three versions of each
+image: color, grayscale and segmented (background removed). We use the image folders of the Hugging
+Face copy. The license is CC BY-SA 3.0.
+
+We count \res{54{,}305}{results/wp1\_count\_comparison.csv} color images. The original paper gives
+54{,}306 images, and TensorFlow Datasets gives 54{,}303. Thus, the differences are $-1$ and $+2$ images.
+We record these differences, but the sources do not tell us their cause.
+
+\textbf{PlantDoc} \citep{singh2020} has field images from the internet. We use only the classes that
+PlantDoc and PlantVillage share. We never use PlantDoc for training. We read
+\res{2{,}578}{results/wp1\_plantdoc\_integrity.csv} PlantDoc images. All are readable, and one image
+is not a color image.
 
 \begin{table}[t]\centering\small
-\caption{Data components used in the project. \todo{update counts after cleaning (T1.6)}}\label{tab:data-components}
+\caption{Data components of the project.}\label{tab:data-components}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}r X@{}}
 \toprule
 Data component & Images & Role in the project \\
 \midrule
-PlantVillage, color & 54{,}305 & Main dataset: 38 classes, 14 crops (26 diseases, 12 healthy classes). \\
-PlantVillage, grayscale & 54{,}305 & Tests how much color matters (bias experiment). \\
-PlantVillage, segmented & 54{,}305 & Background removed: reference leaf masks and bias experiment. \\
-PlantVillage after cleaning & \res{\TBD{}}{results/wp1\_cleaning\_log.csv} & Clean index used by every analysis. \\
-\PVsub{} & \TBD{$\le$ 11{,}400} & Stratified subset (at most 300 per class, seed 42) for costly algorithms. \\
-PlantDoc, shared classes & \res{\TBD{}}{data/plantdoc\_metadata.csv} & External field test set (lab $\to$ field), never used for training. \\
+PlantVillage, color & \res{54{,}305}{results/wp1\_integrity.csv} & Main dataset: 38 classes, 14 crops (26 diseases, 12 healthy classes). \\
+PlantVillage, grayscale & \res{54{,}305}{results/wp1\_integrity.csv} & Shows how much color is important (bias test). \\
+PlantVillage, segmented & \res{54{,}305}{results/wp1\_integrity.csv} & Reference to measure the quality of our leaf masks. \\
+PlantVillage after cleaning & \res{53{,}730}{results/wp1\_cleaning\_log.csv} & Clean index for all analyses (\cref{sec:cleaning}). \\
+\PVsub{} & \TBD{$\le$ 11{,}400} & Subset for the costly algorithms: at most 300 training images for each class, seed 42. \\
+PlantDoc & \res{2{,}578}{results/wp1\_plantdoc\_integrity.csv} & Field test set (laboratory $\to$ field). Never used for training. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Labels and metadata}\label{sec:labels}
-\todo{T6.4. Each image has \texttt{label} (crop and disease, e.g.\ \cls{Tomato___Early_blight}), \texttt{crop},
-\texttt{disease}, \texttt{is\_healthy} and \texttt{leaf\_id} (the physical leaf). Three label levels are used
-in the analysis: crop (14), class (38), healthy vs diseased (2). Class imbalance figure from T2.1.}
+\subsection{Labels and image vectors}\label{sec:labels}
+Each image has only two items of information: its pixels and its class label. The class label is the
+name of the folder, for example \cls{Tomato___Early_blight}. We get the crop, the disease and
+healthy/diseased from this label. We use three label levels: crop (14 values), class (38 values) and
+healthy or diseased (2 values). The labels are only targets or references for evaluation. They are
+never input features. We change each image into vectors (\cref{sec:features}). Row $i$ of each feature
+file is image $i$ of the image index. We do not use the file name or the file path as a key.
+\todo{Class distribution and imbalance figure from WP2 (T2.1) when it is available.}
 
 \subsection{Train/test split}\label{sec:split}
-\todo{T6.4. Official 80/20 split grouped by leaf: 43{,}596 train / 10{,}709 test images, so that no physical leaf
-appears in both sets. Explain why a random image-level split leaks (\cref{sec:leakage-bias}). One figure if useful.}
-\placeholderfig{fig21_class_distribution.png}{Number of images per class in the train and test splits. \todo{caption from WP2 brief}}{fig:class-dist}
+We make our own 80/20 split from the images, stratified by class. We keep each group of
+near-duplicate images on one side of the split (\cref{sec:cleaning}). Thus, two almost identical images
+are never in the training set and in the test set at the same time. The split sizes are
+\res{\TBD{train / test}}{data/split.csv}.
+\todo{T1.6: data/split.csv is not produced yet. Also decide how to make the groups: perceptual hashes
+(T1.3) or VGG16 clusters (Joseph's proposal on PR \#3).}
