@@ -7,6 +7,10 @@ models/
 *.parquet
 *.zip
 
+# WP5 outputs computed on the provisional split: never cited, never committed
+results/provisional/
+figures/provisional/
+
 # Python
 __pycache__/
 *.py[cod]

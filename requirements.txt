@@ -37,3 +37,4 @@ jupyterlab==4.6.7
 ipykernel==7.4.0
 nbformat==5.11.1
 nbconvert==7.18.0
+pytest==9.2.0
