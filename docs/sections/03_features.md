@@ -1,24 +1,23 @@
-## WP3: Preprocessing and Feature Engineering (Minh)
+## WP3: Preprocessing and feature engineering (Minh; full run by Joseph)
 
-**What we did:** We implemented an RGB-to-HSV, Lab and grayscale preprocessing pipeline with an optional 3x3 median filter and 8x8 CLAHE (clip limit 2.0) on the L channel. For leaf-only descriptors, color and texture are calculated only from the pixels in the k-means leaf mask (Lab k=2, highest mean Excess Green selected). A train-only k-means k=8 Lab codebook supplies the codebook histogram and yellow/brown lesion descriptors. The handcrafted variants contain full-image descriptors or leaf-only color, texture, shape and lesion descriptors; HOG uses 128x128 grayscale images. VGG16 ImageNet weights are used only as a fixed feature extractor for 512-dimensional pooled features. Segmented PlantVillage images are used only as references to evaluate masks. This work maps to DM2, DM2.5 and DM3 clustering.
+**What we did:** We changed each image to HSV, Lab and grayscale, with CLAHE on L* (clip limit 2.0, 8 × 8 tiles) (DM2). k-means with k = 2 on the a*b* values of the pixels gives the leaf mask (DM3): the leaf is the cluster with the higher Excess Green, and its holes are filled. A k-means codebook with k = 8, fitted on leaf pixels of 760 train images (20 per class), names the lesion pixels: yellow or brown. The handcrafted vector has two variants: 101 features on the full image (color, texture) and 123 on the leaf only (plus shape and lesion). We also extracted HOG (1,764 values), 36 background features and VGG16 features with ImageNet weights and no training (512 values, DM2.5) for the color, grayscale and segmented versions and for PlantDoc. Every file has one row per image, in the order of the image index.
 
-**Results:** TBD until the extraction is run. Each value must come from `results/`:
-- Preprocessing ablation: TBD (`results/wp3_preprocessing_ablation.csv`)
-- Mask IoU and Dice: TBD (`results/wp3_segmentation.csv`)
-- Extraction timing and memory: TBD (`results/wp3_timing.csv`)
-- Lab-to-field accuracy and macro-F1: TBD (`results/wp3_lab_to_field.csv`)
+**Results:**
+- CLAHE: random forest on PV-Sub, macro-F1 0.860 with CLAHE and 0.858 without; the gain is 0.003 (95 % CI 0.0001 to 0.005), so we keep CLAHE, but it hardly matters (`results/wp3_preprocessing_ablation.csv`)
+- Leaf masks on 500 random images: mean Dice 0.965 and mean IoU 0.937 with k-means, against 0.827 and 0.752 with ExG + Otsu (`results/wp3_segmentation_summary.csv`)
+- Codebook: 6 green centroids, 1 yellow (2 % of the leaf pixels) and 1 brown (5 %) (`results/wp3_codebook.csv`)
+- Background regions: 5 % of the 8 border pixels and 6 % of the frame pixels still show the leaf (`results/wp3_border_share.csv`)
+- Time per image: @TIMING@ (`results/wp3_timing.csv`)
+- Lab to field: on the shared classes, the best field model (a linear SVM on VGG16) drops from 93.7 % to 22.3 % accuracy (`results/wp3_lab_to_field.csv`)
 
-**Figures to use:** `figures/fig31_preprocessing.png` for preprocessing; `figures/fig32_segmentation.png` for mask quality; `figures/fig33_lesions.png` for the codebook and lesion examples; `figures/fig34_lab_to_field.png` for transfer results.
+**Figures to use:** `figures/fig31_preprocessing.png` (L* before and after CLAHE, a* and b*); `figures/fig32_segmentation.png` (a poor, a median and a good mask, IoU of both methods); `figures/fig33_lesions.png` (codebook and lesion pixels; the last image shows a failure); `figures/fig34_lab_to_field.png` (accuracy in the lab and in the field, recall of each class).
 
 **Key findings:**
-- RQ2: Leaf-only color, texture, shape and lesion features isolate the image pixels used for the visual-pattern analysis.
-- RQ5: The background-only experiment is separate from the mask-based handcrafted features and is covered by Joseph's T5.6.
-- RQ6: Lab-to-field results will compare PlantVillage train performance with mapped PlantDoc test performance.
+- RQ2: the a*b* plane separates the leaf from the gray laboratory background, and two of the eight codebook colors describe the lesions.
+- RQ5: the 8 border pixels and the frame show almost only the background, so they are a fair test of background bias (T5.6).
+- RQ6: No. The best of the four models keeps only 22.3 % accuracy on PlantDoc, against 93.7 % in the laboratory.
 
 **Limitations:**
-- The k-means mask can include or miss cluttered field pixels; segmented masks are used only to measure quality on PlantVillage.
-- Some lesion centroid labels depend on Lab-to-RGB/HSV color interpretation and require visual review.
-- VGG16 and full-data extraction require the project data and appropriate CPU/GPU dependencies.
-
-**Suggested report text (optional):**
-The complete feature pipeline uses only pixels selected by the image mask for variant B: color moments and histograms, GLCM and LBP texture, shape, and lesion statistics. The codebook is fitted only on leaf pixels from the image-based train split. This sentence and no file path or filename is used as the row index in the feature arrays.
+- The mask loses brown lesions at the edge of the leaf (late blight), and it cuts the corn leaves that fill the whole image. Stems and pale veins can count as lesions. Dark green spots (apple scab) are missed.
+- First check of the lesion masks by eye on 5 images per class: healthy leaves have almost no lesion pixels. Minh or Joseph still has to confirm this check (`data/wp3_lesion_review.png`, written by `python -m src.wp3_report lesions`).
+- PlantDoc images are cropped to a central square, and Greg has not approved the class mapping yet.

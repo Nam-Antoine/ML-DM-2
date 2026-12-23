@@ -102,15 +102,15 @@ def plot_preprocessing(rows: tuple[int, ...] | None = None) -> None:
         wanted = ("Apple___Apple_scab", "Tomato___Early_blight")
         rows = tuple(int(np.flatnonzero(y == CLASSES.index(name))[40]) for name in wanted)
     fig, axes = plt.subplots(len(rows), 5, figsize=(7.2, 1.55 * len(rows)), squeeze=False)
-    for line, row in zip(axes, rows):
+    for i, row in enumerate(rows):
         rgb = read_rgb256(paths[row])
         before, after = preprocess_rgb(rgb, clahe=False)["lab"], preprocess_rgb(rgb)["lab"]
         panels = [("RGB image", rgb, None), ("L*", before[..., 0], (0, 255)), ("L* after CLAHE", after[..., 0], (0, 255)),
                   ("a*", before[..., 1], (90, 166)), ("b*", before[..., 2], (90, 200))]
-        for ax, (title, image, limits) in zip(line, panels):
+        for ax, (title, image, limits) in zip(axes[i], panels):
             ax.imshow(image, **({} if limits is None else {"cmap": "gray", "vmin": limits[0], "vmax": limits[1]}))
             ax.set_axis_off()
-            if line is axes[0]:
+            if i == 0:
                 ax.set_title(title, fontsize=9)
     fig.subplots_adjust(wspace=0.04, hspace=0.04)
     plotting.savefig(fig, "fig31_preprocessing")
@@ -150,7 +150,7 @@ def _plot_segmentation(table: pd.DataFrame, color: list, segmented: list) -> Non
     ordered = table.sort_values("kmeans_iou").reset_index(drop=True)
     picks = [("poor (5th percentile)", 0.05), ("median", 0.5), ("good (95th percentile)", 0.95)]
     fig = plt.figure(figsize=(7.2, 4.1))
-    grid = fig.add_gridspec(3, 5, width_ratios=[1, 1, 1, 1, 1.9], wspace=0.08, hspace=0.08)
+    grid = fig.add_gridspec(3, 5, width_ratios=[1, 1, 1, 1, 1.9], wspace=0.08, hspace=0.2)
     for i, (name, q) in enumerate(picks):
         row = ordered.iloc[int(q * (len(ordered) - 1))]
         rgb = read_rgb256(color[int(row.image_id)])
@@ -167,7 +167,7 @@ def _plot_segmentation(table: pd.DataFrame, color: list, segmented: list) -> Non
                 ax.set_ylabel(name, fontsize=6.5)
             if j in (2, 3):
                 iou = row.kmeans_iou if j == 2 else row.exg_otsu_iou
-                ax.text(6, 246, f"IoU {iou:.2f}", fontsize=6.5, color="white", backgroundcolor="#333333")
+                ax.set_xlabel(f"IoU {iou:.2f}", fontsize=7, labelpad=2)
     ax = fig.add_subplot(grid[:, 4])
     bins = np.linspace(0, 1, 26)
     for column, label, style in (("kmeans_iou", "k-means", {"color": "#1f77b4", "alpha": 0.75}),
@@ -215,7 +215,7 @@ def run_lesions(n_jobs: int = -1, per_class: int = 5) -> pd.DataFrame:
     clean = clean_rows()
     rng = np.random.default_rng(SEED)
     picks = {c: rng.choice(clean[y[clean] == c], size=per_class, replace=False) for c in range(len(CLASSES))}
-    _plot_lesions(table, codebook, paths, picks)
+    _plot_lesions(table, codebook, paths, y)
     fig, axes = plt.subplots(len(CLASSES), 2 * per_class, figsize=(2 * per_class * 0.95, len(CLASSES) * 1.05))
     for c, line in enumerate(axes):
         for k, row in enumerate(picks[c]):
@@ -231,29 +231,36 @@ def run_lesions(n_jobs: int = -1, per_class: int = 5) -> pd.DataFrame:
     return table
 
 
-def _plot_lesions(table: pd.DataFrame, codebook: np.ndarray, paths: list, picks: dict) -> None:
+# Images of the review sheet shown in fig33. In the last one, the lesion at the edge of the leaf is outside the mask.
+LESION_EXAMPLES = (688, 7908, 25627, 35314, 53996, 39315)
+
+
+def _plot_lesions(table: pd.DataFrame, codebook: np.ndarray, paths: list, labels: np.ndarray) -> None:
     """fig33: (a) the 8 centroids in the a*b* plane, (b) images and their lesion pixels."""
-    shown = ("Apple___Black_rot", "Corn_(maize)___Common_rust_", "Potato___Early_blight", "Tomato___Bacterial_spot",
-             "Tomato___healthy")
-    fig = plt.figure(figsize=(7.2, 2.9))
-    grid = fig.add_gridspec(2, 1 + len(shown), width_ratios=[2.5] + [1] * len(shown), wspace=0.08, hspace=0.08)
-    ax = fig.add_subplot(grid[:, 0])
+    fig = plt.figure(figsize=(7.2, 2.3))
+    left, right = fig.add_gridspec(1, 2, width_ratios=[1, 2.6], wspace=0.06)
+    ax = fig.add_subplot(left)
     lab = np.stack([np.full(len(codebook), 150), codebook[:, 0], codebook[:, 1]], axis=1).round().astype(np.uint8)
     colors = cv2.cvtColor(lab[None], cv2.COLOR_LAB2RGB)[0] / 255
-    ax.scatter(table["a"], table["b"], s=60 + 900 * table["share_of_leaf_pixels"], c=colors, edgecolor="black", linewidth=0.7)
-    for row in table.itertuples():
-        ax.annotate(f"{row.color}, {row.share_of_leaf_pixels:.0%}", (row.a, row.b), fontsize=6, xytext=(0, 9),
+    ax.scatter(table["a"], table["b"], s=25 + 420 * table["share_of_leaf_pixels"], c=colors, edgecolor="black", linewidth=0.7)
+    for row in table[table["color"].isin(LESION_NAMES)].itertuples():
+        ax.annotate(f"{row.color}\n{row.share_of_leaf_pixels:.0%}", (row.a, row.b), fontsize=6.5, xytext=(0, -20),
                     textcoords="offset points", ha="center")
-    ax.margins(0.22)
-    ax.set(xlabel="a* (green to red)", ylabel="b* (blue to yellow)", title="(a) Codebook, k = 8")
-    for j, name in enumerate(shown, start=1):
-        rgb = read_rgb256(paths[picks[CLASSES.index(name)][0]])
+    ax.annotate("6 green centroids", (-19, 39), fontsize=6.5, ha="center")
+    ax.margins(0.2)
+    ax.tick_params(labelsize=6.5)
+    ax.set_xlabel("a* (green to red)", fontsize=7.5)
+    ax.set_ylabel("b* (blue to yellow)", fontsize=7.5, labelpad=1)
+    ax.set_title("(a) Color codebook", fontsize=8.5)
+    grid = right.subgridspec(2, len(LESION_EXAMPLES), wspace=0.05, hspace=0.05)
+    for j, image_id in enumerate(LESION_EXAMPLES):
+        rgb = read_rgb256(paths[image_id])
         for i, image in enumerate((rgb, _overlay(rgb, *_lesions(rgb, codebook)))):
             cell = fig.add_subplot(grid[i, j])
             cell.imshow(image)
             cell.set_axis_off()
             if i == 0:
-                cell.set_title(plotting.short_label(name).replace(": ", ":\n"), fontsize=6.5)
+                cell.set_title(plotting.short_label(CLASSES[labels[image_id]]).replace(": ", ":\n"), fontsize=6)
     plotting.savefig(fig, "fig33_lesions")
 
 

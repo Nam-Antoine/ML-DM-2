@@ -104,22 +104,32 @@ def run_lab_to_field(version: str = OFFICIAL) -> tuple[pd.DataFrame, pd.DataFram
     return table, classes
 
 
+def _class_name(label: str) -> str:
+    """Class name that fits in a small figure."""
+    name = plotting.short_label(label)
+    for long, short in (("Cercospora leaf spot Gray leaf spot", "Gray leaf spot"), ("Tomato: Tomato ", "Tomato: "),
+                        ("Spider mites Two-spotted spider mite", "Spider mites"), ("Yellow Leaf Curl Virus", "Yellow leaf curl")):
+        name = name.replace(long, short)
+    return name
+
+
 def _plot(table: pd.DataFrame, classes: pd.DataFrame) -> None:
     """fig34: (a) accuracy in the lab and in the field; (b) recall of each class for the best field model."""
     names = {"hc_leaf": "handcrafted", "vgg16_color": "VGG16", "forest": "random forest", "linear_svm": "linear SVM"}
     lab_color, field_color = "#1f77b4", "#d95f02"
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.7), gridspec_kw={"width_ratios": [1, 1.15], "wspace": 0.85})
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4), gridspec_kw={"width_ratios": [1, 1], "wspace": 0.72})
     shared = table[table.train_classes == "shared"]
-    wide = shared.pivot(index=["feature_set", "model"], columns="domain", values="accuracy")
+    wide = shared.pivot(index=["feature_set", "model"], columns="domain", values="accuracy").sort_values("plantdoc")
     positions = np.arange(len(wide))
-    for offset, (domain, label, color) in zip((-0.2, 0.2), (("plantvillage", "PlantVillage test (lab)", lab_color),
+    for offset, (domain, label, color) in zip((0.2, -0.2), (("plantvillage", "PlantVillage test (lab)", lab_color),
                                                          ("plantdoc", "PlantDoc (field)", field_color))):
-        bars = axes[0].bar(positions + offset, wide[domain], width=0.36, color=color, label=label)
-        axes[0].bar_label(bars, fmt="%.2f", fontsize=7, padding=1)
-    axes[0].axhline(shared["chance"].iloc[0], color="grey", linestyle=":", linewidth=1, label="chance")
-    axes[0].set_xticks(positions, [f"{names[f]}\n{names[m]}" for f, m in wide.index], fontsize=6.5)
-    axes[0].set(ylabel="accuracy", ylim=(0, 1.1), title="(a) Shared classes")
-    axes[0].legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), fontsize=7)
+        bars = axes[0].barh(positions + offset, wide[domain], height=0.37, color=color, label=label)
+        axes[0].bar_label(bars, fmt="%.2f", fontsize=6.5, padding=2)
+    axes[0].axvline(shared["chance"].iloc[0], color="black", linestyle=":", linewidth=1, label="chance")
+    axes[0].set_yticks(positions, [f"{names[f]},\n{names[m]}" for f, m in wide.index], fontsize=7)
+    axes[0].grid(axis="y", visible=False)
+    axes[0].set(xlabel="accuracy", xlim=(0, 1.12), title="(a) Models")
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncols=3, fontsize=7.5)
 
     field = shared[shared.domain == "plantdoc"]
     best = field.loc[field["macro_f1"].idxmax()]
@@ -129,9 +139,10 @@ def _plot(table: pd.DataFrame, classes: pd.DataFrame) -> None:
     axes[1].hlines(rows, recall["plantdoc"], recall["plantvillage"], color="#bbbbbb", linewidth=1.2, zorder=1)
     axes[1].scatter(recall["plantvillage"], rows, color=lab_color, s=22, zorder=2)
     axes[1].scatter(recall["plantdoc"], rows, color=field_color, s=22, zorder=2)
-    axes[1].set_yticks(rows, [plotting.short_label(label) for label in recall.index], fontsize=6.5)
-    axes[1].set(xlabel="recall", xlim=(-0.03, 1.03), title=f"(b) Each class, {names[best.feature_set]} + {names[best.model]}")
-    axes[1].title.set_fontsize(9)
+    axes[1].set_yticks(rows, [_class_name(label) for label in recall.index], fontsize=6.5)
+    axes[1].set(xlabel="recall", xlim=(-0.03, 1.03), title=f"(b) Classes, {names[best.feature_set]}, {names[best.model]}")
+    for ax in axes:
+        ax.title.set_fontsize(9.5)
     plotting.savefig(fig, "fig34_lab_to_field")
 
 
