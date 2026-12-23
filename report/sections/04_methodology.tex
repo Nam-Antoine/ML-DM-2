@@ -122,8 +122,8 @@ The pixels near the brown and yellow centroids are lesion pixels (\cref{fig:lesi
 We change each image into several vectors (\cref{tab:features}). The handcrafted vector has two
 variants. Variant A uses all pixels of the image. Variant B uses only the pixels in the leaf mask, and
 adds the shape and lesion features. Variant B has $61+40+13+9=123$ features.
-We also calculate 24 background features from the border of the image (8 border pixels and a 10-pixel
-frame). We use them only for the bias test (\cref{sec:leakage-bias}). The time to extract the features
+We also calculate 36 background features from the border of the image: the RGB values of 8 border
+pixels (24 values), and the mean and standard deviation of RGB and HSV in a 10-pixel frame (12 values). We use them only for the bias test (\cref{sec:leakage-bias}). The time to extract the features
 is \res{\TBD{ms per image}}{results/wp3\_timing.csv}.
 
 \begin{table}[t]\centering\small
@@ -139,7 +139,7 @@ Shape (B) & Area, perimeter, circularity, eccentricity, solidity, aspect ratio, 
 Lesion (B) & Lesion area ratio, number and size of spots, mean Lab of lesions, yellow and brown ratios & 9 \\
 Gradient & HOG on $128\times128$ grayscale images \citep{dalal2005}, decreased later by SVD & 1{,}764 \\
 VGG16 & Average of the last convolutional block, ImageNet weights, no training \citep{simonyan2015} & 512 \\
-Background & 8 border pixels and the statistics of a 10-pixel border frame (bias test only) & 24 \\
+Background & 8 border pixels and the statistics of a 10-pixel border frame (bias test only) & 36 \\
 \bottomrule
 \end{tabularx}
 \end{table}

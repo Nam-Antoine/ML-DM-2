@@ -5,11 +5,11 @@ Written before any WP5 experiment is run. Nam copies it into the report (section
 ## 1. Data
 
 - **Inputs:** image pixels and the class label (the folder name) only (README §2.3, rule 0). No `leaf_id`, no provided split lists, no file names or paths, and no `crop` or `disease` column as an input feature. `crop`, `disease` and healthy/diseased are used only as targets or to evaluate.
-- **Feature sets (WP3):** handcrafted leaf-only features `hc_leaf` (families `col_`, `tex_`, `shp_`, `les_`), full-image features `hc_full`, HOG, background-only features (T3.8), raw 64 × 64 pixels, and fixed VGG16 features for the color, grayscale and segmented versions.
+- **Feature sets (WP3):** handcrafted leaf-only features `hc_leaf` (families `col_`, `tex_`, `shp_`, `les_`), full-image features `hc_full`, HOG, background-only features (T3.8), raw 64 × 64 pixels, and fixed VGG16 features for the color, grayscale and segmented versions. The leaf-only texture counts only the pixel pairs with both pixels in the leaf mask.
 - **Row alignment:** row *i* of every feature file is image *i* of the image index `data/metadata.csv` (rule 5). A feature file whose row count or index does not match is rejected, never truncated. The row number is never a feature.
 - **Split:** the image-based 80/20 split of T1.6 (`data/split.csv`), stratified by class, with each near-duplicate group (T1.4: clusters of VGG16 vectors inside a class) on one side. It is the only split used for reported numbers.
 - **PV-Sub:** at most 300 train images per class, seed 42 (`data/subset_index.csv`), for the costly kernel SVMs.
-- **PlantDoc** is never used for training.
+- **PlantDoc** is never used for training. T3.9 trains on PlantVillage with the parameters of T5.3, once on the shared classes only and once on the 38 classes (the setting of Mohanty et al.), and tests on the PlantDoc images of the mapped folders. PlantDoc images are scaled to 256 pixels on the shorter side, then cropped to the central square.
 
 ## 2. Model selection
 
@@ -24,6 +24,8 @@ Normalisation, optional reduction and the classifier form one scikit-learn `Pipe
 1. scaler: z-score in T5.3; none, min-max and z-score are compared in T5.4 (DM2);
 2. `TruncatedSVD(n_components=100)` for HOG only;
 3. the classifier.
+
+The choice of CLAHE (T3.1) follows the same rule: a random forest (300 trees) on PV-Sub, 5 grouped folds, 3 seeds; the variant with the higher mean macro-F1 is used.
 
 ## 4. Classifiers and grids (DM4, DM5)
 
@@ -58,7 +60,7 @@ T5.4 to T5.10 reuse the best parameters found in T5.3, without new tuning, so th
 |---|---|---|---|---|
 | T5.4 ablation | color, texture, shape, lesion, HOG + SVD, all handcrafted, top-k of T4.1, VGG16, handcrafted + VGG16; scalers on `hc_leaf` | 2 best of T5.3; linear SVM for VGG16 | macro-F1 per feature set and per scaler | `wp5_ablation.csv` |
 | T5.5 leakage | train ∪ test | random forest on `hc_leaf`, kNN on VGG16 | random image-level 80/20 vs near-duplicate-grouped 80/20, seeds 42 to 46 | `wp5_leakage.csv` |
-| T5.6 bias | background features; `hc_full` vs `hc_leaf`; VGG16 color, grayscale, segmented | random forest; 2 best; linear SVM | vs chance (0.026) and Noyan (0.490) | `wp5_bias.csv` |
+| T5.6 bias | 8 border pixels alone (24 values, the comparison with Noyan), and with the 10-pixel frame (36 values); `hc_full` vs `hc_leaf`; VGG16 color, grayscale, segmented | random forest; 2 best; linear SVM | vs chance (0.026) and Noyan (0.490) | `wp5_bias.csv` |
 | T5.7 ROC | healthy vs diseased, `hc_leaf` | 4 best of T5.3 | ROC curves, AUC; threshold at TPR ≥ 0.95 | `wp5_binary_roc.csv`, `wp5_binary_auc.csv` |
 | T5.8 complexity | T5.3 timings, T3.6 extraction times | all | course complexity, measured times, Pareto front | `wp5_complexity.csv` |
 | T5.9 benchmark | published numbers (README §7.2); tomato subset (10 classes) | best handcrafted, linear SVM on VGG16 | like-for-like with Tan et al. (2021) | `wp5_benchmark.csv` |
@@ -71,6 +73,6 @@ T5.5 reports the macro-F1 gap (random minus grouped) as the mean over the 5 seed
 
 ## 9. Hardware and software
 
-- CPU: AMD Ryzen 7 7735HS (8 cores), 15 GB usable RAM, Windows 11; VGG16 features on the Colab GPU (T3.5).
+- CPU: AMD Ryzen 7 7735HS (8 cores), 15 GB usable RAM, Windows 11; VGG16 features on an NVIDIA RTX 4060 Laptop GPU (T3.5).
 - Python 3.12.10, scikit-learn 1.10.0, NumPy 2.5.5, pandas 3.1.2 (`requirements.txt`).
 - Seed 42 everywhere (`src/config.py`).

@@ -16,9 +16,6 @@ from src.config import SEED
 
 
 COLOR_COLUMN_NAMES = (
-    [f"col_{channel}_{stat}" for channel in ("rgb", "hsv", "lab") for stat in ("mean", "std", "skew")]
-)
-COLOR_COLUMN_NAMES = (
     ["col_rgb_mean_r", "col_rgb_mean_g", "col_rgb_mean_b",
      "col_rgb_std_r", "col_rgb_std_g", "col_rgb_std_b",
      "col_rgb_skew_r", "col_rgb_skew_g", "col_rgb_skew_b",
@@ -53,6 +50,10 @@ LESION_COLUMN_NAMES = [
     "les_mean_lab_l", "les_mean_lab_a", "les_mean_lab_b",
     "les_yellow_ratio", "les_brown_ratio",
 ]
+
+
+LIGHTNESS_FULL = ["col_lab_mean_l", "col_lab_std_l", "col_lab_skew_l"]
+LIGHTNESS_LEAF = [*LIGHTNESS_FULL, "les_mean_lab_l"]
 
 
 def preprocess_rgb(rgb: np.ndarray, median: bool = False, clahe: bool = True) -> dict[str, np.ndarray]:
@@ -293,15 +294,21 @@ def handcrafted_features(
     rgb: np.ndarray,
     mask: np.ndarray | None = None,
     codebook: np.ndarray | None = None,
+    clahe: bool = True,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return full-image and leaf-only handcrafted feature vectors."""
-    representations = preprocess_rgb(rgb)
-    rgb_u = representations["rgb"]
-    hsv = representations["hsv"]
-    lab = representations["lab"]
-    gray = representations["gray"]
-    leaf_mask = lab_kmeans_mask(rgb_u) if mask is None else clean_mask(mask)
+    representations = preprocess_rgb(rgb, clahe=clahe)
+    leaf_mask = lab_kmeans_mask(representations["rgb"]) if mask is None else clean_mask(mask)
+    return feature_vectors(representations, leaf_mask, codebook)
 
+
+def feature_vectors(
+    representations: dict[str, np.ndarray],
+    leaf_mask: np.ndarray,
+    codebook: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Full-image and leaf-only vectors from the output of preprocess_rgb and a leaf mask."""
+    rgb_u, hsv, lab, gray = (representations[name] for name in ("rgb", "hsv", "lab", "gray"))
     full = np.concatenate([
         color_features(rgb_u, hsv, lab, codebook=codebook),
         texture_features(gray),
@@ -313,6 +320,24 @@ def handcrafted_features(
         lesion_features(lab, leaf_mask, codebook) if codebook is not None else np.zeros(9, dtype=np.float32),
     ])
     return full.astype(np.float32), leaf.astype(np.float32)
+
+
+def lightness_features(lab: np.ndarray, leaf_mask: np.ndarray, codebook: np.ndarray | None) -> np.ndarray:
+    """The only features that CLAHE changes, in the order of LIGHTNESS_FULL then LIGHTNESS_LEAF (T3.1)."""
+    out = []
+    inside = np.asarray(leaf_mask, dtype=bool)
+    for pixels in (lab.reshape(-1, 3), lab[inside]):
+        pixels = pixels.astype(np.float32) if len(pixels) else np.zeros((1, 3), dtype=np.float32)
+        mean, std = pixels.mean(axis=0), pixels.std(axis=0)
+        centered = pixels - mean
+        skew = (centered * centered * centered).mean(axis=0) / (std**3 + 1e-6)
+        out += [mean[0], std[0], skew[0]]
+    lesion_l = 0.0
+    if codebook is not None:
+        ids = [i for i, name in enumerate(centroid_color_names(codebook)) if name in ("yellow", "brown")]
+        lesion = lesion_mask(lab, inside, codebook, ids)
+        lesion_l = float(lab[lesion].reshape(-1, 3).mean(axis=0)[0]) if lesion.any() else 0.0
+    return np.asarray([*out, lesion_l], dtype=np.float32)
 
 
 def color_features(
@@ -352,13 +377,18 @@ def color_features(
 
 
 def texture_features(gray: np.ndarray, mask: np.ndarray | None = None) -> np.ndarray:
-    gray_values = gray if mask is None else gray.copy()
-    if mask is not None:
-        gray_values = np.where(np.asarray(mask, dtype=bool), gray_values, 0)
-    gray32 = (gray_values.astype(np.float32) / 256 * 32).clip(0, 31).astype(np.uint8)
-
-    glcm = graycomatrix(gray32, distances=[1, 3], angles=[0, np.pi / 4, np.pi / 2, 3 * np.pi / 4],
-                        levels=32, symmetric=True, normed=True)
+    gray32 = (gray.astype(np.float32) / 256 * 32).clip(0, 31).astype(np.uint8)
+    offsets = {"distances": [1, 3], "angles": [0, np.pi / 4, np.pi / 2, 3 * np.pi / 4], "symmetric": True}
+    if mask is None:
+        gray_values = gray
+        glcm = graycomatrix(gray32, levels=32, normed=True, **offsets)
+    else:
+        # Level 0 marks the background. Dropping its row and column keeps the pairs with both pixels in the
+        # leaf; otherwise the background pairs dominate and the texture measures the size of the leaf.
+        inside = np.asarray(mask, dtype=bool)
+        gray_values = np.where(inside, gray, 0)
+        glcm = graycomatrix(np.where(inside, gray32 + 1, 0).astype(np.uint8), levels=33, **offsets)[1:, 1:]
+        glcm = glcm / np.maximum(glcm.sum(axis=(0, 1), keepdims=True), 1)
     glcm_values = []
     for prop in ("contrast", "dissimilarity", "homogeneity", "energy", "correlation", "ASM"):
         values = graycoprops(glcm, prop)

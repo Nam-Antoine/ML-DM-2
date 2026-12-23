@@ -30,10 +30,12 @@ class Split:
 
 FAMILY_PREFIXES = {"color": "col_", "texture": "tex_", "shape": "shp_", "lesion": "les_"}
 FEATURE_SETS = (
-    "color", "texture", "shape", "lesion", "hc_leaf", "hc_full", "background",
+    "color", "texture", "shape", "lesion", "hc_leaf", "hc_full", "background", "border_pixels",
     "hog", "pixels64", "vgg16_color", "vgg16_gray", "vgg16_segmented",
 )
-_PARQUET = {"hc_leaf": "hc_leaf.parquet", "hc_full": "hc_full.parquet", "background": "background.parquet"}
+_PARQUET = {"hc_leaf": "hc_leaf.parquet", "hc_full": "hc_full.parquet", "background": "background.parquet",
+            "border_pixels": "background.parquet"}
+BORDER_PIXELS_PREFIX = "bg_border_"  # the 8 border pixels alone, as in Noyan (2022)
 _NPY_PREFIX = {  # generated column names: prefix and zero-padded width
     "hog": ("hog", 4), "pixels64": ("px", 5),
     "vgg16_color": ("vgg", 3), "vgg16_gray": ("vgg", 3), "vgg16_segmented": ("vgg", 3),
@@ -72,6 +74,8 @@ def load_features(name: str, features_dir: Path = FEATURES) -> tuple[np.ndarray,
                 raise ValueError(
                     f"feature family {name!r} has no {FAMILY_PREFIXES[name]}* column in hc_leaf.parquet"
                 )
+        if name == "border_pixels":
+            df = df[[c for c in df.columns if c.startswith(BORDER_PIXELS_PREFIX)]]
         _check_rows(name, len(df), n_index)
         return df.to_numpy(dtype=np.float32), list(df.columns)
 

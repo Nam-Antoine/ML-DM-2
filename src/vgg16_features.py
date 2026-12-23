@@ -9,15 +9,12 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pandas as pd
 import torch
 from torchvision import models
 from torchvision.models import VGG16_Weights
 
-from src.config import (
-    FEATURES,
-    PD_ROOT,
-    PV_ROOT,
-)
+from src.config import DATA, FEATURES, ROOT
 
 
 class VGG16Extractor:
@@ -53,42 +50,41 @@ class VGG16Extractor:
         return output.cpu().numpy().astype(np.float32)
 
 
-def extract_folder(root: Path, output_name: str, batch: int = 64) -> tuple[Path, Path]:
-    paths = sorted(
-        (
-            p for p in root.rglob("*")
-            if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}
-        ),
-        key=lambda p: p.relative_to(root).as_posix(),
-    )
+def index_paths(source: str, version: str = "color") -> list[Path]:
+    """Image files in the row order of the index (T1.1 or T1.7): row i of the features is image i.
+
+    The folders cannot give this order: segmented/ holds one file more than color/ and other file names,
+    and the PlantDoc folder holds an example picture.
+    """
+    name, column = (("metadata.csv", f"{version}_path") if source == "plantvillage"
+                    else ("plantdoc_metadata.csv", "path"))
+    index = pd.read_csv(DATA / name, usecols=["image_id", column])
+    if not np.array_equal(index["image_id"], np.arange(len(index))):
+        raise ValueError(f"{name}: image_id must be the row number 0, 1, 2, ...")
+    return [ROOT / path for path in index[column]]
+
+
+def read_rgb(path: Path, gray: bool = False) -> np.ndarray:
+    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise OSError(f"could not read {path}")
+    if gray:
+        bgr = cv2.cvtColor(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+    return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+
+
+def extract_paths(paths: list[Path], output_name: str, batch: int = 64) -> tuple[Path, Path]:
+    """Write features/<output_name>.npy, one row per path, and its index file."""
     if not paths:
-        raise FileNotFoundError(f"No images found under {root}")
-
+        raise ValueError("no image to extract")
     extractor = VGG16Extractor()
-    features = []
-    ids = []
-    for i in range(0, len(paths), batch):
-        rgb_batch = []
-        for offset, path in enumerate(paths[i:i + batch]):
-            bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
-            if bgr is None:
-                continue
-            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            if "_gray" in output_name:
-                gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-                rgb = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
-            rgb_batch.append(rgb)
-            ids.append(i + offset)
-        if rgb_batch:
-            features.append(extractor.extract_batch(rgb_batch))
-
+    features = [extractor.extract_batch([read_rgb(path, gray="_gray" in output_name) for path in paths[i:i + batch]])
+                for i in range(0, len(paths), batch)]
     FEATURES.mkdir(parents=True, exist_ok=True)
     feature_path = FEATURES / f"{output_name}.npy"
     index_path = FEATURES / f"{output_name}_index.npy"
-    if not features:
-        raise RuntimeError("No readable images were found; no VGG16 features were written")
     np.save(feature_path, np.concatenate(features, axis=0).astype(np.float32))
-    np.save(index_path, np.asarray(ids, dtype=np.int64))
+    np.save(index_path, np.arange(len(paths), dtype=np.int64))
     return feature_path, index_path
 
 
@@ -98,12 +94,10 @@ def main() -> None:
     parser.add_argument("--source", choices=["plantvillage", "plantdoc"], default="plantvillage")
     args = parser.parse_args()
     if args.source == "plantvillage":
-        root = PV_ROOT / "raw" / args.version
         name = "vgg16_gray" if args.version == "grayscale" else f"vgg16_{args.version}"
     else:
-        root = PD_ROOT
         name = "vgg16_plantdoc"
-    print(*extract_folder(root, name), sep="\n")
+    print(*extract_paths(index_paths(args.source, args.version), name), sep="\n")
 
 
 if __name__ == "__main__":

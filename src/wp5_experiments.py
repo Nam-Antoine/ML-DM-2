@@ -27,7 +27,7 @@ from src.wp5_data import FeatureAlignmentError, Split, is_healthy, load_features
 from sklearn import config_context
 
 from src.wp5_eval import (
-    WORKING_MEMORY_MB, binomial_ensemble_error, confusion, evaluate, make_cv, oof_scores, paired_ci,
+    WORKING_MEMORY_MB, binomial_ensemble_error, confusion, evaluate, make_cv, oof_scores, outer_jobs, paired_ci,
     precision_at_k, predict_scores, threshold_at_tpr, tune,
 )
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
@@ -241,7 +241,7 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
     X, _ = load_set(cfg, feature_set)
     y, groups, test = ctx.y, ctx.split.groups, ctx.split.test_idx
     base_on = "pv_sub" if cfg.quick else "train"
-    rows, tables, fitted = [], [], {}
+    rows, tables, fitted, theory = [], [], {}, None
 
     for name, strategy in (("majority", "most_frequent"), ("stratified", "stratified")):
         est, table = tune(make_baseline(strategy), {}, X, y, groups, ctx.train)
@@ -275,7 +275,10 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
         rows.append(_classifier_row(model, feature_set, best["params"], best["cv_mean"], best["cv_std"],
                                     metrics, p10, tuned_on, fit_on))
         tables.append(table.assign(model=model))
-        fitted[model] = (est, fit_rows, fit_on)
+        if model == "forest":
+            theory = _ensemble_theory(est, X, y, fit_rows, test)
+        fitted[model] = (clone(est), fit_rows, fit_on)  # unfitted: a fitted forest takes more than 1 GB
+        del est
 
     if {"knn", "rbf_svm", "forest"} <= set(fitted):
         fit_rows, fit_on = fitted["rbf_svm"][1], fitted["rbf_svm"][2]
@@ -291,9 +294,7 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
 
     depth = _tree_depth_curve(X, y, groups, ctx.train)
     save_wp5(depth, "wp5_tree_depth", ctx.version)
-    theory = None
-    if "forest" in fitted:
-        theory = _ensemble_theory(fitted["forest"][0], X, y, fitted["forest"][1], test)
+    if theory is not None:
         save_wp5(theory, "wp5_ensemble_theory", ctx.version)
     _plot_overfitting(depth, theory, ctx.version)
     return result
@@ -321,7 +322,7 @@ def score_model(ctx: Context, X: np.ndarray, model: str, params: dict, scaler: s
     y, groups = ctx.y, ctx.split.groups
     with config_context(working_memory=WORKING_MEMORY_MB):
         cv = cross_val_score(pipe, X[cv_rows], y[cv_rows], groups=groups[cv_rows], cv=make_cv(),
-                             scoring="f1_macro", n_jobs=-1)
+                             scoring="f1_macro", n_jobs=outer_jobs(pipe))
     fit_rows, _ = fit_rows_for(ctx, model)
     return {"cv_mean": float(cv.mean()), "cv_std": float(cv.std())} | evaluate(clone(pipe), X, y, fit_rows,
                                                                             ctx.split.test_idx)
@@ -473,9 +474,12 @@ NOYAN_ACCURACY = 0.49  # Noyan (2022): 8 background pixels only
 
 def _plot_bias(df: pd.DataFrame, version: str) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(7.5, 3), gridspec_kw={"width_ratios": [1, 2.2]})
-    a = df[df.part == "a"].iloc[0]
-    axes[0].bar(["background\n(ours)", "Noyan\n(2022)", "chance"], [a.test_accuracy, NOYAN_ACCURACY, CHANCE],
-                color=["C0", "C7", "C3"])
+    a = df[df.part == "a"].set_index("feature_set")["test_accuracy"]
+    bars = axes[0].bar(["8 pixels", "8 pixels\n+ frame", "Noyan\n(2022)", "chance"],
+                       [a.get("border_pixels", np.nan), a.get("background", np.nan), NOYAN_ACCURACY, CHANCE],
+                       color=["C0", "C0", "C7", "C7"])
+    axes[0].bar_label(bars, fmt="%.2f", fontsize=7)
+    axes[0].tick_params(axis="x", labelsize=7)
     axes[0].set(ylabel="accuracy (test)", title="(a) Background pixels only")
     b = df[(df.part == "b") & df.test_macro_f1.notna()]
     b.pivot_table(index="feature_set", columns="model", values="test_macro_f1").plot.bar(ax=axes[1], width=0.8)
@@ -489,7 +493,7 @@ def run_bias(cfg: RunConfig) -> pd.DataFrame:
     ctx = load_context(cfg)
     params = classifier_params(ctx.version)
     best2 = [m for m, _ in best_models(2, ctx.version)]
-    specs = ([("a", "background", "forest")]
+    specs = ([("a", fs, "forest") for fs in ("border_pixels", "background")]
              + [("b", fs, m) for fs in ("hc_full", "hc_leaf") for m in best2]
              + [("b", f"vgg16_{v}", "linear_svm") for v in ("color", "gray", "segmented")])
     records = []
@@ -635,9 +639,10 @@ PUBLISHED = [
     {"source": "Mohanty et al. (2016)", "setting": "GoogLeNet, transfer learning, segmented, 80-20", "metric": "f1",
      "published": 0.9925, "ours": ("wp5_bias", {"feature_set": "vgg16_segmented"}, "test_macro_f1")},
     {"source": "Mohanty et al. (2016)", "setting": "best model tested on internet images", "metric": "accuracy",
-     "published": 0.314, "ours": ("wp3_lab_to_field", {}, "accuracy")},
+     "published": 0.314, "ours": ("wp3_lab_to_field", {"feature_set": "vgg16_color", "model": "linear_svm",
+                                                       "train_classes": "all", "domain": "plantdoc"}, "accuracy")},
     {"source": "Noyan (2022)", "setting": "8 background pixels only (chance 0.026)", "metric": "accuracy",
-     "published": 0.49, "ours": ("wp5_bias", {"part": "a"}, "test_accuracy")},
+     "published": 0.49, "ours": ("wp5_bias", {"feature_set": "border_pixels"}, "test_accuracy")},
     {"source": "Tan et al. (2021)", "setting": "SVM on color + GLCM, PlantVillage tomato (10 classes)",
      "metric": "accuracy", "published": 0.910, "ours": ("wp5_benchmark_tomato", {"feature_set": "hc_leaf"}, "test_accuracy")},
     {"source": "Tan et al. (2021)", "setting": "ResNet34, PlantVillage tomato (10 classes)", "metric": "accuracy",
