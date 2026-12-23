@@ -17,7 +17,7 @@
 - RQ5: 8 background pixels are enough for half of the images, and a random split adds 0.02 to 0.03 to the macro-F1. Our groups miss many photographs of the same leaf, so the real leakage is probably larger.
 - RQ2: color carries most of the signal, then HOG and texture. Shape and lesion features are weak alone, but the 123 features together match VGG16 with the same linear SVM.
 - Overfitting: a tree with no depth limit gets 1.000 accuracy in training and 0.739 in validation. 300 trees decrease the error from 29.2 % to 8.6 %; independent trees would give almost 0 %, so the trees are correlated.
-- Validation: TBD (cost, T5.8)
+- Validation: the extraction takes most of the time (147 ms per image), and each classifier then needs less than 5 ms. The Perceptron and the three SVMs are on the Pareto front. The linear SVM trains in 309 s and predicts about 2,000 times faster than the Gaussian SVM, which trains in 23 s and needs 3.3 ms per image (`results/wp5_complexity.csv`)
 
 **Limitations:**
 - Kernel SVMs are tuned on PV-Sub, not on the full train split. Their cv_mean comes from a smaller training set than the other models', which biases the "best 2" and "best 4" choices of T5.4 to T5.10 against them.

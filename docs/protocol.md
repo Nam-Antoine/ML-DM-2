@@ -62,7 +62,7 @@ T5.4 to T5.10 reuse the best parameters found in T5.3, without new tuning, so th
 | T5.5 leakage | train ∪ test | random forest on `hc_leaf`, kNN on VGG16 | random image-level 80/20 vs near-duplicate-grouped 80/20, seeds 42 to 46 | `wp5_leakage.csv` |
 | T5.6 bias | 8 border pixels alone (24 values, the comparison with Noyan), and with the 10-pixel frame (36 values); `hc_full` vs `hc_leaf`; VGG16 color, grayscale, segmented | random forest; 2 best; linear SVM | vs chance (0.026) and Noyan (0.490) | `wp5_bias.csv` |
 | T5.7 ROC | healthy vs diseased, `hc_leaf` | 4 best of T5.3 | ROC curves, AUC; threshold at TPR ≥ 0.95 | `wp5_binary_roc.csv`, `wp5_binary_auc.csv` |
-| T5.8 complexity | `hc_leaf`, T3.6 extraction times | all | course complexity; fit and prediction times measured again, one model at a time on a quiet machine; Pareto front | `wp5_complexity.csv` |
+| T5.8 complexity | `hc_leaf`, T3.6 extraction times | all | course complexity; fit and prediction times measured again, one model at a time on a quiet machine (median of 5 predictions when one takes less than a second); Pareto front | `wp5_complexity.csv` |
 | T5.9 benchmark | published numbers (README §7.2); tomato subset (10 classes) | best handcrafted, linear SVM on VGG16 | like-for-like with Tan et al. (2021) | `wp5_benchmark.csv` |
 
 In T5.7 the positive class is "diseased": missing a disease costs more than a false alarm. The threshold that reaches TPR ≥ 0.95 is chosen on out-of-fold scores of the training rows (grouped 5-fold CV), never on the test set; the test TPR and FPR are then reported at that threshold.

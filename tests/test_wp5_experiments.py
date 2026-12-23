@@ -1,4 +1,5 @@
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -244,6 +245,25 @@ def test_roc_positive_class_is_diseased(classified_env):
 def test_pareto_front():
     f1, t = np.array([0.9, 0.8, 0.95, 0.7]), np.array([10, 5, 50, 20])
     assert wp5_experiments.pareto_front(f1, t).tolist() == [True, True, True, False]
+
+
+def test_time_model_repeats_only_the_short_predictions():
+    class Model:
+        def __init__(self, seconds):
+            self.seconds, self.calls = seconds, 0
+
+        def fit(self, X, y):
+            return self
+
+        def predict(self, X):
+            self.calls += 1
+            time.sleep(self.seconds)
+            return np.zeros(len(X), dtype=int)
+
+    X, y, rows = np.zeros((4, 1)), np.zeros(4, dtype=int), np.arange(4)
+    quick, slow = Model(0.0), Model(1.05)
+    assert wp5_experiments._time_model(quick, X, y, rows, rows)["infer_ms_per_image"] >= 0 and quick.calls == 5
+    assert wp5_experiments._time_model(slow, X, y, rows, rows)["infer_ms_per_image"] > 250 and slow.calls == 1
 
 
 def test_complexity_without_wp3_timing(classified_env):

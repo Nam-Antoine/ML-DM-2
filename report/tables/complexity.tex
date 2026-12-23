@@ -4,18 +4,19 @@
 \begin{table}[t]\centering\footnotesize
 \caption{Theoretical complexity (course formulas where available) and measured running time.
 $n$: samples, $d$: features, $c$: classes, $K$: trees or clusters, $t$: iterations, $M$: SOM neurons.
-\TBD{hardware}.}\label{tab:complexity}
+Classifiers: 123 leaf-only features, 43{,}423 training images, AMD Ryzen 7
+7735HS (kNN and the random forest use 8 cores, the others 1 core); GPU: NVIDIA RTX 4060 Laptop.}\label{tab:complexity}
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}ll@{}}
 \toprule
 Method & Training & Prediction & Train time & Time/image \\
 \midrule
-kNN & none (stores the data) & $O(n d)$ per query & \TBD{} & \TBD{} \\
-Perceptron & $O(t n d)$ per class & $O(c d)$ & \TBD{} & \TBD{} \\
-Linear SVM & $\approx O(n d)$ per pass & $O(c d)$ & \TBD{} & \TBD{} \\
-Polynomial / Gaussian SVM & $O(n^2 d)$ to $O(n^3)$ & $O(n_{SV} d)$ & \TBD{} & \TBD{} \\
-Decision tree & $O(d\, n \log n)$ & $O(\text{depth})$ & \TBD{} & \TBD{} \\
-Random forest & $\theta(K d\, n \log n)$ (DM5) & $O(K\cdot\text{depth})$ & \TBD{} & \TBD{} \\
+kNN & none (stores the data) & $O(n d)$ per query & $<$ 0.1\,s & 0.97\,ms \\
+Perceptron & $O(t n d)$ per class & $O(c d)$ & 8.4\,s & $<$ 0.01\,ms \\
+Linear SVM & $\approx O(n d)$ per pass & $O(c d)$ & 5.2\,min & $<$ 0.01\,ms \\
+Polynomial / Gaussian SVM & $O(n^2 d)$ to $O(n^3)$ & $O(n_{SV} d)$ & 22.5\,s / 23.1\,s & 1.8\,ms / 3.3\,ms \\
+Decision tree & $O(d\, n \log n)$ & $O(\text{depth})$ & 52.3\,s & $<$ 0.01\,ms \\
+Random forest & $\theta(K d\, n \log n)$ (DM5) & $O(K\cdot\text{depth})$ & 1.8\,min & 0.03\,ms \\
 k-means & $\theta(K n t)$ distances (DM3) & $O(K d)$ & \TBD{} & --- \\
 Hierarchical clustering & $O(n^2)$ to $O(n^3)$ (DM3) & --- & \TBD{} & --- \\
 DBSCAN & $O(n^2)$ naive & --- & \TBD{} & --- \\
@@ -23,8 +24,8 @@ SOM & $O(t n M d)$ & --- & \TBD{} & --- \\
 PCA & $O(n d^2 + d^3)$ & $O(p d)$ & \TBD{} & --- \\
 Laplacian score & $O(n^2 d)$ & --- & \TBD{} & --- \\
 Apriori & several passes; grows with frequent itemsets & --- & \TBD{} & --- \\
-GLCM + LBP extraction & $O(\text{pixels})$ per image & --- & --- & \TBD{} \\
-VGG16 features & --- & $\approx$ 15 GFLOPs / image & --- & \TBD{CPU, GPU} \\
+GLCM + LBP extraction & $O(\text{pixels})$ per image & --- & --- & 38.2\,ms \\
+VGG16 features & --- & $\approx$ 15 GFLOPs / image & --- & CPU 146.8\,ms, GPU 5.4\,ms \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -637,12 +637,12 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 
 | Method | Training complexity | Prediction complexity | Measured train time | Measured time / image |
 |---|---|---|---|---|
-| kNN | none (stores the data) | O(n·d) per query | TBD | TBD |
-| Perceptron | O(t·n·d) per class | O(c·d) | TBD | TBD |
-| Linear SVM | about O(n·d) per pass | O(c·d) | TBD | TBD |
-| Polynomial / Gaussian SVM | O(n²·d) to O(n³) | O(n_SV·d) | TBD | TBD |
-| Decision tree | O(d·n log n) | O(depth) | TBD | TBD |
-| Random forest | θ(K·d·n log n) (course, DM5) | O(K·depth) | TBD | TBD |
+| kNN | none (stores the data) | O(n·d) per query | < 0.1 s | 0.97 ms |
+| Perceptron | O(t·n·d) per class | O(c·d) | 8.4 s | < 0.01 ms |
+| Linear SVM | about O(n·d) per pass | O(c·d) | 5.2 min | < 0.01 ms |
+| Polynomial / Gaussian SVM | O(n²·d) to O(n³) | O(n_SV·d) | 22.5 s / 23.1 s | 1.8 ms / 3.3 ms |
+| Decision tree | O(d·n log n) | O(depth) | 52.3 s | < 0.01 ms |
+| Random forest | θ(K·d·n log n) (course, DM5) | O(K·depth) | 1.8 min | 0.03 ms |
 | k-means | θ(K·n·t) distance computations (course, DM3), each O(d) | O(K·d) | TBD | — |
 | Hierarchical clustering | O(n²) to O(n³) (course, DM3) | — | TBD | — |
 | DBSCAN | O(n²) naive | — | TBD | — |
@@ -650,8 +650,8 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 | PCA | O(n·d² + d³) (covariance + eigenvectors); SVD for large *d* | O(p·d) | TBD | — |
 | Laplacian score | O(n²·d) (kNN graph) | — | TBD | — |
 | Apriori | several passes over the data; grows with the number of frequent itemsets | — | TBD | — |
-| GLCM + LBP extraction | O(pixels) per image | — | — | TBD |
-| VGG16 features | — | about 15 GFLOPs per 224 × 224 image | — | TBD (CPU and GPU) |
+| GLCM + LBP extraction | O(pixels) per image | — | — | 38.2 ms |
+| VGG16 features | — | about 15 GFLOPs per 224 × 224 image | — | CPU 146.8 ms, GPU 5.4 ms |
 
 ---
 

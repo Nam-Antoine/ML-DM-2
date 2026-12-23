@@ -9,6 +9,7 @@ never the highest test score (T5.1).
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -632,6 +633,18 @@ def _extraction_ms() -> float:
     return float(row["median_seconds_per_image"].iloc[0] * 1000) if len(row) else float("nan")
 
 
+def _time_model(model, X: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx: np.ndarray, repeats: int = 5) -> dict:
+    """evaluate(), with the median of several predictions when one takes less than a second: one short time is not reliable."""
+    metrics = evaluate(model, X, y, train_idx, test_idx)
+    times = [metrics["infer_ms_per_image"]]
+    if times[0] * len(test_idx) < 1000:
+        for _ in range(repeats - 1):
+            start = time.perf_counter()
+            model.predict(X[test_idx])
+            times.append((time.perf_counter() - start) / len(test_idx) * 1000)
+    return metrics | {"infer_ms_per_image": float(np.median(times))}
+
+
 def _measure_times(ctx: Context, clf: pd.DataFrame) -> pd.DataFrame:
     """Fit and predict time of every model of wp5_classifiers.csv, one model at a time (run it on a quiet machine).
 
@@ -647,12 +660,40 @@ def _measure_times(ctx: Context, clf: pd.DataFrame) -> pd.DataFrame:
             model = make_baseline("most_frequent" if row.model == "majority" else "stratified")
         else:
             model = clone(tuned[row.model])
-        metrics = evaluate(model, X, ctx.y, rows_for(ctx, row.fit_on), ctx.split.test_idx)
+        metrics = _time_model(model, X, ctx.y, rows_for(ctx, row.fit_on), ctx.split.test_idx)
         if abs(metrics["test_macro_f1"] - row.test_macro_f1) > 0.002:
             raise ValueError(f"{row.model}: macro-F1 {metrics['test_macro_f1']:.4f} here, {row.test_macro_f1:.4f} in "
                              "wp5_classifiers.csv: rerun T5.3 first")
         records.append({"train_time_s": metrics["train_time_s"], "infer_ms_per_image": metrics["infer_ms_per_image"]})
     return pd.DataFrame(records)
+
+
+# Side of the name of a model in fig54: (offset in points, horizontal alignment, vertical alignment).
+PARETO_LABELS = {"linear_svm": ((0, 6), "center", "bottom"), "poly_svm": ((-2, 6), "right", "bottom"),
+                 "rbf_svm": ((-4, 5), "right", "bottom"), "bagging": ((0, -6), "center", "top"),
+                 "knn": ((0, -6), "center", "top"), "voting": ((0, -6), "center", "top")}
+
+
+def _plot_pareto(df: pd.DataFrame, version: str) -> None:
+    """fig54: macro-F1 against the prediction time. The two baselines are left out.
+
+    The extraction time is the same for every model, so it changes neither the order nor the Pareto front.
+    """
+    df = df[~df["model"].isin(["majority", "stratified"])]
+    fig, ax = plt.subplots(figsize=(4.6, 2.9))
+    front = df[df["pareto"]].sort_values("infer_ms_per_image")
+    others = df[~df["pareto"]]
+    ax.plot(front["infer_ms_per_image"], front["test_macro_f1"], color="C0", linewidth=1.4, marker="o", markersize=6, label="Pareto front")
+    ax.scatter(others["infer_ms_per_image"], others["test_macro_f1"], color="#8c8c8c", s=32, zorder=3, label="other models")
+    for row in df.itertuples():
+        offset, ha, va = PARETO_LABELS.get(row.model, ((6, 0), "left", "center"))
+        ax.annotate(MODEL_NAMES[row.model], (row.infer_ms_per_image, row.test_macro_f1), fontsize=7, xytext=offset,
+                    textcoords="offset points", ha=ha, va=va)
+    ax.set_xscale("log")
+    ax.margins(x=0.08, y=0.12)
+    ax.set(xlabel="prediction time per image (ms, log scale)", ylabel="macro-F1 (test)")
+    ax.legend(loc="lower right", frameon=False)
+    savefig_wp5(fig, "fig54_pareto", version)
 
 
 def run_complexity(cfg: RunConfig) -> pd.DataFrame:
@@ -675,17 +716,7 @@ def run_complexity(cfg: RunConfig) -> pd.DataFrame:
     df["pareto"] = pareto_front(df["test_macro_f1"], time_axis)
     save_wp5(df, "wp5_complexity", ctx.version)
 
-    fig, ax = plt.subplots(figsize=(3.5, 3))
-    ax.scatter(time_axis, df["test_macro_f1"], color="C0")
-    front = df[df["pareto"]].assign(t=time_axis[df["pareto"]]).sort_values("t")
-    ax.plot(front["t"], front["test_macro_f1"], color="C3", label="Pareto front")
-    for model, t, f1 in zip(df["model"], time_axis, df["test_macro_f1"]):
-        ax.annotate(MODEL_NAMES[model], (t, f1), fontsize=6, xytext=(2, 2), textcoords="offset points")
-    ax.set_xscale("log")
-    label = "inference" if np.isnan(extraction) else "extraction + inference"
-    ax.set(xlabel=f"{label} time per image (ms)", ylabel="macro-F1 (test)")
-    ax.legend()
-    savefig_wp5(fig, "fig54_pareto", ctx.version)
+    _plot_pareto(df, ctx.version)
     return df.assign(split_version=ctx.version)
 
 

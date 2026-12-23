@@ -143,5 +143,15 @@ the background.}{fig:bias}
 
 \subsection{Complexity and running time}\label{sec:complexity}
 \Cref{tab:complexity} gives the complexity of each method from the course and the measured times.
-\todo{WP5 (T5.8): Pareto front, macro-F1 against the prediction time.}
+We measured one model at a time, and no other large program used the computer.
+
+The extraction of the features takes most of the time. The 123 features need \res{146.9\,ms}{results/wp3\_timing.csv} per image on one core. VGG16 needs
+\res{146.8\,ms}{results/wp3\_timing.csv} on 8 cores and \res{5.4\,ms}{results/wp3\_timing.csv} on the GPU. After the extraction, each classifier needs less than 5\,ms per image.
+
+The Perceptron and the three SVMs give the best compromises between macro-F1 and prediction time (\cref{fig:pareto}). The linear SVM has the longest
+training (\res{309\,s}{results/wp5\_complexity.csv}), because its solver reads the data many times. But it predicts approximately 2{,}000 times faster than the
+Gaussian SVM, which compares each image with its support vectors. The Gaussian SVM needs only \res{23\,s}{results/wp5\_complexity.csv} for the training and \res{3.3\,ms}{results/wp5\_complexity.csv} per
+image. This is small in comparison with the extraction. Thus, the Gaussian SVM is the best choice for this problem.
+\placeholderfig[0.6\linewidth]{fig54_pareto.png}{Test macro-F1 against the prediction time per image, without the extraction of the features. No other model is
+better than the models of the Pareto front on the two axes.}{fig:pareto}
 \input{tables/complexity}
