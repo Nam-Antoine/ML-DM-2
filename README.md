@@ -138,7 +138,7 @@ The course (DM1) splits data mining into two objectives: **understanding**, with
 ### 2.3 Data rules (apply to everyone)
 
 0. **Lecturer's rule: images only, converted to vectors.** The only inputs are the image pixels and the class label (the folder name). Every image is converted into a vector (raw pixels, handcrafted descriptors, HOG or VGG16 features) before any analysis. **No metadata of any kind** enters an analysis or a model: no `leaf_id`, no leaf map, no provided split lists, no file names or paths, and no `crop` or `disease` column as an input feature. `crop` and `disease`, parsed from the class label, may be used only as targets or to evaluate results (e.g. NMI against crop). File names are used only to open and pair the image files. *(Lecturer's instruction, received 16 Dec 2026.)*
-1. **Images and features are never committed to Git.** `data/` and `features/` are listed in `.gitignore`. Share them through the team's shared Google Drive folder.
+1. **Images and features are never committed to Git.** `data/` and `features/` are listed in `.gitignore`. Share them through the team's [shared Google Drive folder](https://drive.google.com/drive/folders/1JGbA0ZEFbcRgunC0FQafklL-m7KP5Gd-).
 2. **Use one split everywhere:** the image-based 80/20 split from T1.6 (`data/split.csv`), stratified by class, with each near-duplicate group on one side. Cross-validation is grouped the same way. Nothing is ever fitted on test images: no scaler, PCA, feature selection, discretisation bins or rules. Descriptive EDA (WP2) may cover the whole dataset.
 3. **PV-Sub** is a stratified subset of the train split, with at most 300 images per class and seed 42. It is defined once in `data/subset_index.csv` (T1.6). Use it for the costly algorithms: t-SNE, hierarchical clustering, DBSCAN, SOM, Laplacian score, wrapper selection and kernel-SVM tuning.
 4. Use **seed 42** everywhere. The class order is the alphabetical label order defined in `src/config.py`.
@@ -225,7 +225,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 
 *Goal: know exactly what is in the data (RQ1) and produce the clean index that every other WP uses. Course: DM2 (cleaning, integration), DM1 (anomaly detection).*
 
-> **Status (22 Dec 2026):** the audit was run on the 54,305 images. The split uses the threshold 0.50: 43,423 train images, 10,856 test images and 11,126 images in PV-Sub. `data/*.csv` and `features/vgg16_color*.npy` are not in Git: get them from the shared Drive.
+> **Status (22 Dec 2026):** the audit was run on the 54,305 images. The split uses the threshold 0.50: 43,423 train images, 10,856 test images and 11,126 images in PV-Sub. `data/*.csv` and `features/vgg16_color*.npy` are not in Git: copy them from the [shared Drive](https://drive.google.com/drive/folders/1JGbA0ZEFbcRgunC0FQafklL-m7KP5Gd-), the CSV files into `data/` and the `.npy` files into `features/`.
 
 > **Run WP1:** in the project environment:
 > 1. `python -m src.wp1_audit` writes `data/metadata.csv`, `data/clean_index.csv`, `data/plantdoc_metadata.csv`, `results/wp1_*.csv` and the figures 11 and 13.
