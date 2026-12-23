@@ -13,9 +13,13 @@ association rules. Then we use the course classifiers to measure what the featur
 
 The audit shows that the files are in good condition: the cleaning removes only
 \res{26}{results/wp1\_cleaning\_log.csv} images. But perceptual hashes find many similar pairs of
-images with different diseases, probably because of the uniform backgrounds. \TBD{Key findings when the WP5 results are available: leakage gap
-(wp5\_leakage), background-only accuracy (wp5\_bias), laboratory-to-field drop (wp3\_lab\_to\_field),
-best classifier and its cost.}
+images with different diseases, probably because of the uniform backgrounds. With 123 features that a person
+can interpret, a Gaussian SVM gets a macro-F1 of \res{0.951}{results/wp5\_classifiers.csv}. With VGG16
+features added, it gets \res{0.977}{results/wp5\_ablation.csv}. But a part of this score does not come from
+the symptoms. A model that sees only 8 border pixels gets an accuracy of
+\res{50.3\,\%}{results/wp5\_bias.csv}, and a random split adds \res{0.026}{results/wp5\_leakage.csv} to the
+macro-F1 of a random forest. On field images, the accuracy of the best of four models decreases from
+\res{93.7\,\%}{results/wp3\_lab\_to\_field.csv} to \res{22.3\,\%}{results/wp3\_lab\_to\_field.csv}.
 \end{abstract}
 
 \vspace{0.6cm}

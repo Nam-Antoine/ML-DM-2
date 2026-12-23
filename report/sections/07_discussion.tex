@@ -19,27 +19,48 @@ project: a simple hash threshold cannot find photographs of the same leaf.
 Thus, we make the near-duplicate groups with clusters of VGG16 vectors (\cref{sec:cleaning}).
 
 \subsection{Comparison of methods}\label{sec:comparison}
-\todo{WP5: which classifier and which feature set are the best, and at what cost (\cref{tab:complexity}).
-Best handcrafted macro-F1 \res{\TBD{}}{results/wp5\_classifiers.csv}; best VGG16 macro-F1
-\res{\TBD{}}{results/wp5\_ablation.csv}. Comment on every method.}
-\placeholderfig{fig55_confusion.png}{Normalised confusion matrix of the best classifier. \todo{caption}}{fig:confusion}
+On the leaf-only features, the Gaussian SVM is the best model on the test split (\res{0.951}{results/wp5\_classifiers.csv}). The linear SVM gets
+\res{0.918}{results/wp5\_classifiers.csv}, and its prediction is very quick (\cref{tab:complexity}). The ensembles of trees are lower (\res{0.887}{results/wp5\_classifiers.csv} for
+the random forest), but they need no scaler. VGG16 with a linear SVM gets \res{0.921}{results/wp5\_ablation.csv}. This is almost the same
+as our 123 features with the same classifier. Thus, for this problem, features that a person can understand are as
+good as the 512 features of the network. The two sets together give the best result (\res{0.977}{results/wp5\_ablation.csv}). Thus, they
+contain different information.
+\placeholderfig{fig55_confusion.png}{Confusion matrix of the linear SVM on the leaf-only features. Each row is normalised by the
+number of test images of the class.}{fig:confusion}
 
 \subsection{Comparison with published benchmarks}\label{sec:benchmarks}
-\Cref{tab:benchmark} compares our results with published results. We give our result in two forms:
-with the protocol of each paper (random split, accuracy), and with our protocol (grouped split,
-macro-F1). The difference between the two forms is also a result. We do not expect to be better than
-deep learning. Our objective is to explain where the accuracy comes from, and what it costs.
+\Cref{tab:benchmark} compares our results with published results. The protocols are different. \citet{mohanty2016} keep
+the photographs of the same leaf on one side of the split, when they know the leaf. We do not use this information: our groups
+come only from the images. The split has an effect on the scores: a random split adds 0.02 to 0.03 to our macro-F1
+(\cref{sec:leakage-bias}). On the tomato images, our linear SVM on handcrafted
+features gets an accuracy of \res{92.2\,\%}{results/wp5\_benchmark.csv}, against 91.0\,\% for the SVM on color and GLCM of \citet{tan2021}. But our scores are lower
+than the scores of the deep networks. This is normal, because we do not train a network
+on the images. Our objective is to explain where the accuracy comes from, and what it costs. The result with 8 background
+pixels is almost the same as in \citet{noyan2022}. Thus, we find the same bias with a different split and a different protocol.
 \input{tables/benchmark}
 
 \subsection{From lab to field}\label{sec:lab-field}
-\todo{T2.7 (Greg) and T3.9 (Minh). Domain classifier AUC and the features with the largest shift;
-PlantVillage $\to$ PlantDoc drop \res{\TBD{}}{results/wp3\_lab\_to\_field.csv}, against about 31\,\% in
-\citet{mohanty2016}. Say how much of the drop comes from bad masks on field images.}
+We train on the 17 shared classes of PlantVillage, and we test on \res{1{,}536}{results/wp3\_lab\_to\_field.csv} PlantDoc images. We use no
+PlantDoc image for training. The scores decrease strongly (\cref{fig:lab-field}). The best of the four models in the field is a linear SVM on
+VGG16: its accuracy decreases from \res{93.7\,\%}{results/wp3\_lab\_to\_field.csv} to \res{22.3\,\%}{results/wp3\_lab\_to\_field.csv}. With the handcrafted
+features, a linear SVM decreases from \res{93.3\,\%}{results/wp3\_lab\_to\_field.csv} to \res{16.9\,\%}{results/wp3\_lab\_to\_field.csv}.
+The chance level is \res{5.9\,\%}{results/wp3\_lab\_to\_field.csv}. When we train VGG16 with a linear SVM on the 38 classes, the accuracy in the field is
+\res{16.2\,\%}{results/wp3\_lab\_to\_field.csv}, against about 31\,\% in \citet{mohanty2016} on other internet images. The accuracy
+decreases more with the handcrafted features than with VGG16. A probable cause is the leaf mask: it is made for one leaf on a uniform
+background, and field images often show many leaves. These results are not final, because the class mapping is not approved.
+\todo{T2.7 (Greg): domain classifier AUC and the features with the largest shift.}
+\placeholderfig{fig34_lab_to_field.png}{(a) Accuracy in the laboratory and in the field, for models trained on the shared classes. (b) Recall
+of each class for the best field model.}{fig:lab-field}
 
 \subsection{Error analysis}\label{sec:errors}
 \Cref{tab:errors} gives the main sources of error and bias, and how the project controls them.
-\todo{T5.10, T4.5, T1.8: most confused pairs of classes, compared with the similarity tree and the
-label-noise candidates.}
+The linear SVM makes \res{730}{results/wp5\_errors.csv} errors on the 10{,}856 test images (\cref{fig:confusion}). Tomato images
+are \res{57.8\,\%}{results/wp5\_errors.csv} of these errors. The model confuses gray leaf spot of corn with northern leaf blight
+(\res{12.6\,\%}{results/wp5\_confused\_pairs.csv} of the images of the class), and tomato early blight with target spot (\res{10.0\,\%}{results/wp5\_confused\_pairs.csv}).
+These diseases make similar brown spots, and our features do not describe the form of a spot. The model also confuses
+late blight of potato with late blight of tomato (\res{8.5\,\%}{results/wp5\_confused\_pairs.csv}): it is the same disease on two crops. Only
+\res{14.8\,\%}{results/wp5\_errors.csv} of the errors confuse a healthy leaf with a diseased leaf.
+\todo{T4.5, T1.8: compare with the similarity tree and the label-noise candidates (results/wp5\_errors.csv).}
 
 \begin{table}[t]\centering\small
 \caption{Main sources of error and bias, their effect, and how the project controls them.}\label{tab:errors}
@@ -62,14 +83,22 @@ We fit nothing on the test images: not the scalers, the PCA, the feature selecti
 bins or the rules. We select all models with grouped 5-fold cross-validation on the training split.
 But the feature rankings and the cross-validation of \cref{sec:selection} use the same training images.
 Thus, those curves are a little optimistic. We compare the feature sets again on the test split.
-\todo{T5.3: training and validation curves of the decision tree; forest accuracy against the number of trees.}
+\Cref{fig:overfitting} shows overfitting on two models. A decision tree with no depth limit gets an accuracy of
+\res{1.000}{results/wp5\_tree\_depth.csv} on the training folds, but only \res{0.739}{results/wp5\_tree\_depth.csv} on the
+validation folds. Above depth 20, the validation accuracy does not increase much. A random forest decreases this
+problem: one tree has an error of \res{29.2\,\%}{results/wp5\_ensemble\_theory.csv}, and 300 trees have
+\res{8.6\,\%}{results/wp5\_ensemble\_theory.csv}. The binomial formula of the course gives an error near 0 for 300 independent
+trees. Thus, our trees are not independent: they make many errors on the same images (DM5).
+\placeholderfig{fig56_overfitting_ensembles.png}{(a) Accuracy of a decision tree against its maximum depth. (b) Accuracy of the
+random forest against the number of trees, with the prediction for independent trees.}{fig:overfitting}
 
 \subsection{Limitations}\label{sec:limitations}
 \begin{itemize}
   \item The near-duplicate groups do not find all the photographs of a leaf. Many photographs of the same leaf
         stay in different groups. Thus, leakage remains in the split, and the test scores can be too high.
-  \item The $O(n^2)$ methods and the kernel SVMs use \PVsub{}, not the full training split. Thus, the
-        kernel SVMs learn from fewer images than the other models.
+  \item The $O(n^2)$ methods use \PVsub{}, not the full training split. We also tune the kernel SVMs on \PVsub{}.
+        Thus, their cross-validation score is too low in comparison with the other models.
+  \item The best $C$ of the linear SVM is 1, the largest value that we tested. A larger $C$ can possibly give a better score.
   \item The k-means mask can include background pixels or miss leaf pixels on field images.
   \item The rules use only summaries of color, texture and shape. They cannot see the form of a spot
         (rings, angular edges), which separates many leaf spots.

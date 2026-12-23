@@ -38,12 +38,12 @@
 | Estimated label-noise rate (95 % CI) | TBD | `results/wp1_label_noise.csv` |
 | Most discriminative feature family (filters, wrappers, embedded) | TBD | `results/wp4_feature_ranking.csv` |
 | Do images cluster by crop or by disease? (NMI crop vs NMI disease) | TBD | `results/wp4_clustering_metrics.csv` |
-| Best classifier on handcrafted features (macro-F1, test) | TBD | `results/wp5_classifiers.csv` |
-| Best result on VGG16 features (linear SVM, macro-F1, test) | TBD | `results/wp5_ablation.csv` |
-| Healthy vs diseased: best AUC | TBD | `results/wp5_binary_roc.csv` |
-| Accuracy inflation from leakage (random vs near-duplicate-grouped split) | TBD | `results/wp5_leakage.csv` |
-| Accuracy using background pixels only (chance = 2.6 %) | TBD | `results/wp5_bias.csv` |
-| Lab → field drop (PlantVillage → PlantDoc) | TBD | `results/wp3_lab_to_field.csv` |
+| Best classifier on handcrafted features (macro-F1, test) | Gaussian SVM: 0.951 (linear SVM, best in cross-validation: 0.918) | `results/wp5_classifiers.csv` |
+| Best result on VGG16 features (linear SVM, macro-F1, test) | 0.921 (with the handcrafted features, Gaussian SVM: 0.977) | `results/wp5_ablation.csv` |
+| Healthy vs diseased: best AUC | 0.9994 (Gaussian SVM) | `results/wp5_binary_auc.csv` |
+| Accuracy inflation from leakage (random vs near-duplicate-grouped split) | random forest: +0.026 macro-F1 (95 % CI 0.021 to 0.030); kNN on VGG16: +0.022 macro-F1 (95 % CI 0.018 to 0.025) | `results/wp5_leakage.csv` |
+| Accuracy using background pixels only (chance = 2.6 %) | 8 border pixels: 50.3 %; with the 10-pixel frame: 72.4 % | `results/wp5_bias.csv` |
+| Lab → field drop (PlantVillage → PlantDoc) | VGG16, linear SVM, shared classes: accuracy 93.7 % → 22.3 % (mapping not approved yet) | `results/wp3_lab_to_field.csv` |
 
 ---
 
@@ -621,13 +621,13 @@ flowchart TD
 
 | Source | Setting | Published result | Our comparable result |
 |---|---|---|---|
-| Mohanty et al., 2016 | GoogLeNet, transfer learning, **color**, 80–20 | mean F1 = 0.9934 (accuracy 99.35 %) | TBD (T5.4, T5.9) |
-| Mohanty et al., 2016 | GoogLeNet, transfer learning, **grayscale**, 80–20 | mean F1 = 0.9800 | TBD (T5.6b) |
-| Mohanty et al., 2016 | GoogLeNet, transfer learning, **segmented**, 80–20 | mean F1 = 0.9925 | TBD (T5.6b) |
-| Mohanty et al., 2016 | Best model tested on internet images | accuracy ≈ 31.4 % | TBD (T3.9) |
-| Noyan, 2022 | Model using only 8 background pixels | accuracy 49.0 % (chance 2.6 %) | TBD (T5.6a) |
-| Tan et al., 2021 | SVM on color + GLCM, PlantVillage tomato (10 classes) | accuracy 91.0 % | TBD (T5.9) |
-| Tan et al., 2021 | ResNet34, PlantVillage tomato (10 classes) | accuracy 99.7 % | TBD (T5.9) |
+| Mohanty et al., 2016 | GoogLeNet, transfer learning, **color**, 80-20 | mean F1 = 0.9934 (accuracy 99.35 %) | VGG16, linear SVM: F1 = 0.921 |
+| Mohanty et al., 2016 | GoogLeNet, transfer learning, **grayscale**, 80-20 | mean F1 = 0.9800 | VGG16, linear SVM: F1 = 0.860 |
+| Mohanty et al., 2016 | GoogLeNet, transfer learning, **segmented**, 80-20 | mean F1 = 0.9925 | VGG16, linear SVM: F1 = 0.901 |
+| Mohanty et al., 2016 | Best model tested on internet images | accuracy ≈ 31.4 % | VGG16, linear SVM, PlantDoc: 16.2 % |
+| Noyan, 2022 | Model using only 8 background pixels | accuracy 49.0 % (chance 2.6 %) | random forest: 50.3 % |
+| Tan et al., 2021 | SVM on color + GLCM, PlantVillage tomato (10 classes) | accuracy 91.0 % | handcrafted, linear SVM: 92.2 % |
+| Tan et al., 2021 | ResNet34, PlantVillage tomato (10 classes) | accuracy 99.7 % | VGG16, linear SVM: 90.6 % |
 
 > Our results are **not expected to beat** the deep-learning numbers. The point is to explain **where accuracy comes from** (features, symptoms, bias, leakage) and **what it costs**.
 
