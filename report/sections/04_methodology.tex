@@ -57,7 +57,9 @@ between two photographs. Thus, we use the hashes only to examine the data, and n
 vector to length 1. Then we apply PCA (128 components) and scale each component to unit variance. In each
 class, we use hierarchical clustering (average linkage, cosine distance, DM3). We cut the tree at the distance
 \res{0.50}{results/wp1\_dup\_groups.csv}. A team member examined
-\res{\TBD{50}}{results/wp1\_group\_review.csv} pairs of images to select this distance. We make the groups
+\res{50}{results/wp1\_group\_review.csv} pairs of images to select this distance. Up to this distance,
+\res{17}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf. Above it, only
+\res{3}{results/wp1\_group\_review.csv} of 25 pairs do. We make the groups
 before the split, thus this PCA uses all clean images. No classifier uses it. The groups with two images or
 more contain \res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images (\cref{fig:groups}).
 

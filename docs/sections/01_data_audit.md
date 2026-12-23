@@ -9,6 +9,7 @@
 - 4,283 images outside the 1st-99th percentile range of at least one quality measure (`results/wp1_quality.csv`)
 - 2,578 PlantDoc images, all readable; 17 of the 28 class folders have a candidate PlantVillage class (`results/wp1_plantdoc_integrity.csv`, `configs/plantdoc_mapping.csv`)
 - 27,333 groups at the threshold 0.50; 72.0 % of the images are in a group of 2 or more, and the largest group has 129 images (`results/wp1_dup_groups.csv`, effect of the threshold in `results/wp1_dup_groups_by_threshold.csv`)
+- Manual review of 50 pairs of clusters: up to the distance 0.50, 17 of 25 pairs show the same leaf; above it, 3 of 25 (`results/wp1_group_review.csv`)
 - Split: 43,423 train and 10,856 test images; between 19.7 % and 20.2 % of each class is in the test split (`results/wp1_dup_groups.csv`). PV-Sub: 11,126 images, 122 to 300 per class (`data/subset_index.csv`)
 
 **Figures to use:** `figures/fig11_duplicates.png` (candidate pairs from the hashes); `figures/fig12_dup_groups.png` (size of the groups in each class); `figures/fig13_quality.png` (distribution of the quality measures).
@@ -21,4 +22,4 @@
 **Limitations:**
 - Many photos of the same leaf stay in different groups, so leakage remains and the test scores can be too high.
 - 1,196 segmented images are paired after removing a prefix from the file name; nobody checked these pairs by eye (`results/wp1_pairing_review.csv`).
-- Still to do by hand: the column `same_leaf` for the 50 cluster pairs, the 30 quality outliers and the PlantDoc mapping (Greg).
+- Still to do by hand: the review of the 30 quality outliers and the PlantDoc mapping (Greg).
