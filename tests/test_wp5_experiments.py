@@ -264,6 +264,18 @@ def test_complexity_adds_wp3_extraction_time(classified_env):
     assert df.loc["knn", "total_ms_per_image"] == pytest.approx(20.0 + df.loc["knn", "infer_ms_per_image"])
 
 
+def test_complexity_measures_its_own_times_on_the_same_models(classified_env):
+    dirs, out = classified_env
+    path = out.unofficial / "wp5_classifiers.csv"
+    table = pd.read_csv(path).assign(train_time_s=-1.0, infer_ms_per_image=-1.0)
+    table.to_csv(path, index=False)
+    df = wp5_experiments.run_complexity(_quick(dirs))
+    assert (df.train_time_s > 0).all() and (df.infer_ms_per_image > 0).all()
+    table.assign(test_macro_f1=table.test_macro_f1 - 0.1).to_csv(path, index=False)
+    with pytest.raises(ValueError, match="rerun T5.3"):
+        wp5_experiments.run_complexity(_quick(dirs))
+
+
 def test_benchmark_tomato_subset_has_ten_classes(classified_env):
     dirs, out = classified_env
     df = wp5_experiments.run_benchmark(_quick(dirs))

@@ -1,0 +1,12 @@
+model,feature_set,best_params,cv_mean,cv_std,test_macro_f1,test_accuracy,test_precision_macro,test_recall_macro,train_time_s,infer_ms_per_image,precision_at_10,tuned_on,fit_on,split_version
+majority,hc_leaf,{},0.00484741,2.48263e-07,0.00485031,0.101511,0.00267133,0.0263158,0,0.000677146,,train,train,t1.6
+stratified,hc_leaf,{},0.0263702,0.000307567,0.0247916,0.0446758,0.0248648,0.024757,0.00108695,0.00185988,,train,train,t1.6
+knn,hc_leaf,"{""clf__metric"": ""manhattan"", ""clf__n_neighbors"": 5}",0.845989,0.00841245,0.856641,0.891304,0.866907,0.852786,0.162289,1.32319,0.802865,train,train,t1.6
+perceptron,hc_leaf,"{""clf__eta0"": 1}",0.831969,0.0123243,0.836567,0.882369,0.862629,0.824617,10.1337,0.00176465,,train,train,t1.6
+linear_svm,hc_leaf,"{""clf__C"": 1}",0.917112,0.00271404,0.917595,0.932756,0.92112,0.915181,388.863,0.00714569,,train,train,t1.6
+poly_svm,hc_leaf,"{""clf__C"": 10, ""clf__degree"": 2}",0.888532,0.00487169,0.934414,0.948416,0.937113,0.933159,32.0936,2.28079,,pv_sub,train,t1.6
+rbf_svm,hc_leaf,"{""clf__C"": 10, ""clf__gamma"": ""scale""}",0.910816,0.00428542,0.950959,0.961772,0.951792,0.950874,27.262,3.95323,,pv_sub,train,t1.6
+tree,hc_leaf,"{""clf__criterion"": ""entropy"", ""clf__max_depth"": 20}",0.680418,0.0041165,0.688124,0.75654,0.690837,0.687837,70.2187,0.00750672,,train,train,t1.6
+forest,hc_leaf,"{""clf__max_features"": 0.3, ""clf__n_estimators"": 300}",0.888581,0.00333351,0.887351,0.913596,0.904181,0.875426,272.126,0.183559,,train,train,t1.6
+bagging,hc_leaf,{},0.866872,0.0049022,0.863603,0.896371,0.877966,0.854171,209.957,0.0519059,,train,train,t1.6
+voting,hc_leaf,{},,,0.924614,0.940217,0.931112,0.920962,273.562,6.12708,,,train,t1.6

@@ -1,0 +1,10 @@
+part,feature_set,model,test_macro_f1,test_accuracy,chance,noyan_accuracy,note,split_version
+a,border_pixels,forest,0.359455,0.503132,0.0263158,0.49,,t1.6
+a,background,forest,0.635398,0.724116,0.0263158,0.49,,t1.6
+b,hc_full,linear_svm,0.915746,0.928519,0.0263158,,,t1.6
+b,hc_full,rbf_svm,0.966004,0.97301,0.0263158,,,t1.6
+b,hc_leaf,linear_svm,0.917595,0.932756,0.0263158,,,t1.6
+b,hc_leaf,rbf_svm,0.950959,0.961772,0.0263158,,,t1.6
+b,vgg16_color,linear_svm,0.92102,0.941231,0.0263158,,,t1.6
+b,vgg16_gray,linear_svm,0.859835,0.898121,0.0263158,,,t1.6
+b,vgg16_segmented,linear_svm,0.90081,0.921334,0.0263158,,,t1.6

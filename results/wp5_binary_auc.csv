@@ -1,0 +1,5 @@
+model,auc,tpr_target,threshold_at_tpr_target,tpr_test_at_threshold,fpr_test_at_threshold,split_version
+linear_svm,0.988722,0.95,0.25567,0.947207,0.0391506,t1.6
+rbf_svm,0.999396,0.95,0.956851,0.952436,0.00165893,t1.6
+forest,0.997624,0.95,0.753333,0.954858,0.0106171,t1.6
+poly_svm,0.997784,0.95,0.874861,0.956006,0.00431321,t1.6

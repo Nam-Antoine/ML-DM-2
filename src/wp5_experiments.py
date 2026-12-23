@@ -213,7 +213,7 @@ def _tree_depth_curve(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rows: np
 
 
 def _plot_overfitting(depth: pd.DataFrame, theory: pd.DataFrame | None, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7, 3.4))
+    fig, axes = plt.subplots(1, 2, figsize=(7, 3.4), gridspec_kw={"wspace": 0.3})
     below = {"loc": "upper center", "bbox_to_anchor": (0.5, -0.22), "frameon": False}
     labels = ["None" if d is None or pd.isna(d) else str(int(d)) for d in depth["max_depth"]]
     axes[0].plot(labels, depth["train_accuracy"], marker="o", label="train")
@@ -352,20 +352,46 @@ def _topk_features(cfg: RunConfig) -> tuple[np.ndarray, list[str]]:
     return X[:, [cols.index(c) for c in wanted]], list(wanted)
 
 
+# Names of the models, feature sets and scalers in the figures.
+MODEL_NAMES = {"majority": "majority class", "stratified": "stratified random", "knn": "kNN", "perceptron": "Perceptron",
+               "linear_svm": "linear SVM", "poly_svm": "polynomial SVM", "rbf_svm": "Gaussian SVM", "tree": "decision tree",
+               "forest": "random forest", "bagging": "bagging", "voting": "voting"}
+SET_NAMES = {"hog": "HOG", "hc_leaf": "handcrafted\n(leaf)", "hc_full": "handcrafted\n(full image)", "topk": "top-k",
+             "vgg16_color": "VGG16\n(color)", "vgg16_gray": "VGG16\n(grayscale)", "vgg16_segmented": "VGG16\n(segmented)",
+             "hc_leaf+vgg16_color": "handcrafted\n+ VGG16"}
+SCALER_NAMES = {"none": "no scaler", "minmax": "min-max", "zscore": "z-score"}
+MODEL_COLORS = {"linear_svm": "C0", "rbf_svm": "C1"}
+SCALER_COLORS = {"none": "#c7c7c7", "minmax": "#8c8c8c", "zscore": "#3b3b3b"}
+
+
+def _grouped_bars(ax, table: pd.DataFrame, group_names: dict, bar_names: dict, colors: dict, rotation: int = 0) -> None:
+    """One group of bars per row and one bar per column; a missing value leaves no bar and no gap in its group."""
+    width = 0.8 / table.shape[1]
+    seen = set()
+    for x, (_, row) in enumerate(table.iterrows()):
+        values = row.dropna()
+        for i, (name, value) in enumerate(values.items()):
+            bar = ax.bar(x + (i - (len(values) - 1) / 2) * width, value, width * 0.94, color=colors.get(name),
+                         label=None if name in seen else bar_names.get(name, name))
+            ax.bar_label(bar, fmt="%.2f", fontsize=5.5, padding=1)
+            seen.add(name)
+    ax.set_xticks(range(len(table)), [group_names.get(g, g) for g in table.index], rotation=rotation, fontsize=6.5)
+    ax.grid(axis="x", visible=False)
+    ax.set_ylim(0, 1.08)
+    ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncols=table.shape[1])
+
+
 def _plot_ablation(df: pd.DataFrame, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3), gridspec_kw={"width_ratios": [3, 1.4], "wspace": 0.55})
+    fig, axes = plt.subplots(1, 2, figsize=(8.2, 2.9), gridspec_kw={"width_ratios": [1.75, 1], "wspace": 0.14})
     sets = df[(df.experiment == "feature_set") & df.test_macro_f1.notna()]
     table = sets.pivot_table(index="feature_set", columns="model", values="test_macro_f1")
     table = table.reindex([s for s in ABLATION_SETS if s in table.index])
-    table.plot.bar(ax=axes[0], width=0.8)
-    axes[0].set(xlabel="", ylabel="macro-F1 (test)", title="(a) Feature sets")
-    axes[0].tick_params(axis="x", labelrotation=45)
-    axes[0].legend(title="model", frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    names = SET_NAMES | {"hc_leaf": "all hand-\ncrafted", "vgg16_color": "VGG16", "hc_leaf+vgg16_color": "all hand-\ncrafted\n+ VGG16"}
+    _grouped_bars(axes[0], table, names, MODEL_NAMES, MODEL_COLORS)
+    axes[0].set(ylabel="macro-F1 (test)", title="(a) Feature sets")
     norm = df[df.experiment == "normalisation"].pivot_table(index="model", columns="scaler", values="test_macro_f1")
-    norm.plot.bar(ax=axes[1], width=0.8)
-    axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Normalisation")
-    axes[1].tick_params(axis="x", labelrotation=45)
-    axes[1].legend(title="scaler", frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    _grouped_bars(axes[1], norm[list(SCALER_NAMES)], MODEL_NAMES, SCALER_NAMES, SCALER_COLORS)
+    axes[1].set(title="(b) Scalers")
     savefig_wp5(fig, "fig51_ablation", version)
 
 
@@ -473,18 +499,19 @@ NOYAN_ACCURACY = 0.49  # Noyan (2022): 8 background pixels only
 
 
 def _plot_bias(df: pd.DataFrame, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3), gridspec_kw={"width_ratios": [1, 2.2]})
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9), gridspec_kw={"width_ratios": [1, 1.7], "wspace": 0.25})
     a = df[df.part == "a"].set_index("feature_set")["test_accuracy"]
-    bars = axes[0].bar(["8 pixels", "8 pixels\n+ frame", "Noyan\n(2022)", "chance"],
+    bars = axes[0].bar(["8 border\npixels", "8 pixels\n+ frame", "Noyan\n(2022)", "chance"],
                        [a.get("border_pixels", np.nan), a.get("background", np.nan), NOYAN_ACCURACY, CHANCE],
-                       color=["C0", "C0", "C7", "C7"])
-    axes[0].bar_label(bars, fmt="%.2f", fontsize=7)
-    axes[0].tick_params(axis="x", labelsize=7)
-    axes[0].set(ylabel="accuracy (test)", title="(a) Background pixels only")
+                       color=["C0", "C0", "C7", "C7"], width=0.7)
+    axes[0].bar_label(bars, fmt="%.2f", fontsize=7, padding=1)
+    axes[0].tick_params(axis="x", labelsize=6.5)
+    axes[0].grid(axis="x", visible=False)
+    axes[0].set(ylabel="accuracy (test)", title="(a) Background pixels only", ylim=(0, 1.08))
     b = df[(df.part == "b") & df.test_macro_f1.notna()]
-    b.pivot_table(index="feature_set", columns="model", values="test_macro_f1").plot.bar(ax=axes[1], width=0.8)
-    axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Background vs leaf")
-    axes[1].tick_params(axis="x", labelrotation=30)
+    table = b.pivot_table(index="feature_set", columns="model", values="test_macro_f1")
+    _grouped_bars(axes[1], table, SET_NAMES, MODEL_NAMES, MODEL_COLORS)
+    axes[1].set(ylabel="macro-F1 (test)", title="(b) With and without the background")
     savefig_wp5(fig, "fig52_bias", version)
 
 
@@ -518,6 +545,21 @@ def run_bias(cfg: RunConfig) -> pd.DataFrame:
 
 # --- T5.7 ---------------------------------------------------------------------------------------
 
+def _plot_roc(curves: pd.DataFrame, summary: pd.DataFrame, version: str) -> None:
+    """fig53: the full ROC curves, and a zoom on the corner where the best models separate."""
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3), gridspec_kw={"wspace": 0.3})
+    auc = summary.set_index("model")["auc"].sort_values(ascending=False)
+    for model, value in auc.items():
+        part = curves[curves.model == model]
+        for ax in axes:
+            ax.plot(part["fpr"], part["tpr"], linewidth=1.4, label=f"{MODEL_NAMES[model]} (AUC = {value:.4f})")
+    axes[0].plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
+    axes[0].set(xlabel="false positive rate", ylabel="true positive rate (diseased)", title="(a) Full curves")
+    axes[1].set(xlabel="false positive rate", title="(b) Zoom", xlim=(0, 0.1), ylim=(0.9, 1.002))
+    axes[0].legend(loc="lower right", fontsize=6.5)
+    savefig_wp5(fig, "fig53_roc", version)
+
+
 def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float = 0.95) -> pd.DataFrame:
     """T5.7: healthy vs diseased on hc_leaf; ROC curves and AUC of the best models (DM4).
 
@@ -532,7 +574,6 @@ def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float =
     diseased = (~is_healthy(ctx.y)).astype(int)
     test = ctx.split.test_idx
     curves, summary = [], []
-    fig, ax = plt.subplots(figsize=(3.5, 3.3))
     for model in models:
         fit_rows, _ = fit_rows_for(ctx, model)
         pipe = make_tuned(model, params.get(model, {}))
@@ -547,14 +588,10 @@ def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float =
         summary.append({"model": model, "auc": auc, "tpr_target": tpr_target, "threshold_at_tpr_target": threshold,
                         "tpr_test_at_threshold": float(flagged[sick].mean()),
                         "fpr_test_at_threshold": float(flagged[~sick].mean())})
-        ax.plot(fpr, tpr, label=f"{model} (AUC = {auc:.3f})")
-    ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
-    ax.set(xlabel="false positive rate", ylabel="true positive rate (diseased)", title="Healthy vs diseased")
-    ax.legend(loc="lower right")
-    save_wp5(pd.concat(curves, ignore_index=True), "wp5_binary_roc", ctx.version)
-    df = pd.DataFrame(summary)
+    curves, df = pd.concat(curves, ignore_index=True), pd.DataFrame(summary)
+    save_wp5(curves, "wp5_binary_roc", ctx.version)
     save_wp5(df, "wp5_binary_auc", ctx.version)
-    savefig_wp5(fig, "fig53_roc", ctx.version)
+    _plot_roc(curves, df, ctx.version)
     return df.assign(split_version=ctx.version)
 
 
@@ -595,20 +632,44 @@ def _extraction_ms() -> float:
     return float(row["median_seconds_per_image"].iloc[0] * 1000) if len(row) else float("nan")
 
 
+def _measure_times(ctx: Context, clf: pd.DataFrame) -> pd.DataFrame:
+    """Fit and predict time of every model of wp5_classifiers.csv, one model at a time (run it on a quiet machine).
+
+    The searches of T5.3 share the processor between several fits, so their times cannot be compared.
+    """
+    X, _ = load_set(ctx.cfg, "hc_leaf")
+    tuned = {m: make_tuned(m, json.loads(p)) for m, p in zip(clf["model"], clf["best_params"]) if m not in NOT_RANKED}
+    records = []
+    for row in clf.itertuples():
+        if row.model == "voting":
+            model = make_voting(*(clone(tuned[m]) for m in ("knn", "rbf_svm", "forest")))
+        elif row.model in NOT_RANKED:
+            model = make_baseline("most_frequent" if row.model == "majority" else "stratified")
+        else:
+            model = clone(tuned[row.model])
+        metrics = evaluate(model, X, ctx.y, rows_for(ctx, row.fit_on), ctx.split.test_idx)
+        if abs(metrics["test_macro_f1"] - row.test_macro_f1) > 0.002:
+            raise ValueError(f"{row.model}: macro-F1 {metrics['test_macro_f1']:.4f} here, {row.test_macro_f1:.4f} in "
+                             "wp5_classifiers.csv: rerun T5.3 first")
+        records.append({"train_time_s": metrics["train_time_s"], "infer_ms_per_image": metrics["infer_ms_per_image"]})
+    return pd.DataFrame(records)
+
+
 def run_complexity(cfg: RunConfig) -> pd.DataFrame:
     """T5.8: theoretical complexity, measured training and inference times, and the macro-F1 vs time Pareto front."""
     ctx = load_context(cfg)
     clf = read_wp5("wp5_classifiers", ctx.version)
+    times = _measure_times(ctx, clf)
     extraction = _extraction_ms()
     df = pd.DataFrame({
         "model": clf["model"],
         "train_complexity": [COMPLEXITY[m][0] for m in clf["model"]],
         "predict_complexity": [COMPLEXITY[m][1] for m in clf["model"]],
         "test_macro_f1": clf["test_macro_f1"],
-        "train_time_s": clf["train_time_s"],
-        "infer_ms_per_image": clf["infer_ms_per_image"],
+        "train_time_s": times["train_time_s"],
+        "infer_ms_per_image": times["infer_ms_per_image"],
         "extraction_ms_per_image": extraction,
-        "total_ms_per_image": clf["infer_ms_per_image"] + extraction,
+        "total_ms_per_image": times["infer_ms_per_image"] + extraction,
     })
     time_axis = df["infer_ms_per_image"] if np.isnan(extraction) else df["total_ms_per_image"]
     df["pareto"] = pareto_front(df["test_macro_f1"], time_axis)
@@ -619,7 +680,7 @@ def run_complexity(cfg: RunConfig) -> pd.DataFrame:
     front = df[df["pareto"]].assign(t=time_axis[df["pareto"]]).sort_values("t")
     ax.plot(front["t"], front["test_macro_f1"], color="C3", label="Pareto front")
     for model, t, f1 in zip(df["model"], time_axis, df["test_macro_f1"]):
-        ax.annotate(model, (t, f1), fontsize=6, xytext=(2, 2), textcoords="offset points")
+        ax.annotate(MODEL_NAMES[model], (t, f1), fontsize=6, xytext=(2, 2), textcoords="offset points")
     ax.set_xscale("log")
     label = "inference" if np.isnan(extraction) else "extraction + inference"
     ax.set(xlabel=f"{label} time per image (ms)", ylabel="macro-F1 (test)")
