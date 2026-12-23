@@ -132,8 +132,8 @@ We change each image into several vectors (\cref{tab:features}). The handcrafted
 variants. Variant A uses all pixels of the image. Variant B uses only the pixels in the leaf mask, and
 adds the shape and lesion features. Variant B has $61+40+13+9=123$ features.
 We also calculate 36 background features from the border of the image: the RGB values of 8 border
-pixels (24 values), and the mean and standard deviation of RGB and HSV in a 10-pixel frame (12 values). We use them only for the bias test (\cref{sec:leakage-bias}). The time to extract the features
-is \res{\TBD{ms per image}}{results/wp3\_timing.csv}.
+pixels (24 values), and the mean and standard deviation of RGB and HSV in a 10-pixel frame (12 values). We use them only for the bias test (\cref{sec:leakage-bias}). On one core, the 123 features of variant B
+need \res{146.9\,ms}{results/wp3\_timing.csv} per image (median of 1{,}000 images). The leaf mask is almost half of this time (\res{70.0\,ms}{results/wp3\_timing.csv}).
 
 \begin{table}[t]\centering\small
 \caption{Feature families for each image (\texttt{docs/feature\_dictionary.md} gives every feature).

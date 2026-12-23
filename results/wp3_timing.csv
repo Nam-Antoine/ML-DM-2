@@ -1,0 +1,20 @@
+feature_family,median_seconds_per_image,hardware,sample_size,array_bytes,disk_bytes
+color_spaces,0.0011922,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+leaf_mask,0.0700416,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+color,0.0154751,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+texture,0.0381721,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+shape,0.0169637,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+lesion,0.00342855,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+handcrafted,0.14686,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+hog,0.00316155,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+background,0.00250555,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+pixels64,0.0001204,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 1 thread",1000,,
+vgg16_cpu,0.146832,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, 8 threads",200,,
+vgg16_cuda,0.005378,NVIDIA GeForce RTX 4060 Laptop GPU,1000,,
+vgg16_cuda_batch32,0.00364259,NVIDIA GeForce RTX 4060 Laptop GPU,1000,,
+hc_leaf (file),,,,2.67181e+07,3.52684e+07
+hc_full (file),,,,2.19392e+07,2.10845e+07
+hog (file),,,,1.91588e+08,1.91588e+08
+background (file),,,,7.81992e+06,5.18893e+06
+pixels64 (file),,,,6.673e+08,6.673e+08
+vgg16_color (file),,,,1.11217e+08,1.11217e+08

@@ -7,7 +7,7 @@
 - Leaf masks on 500 random images: mean Dice 0.965 and mean IoU 0.937 with k-means, against 0.827 and 0.752 with ExG + Otsu (`results/wp3_segmentation_summary.csv`)
 - Codebook: 6 green centroids, 1 yellow (2 % of the leaf pixels) and 1 brown (5 %) (`results/wp3_codebook.csv`)
 - Background regions: 5 % of the 8 border pixels and 6 % of the frame pixels still show the leaf (`results/wp3_border_share.csv`)
-- Time per image: @TIMING@ (`results/wp3_timing.csv`)
+- Time per image: 147 ms for the 123 handcrafted features on one core (leaf mask 70 ms, texture 38 ms, shape 17 ms, color 15 ms, lesion 3 ms); HOG 3.2 ms; VGG16 147 ms on 8 CPU cores and 5.4 ms on an RTX 4060 Laptop GPU (`results/wp3_timing.csv`)
 - Lab to field: on the shared classes, the best field model (a linear SVM on VGG16) drops from 93.7 % to 22.3 % accuracy (`results/wp3_lab_to_field.csv`)
 
 **Figures to use:** `figures/fig31_preprocessing.png` (L* before and after CLAHE, a* and b*); `figures/fig32_segmentation.png` (a poor, a median and a good mask, IoU of both methods); `figures/fig33_lesions.png` (codebook and lesion pixels; the last image shows a failure); `figures/fig34_lab_to_field.png` (accuracy in the lab and in the field, recall of each class).

@@ -276,7 +276,7 @@ def run_timing(n_images: int = 1000, vgg_images: int = 200) -> pd.DataFrame:
     """T3.6: median time per image of each family (one process, one thread), and the memory of each feature file.
 
     "handcrafted" is the leaf-only vector of the classifiers: color spaces, mask, color, texture, shape, lesion.
-    The reading of the file is not included. VGG16 on the GPU is timed apart (T3.5) and kept if it is there.
+    The reading of the file is not included. VGG16 on the GPU is timed apart: add its row vgg16_cuda after this run.
     """
     cv2.setNumThreads(1)
     codebook = np.load(FEATURES / "color_codebook.npy")
