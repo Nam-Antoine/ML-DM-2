@@ -7,13 +7,13 @@ Written before any WP5 experiment is run. Nam copies it into the report (section
 - **Inputs:** image pixels and the class label (the folder name) only (README §2.3, rule 0). No `leaf_id`, no provided split lists, no file names or paths, and no `crop` or `disease` column as an input feature. `crop`, `disease` and healthy/diseased are used only as targets or to evaluate.
 - **Feature sets (WP3):** handcrafted leaf-only features `hc_leaf` (families `col_`, `tex_`, `shp_`, `les_`), full-image features `hc_full`, HOG, background-only features (T3.8), raw 64 × 64 pixels, and fixed VGG16 features for the color, grayscale and segmented versions.
 - **Row alignment:** row *i* of every feature file is image *i* of the image index `data/metadata.csv` (rule 5). A feature file whose row count or index does not match is rejected, never truncated. The row number is never a feature.
-- **Split:** the image-based 80/20 split of T1.6 (`data/split.csv`), stratified by class, with each near-duplicate group (T1.3) on one side. It is the only split used for reported numbers.
+- **Split:** the image-based 80/20 split of T1.6 (`data/split.csv`), stratified by class, with each near-duplicate group (T1.4: clusters of VGG16 vectors inside a class) on one side. It is the only split used for reported numbers.
 - **PV-Sub:** at most 300 train images per class, seed 42 (`data/subset_index.csv`), for the costly kernel SVMs.
 - **PlantDoc** is never used for training.
 
 ## 2. Model selection
 
-- 5-fold cross-validation (DM4) on the train split only: `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`, with the near-duplicate groups as groups, so that two near-identical images never sit on both sides of a fold.
+- 5-fold cross-validation (DM4) on the train split only: `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`, with the near-duplicate groups as groups, so that fewer near-identical images sit on both sides of a fold.
 - Leave-one-out is not used: with about 43,000 train images it needs about 43,000 fits per configuration.
 - The best configuration is the one with the highest mean cross-validated macro-F1 (`cv_mean`). The test split is never used to choose a model, a feature set or a parameter.
 

@@ -14,7 +14,7 @@ the VGG16 features of the three image versions. We use only the image-based spli
 A feature file with a wrong number of rows causes an error. We never cut it to the correct length.
 
 \textbf{Model selection.} We use 5-fold cross-validation (DM4) on the training split only. The folds
-keep each near-duplicate group together. Thus, two almost identical images are never on the two sides of
+keep each near-duplicate group together. Thus, fewer similar images are on the two sides of
 a fold. We do not use leave-one-out: with about 43{,}000 training images, it needs about 43{,}000 fits
 for each configuration. The best configuration has the highest mean cross-validated macro-F1. We never
 use the test split to select a model, a feature set or a parameter.

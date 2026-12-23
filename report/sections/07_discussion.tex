@@ -8,7 +8,7 @@
 \subsection{What the data audit shows}\label{sec:audit-findings}
 The audit gives the first answer to RQ1. The files are in good condition: all
 \res{54{,}305}{results/wp1\_integrity.csv} images are readable, and the cleaning removes only
-\res{575}{results/wp1\_cleaning\_log.csv} images. Exact copies are rare
+\res{26}{results/wp1\_cleaning\_log.csv} images. Exact copies are rare
 (\res{21}{results/wp1\_duplicates.csv} pairs).
 
 The perceptual hashes show a more important problem. At the threshold 8,
@@ -16,7 +16,7 @@ The perceptual hashes show a more important problem. At the threshold 8,
 image sees mostly the uniform background. Thus, the background probably makes images of different diseases
 look similar. This agrees with the background bias of \citet{noyan2022}. It is also a learning step for the
 project: a simple hash threshold cannot find photographs of the same leaf.
-\todo{Add the final threshold and the decision on the near-duplicate groups (T1.3, T1.6).}
+Thus, we make the near-duplicate groups with clusters of VGG16 vectors (\cref{sec:cleaning}).
 
 \subsection{Comparison of methods}\label{sec:comparison}
 \todo{WP5: which classifier and which feature set are the best, and at what cost (\cref{tab:complexity}).
@@ -66,6 +66,8 @@ Thus, those curves are a little optimistic. We compare the feature sets again on
 
 \subsection{Limitations}\label{sec:limitations}
 \begin{itemize}
+  \item The near-duplicate groups do not find all the photographs of a leaf. Many photographs of the same leaf
+        stay in different groups. Thus, leakage remains in the split, and the test scores can be too high.
   \item The $O(n^2)$ methods and the kernel SVMs use \PVsub{}, not the full training split. Thus, the
         kernel SVMs learn from fewer images than the other models.
   \item The k-means mask can include background pixels or miss leaf pixels on field images.

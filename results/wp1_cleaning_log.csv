@@ -1,10 +1,6 @@
-﻿rule,images_removed
-not_in_official_split,0
+rule,images_removed
 invalid_color_image,1
 missing_or_invalid_version_twin,4
-missing_or_ambiguous_version_split,0
-ambiguous_leaf_identity,21
-leaf_group_train_test_leakage,533
 exact_duplicate_label_conflict,0
-exact_duplicate_copy,16
+exact_duplicate_copy,21
 perceptual_candidates_not_automatically_removed,0

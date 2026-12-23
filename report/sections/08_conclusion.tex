@@ -7,7 +7,7 @@
 We applied the KDD process to PlantVillage with the methods of the course. We used only the image
 pixels and the class labels. Each research question has a short answer:
 \begin{description}[leftmargin=1.2cm,style=sameline]
-  \item[RQ1] The files are in good condition: the cleaning removes \res{575}{results/wp1\_cleaning\_log.csv}
+  \item[RQ1] The files are in good condition: the cleaning removes \res{26}{results/wp1\_cleaning\_log.csv}
              of \res{54{,}305}{results/wp1\_integrity.csv} images. But perceptual hashes find many similar
              pairs with different classes, probably because of the uniform backgrounds. \TBD{label-noise rate}
   \item[RQ2] \TBD{discriminative descriptors}
@@ -36,7 +36,7 @@ Future work & Expected benefit \\
 Fine-tune a CNN with the grouped split & Measures the real deep-learning accuracy without leakage \\
 Train on field images & Decreases the laboratory-to-field drop \\
 Annotate the lesions & Shows if the lesion masks and the rules agree with real symptoms \\
-Better near-duplicate groups (for example, clusters of VGG16 vectors) & Finds more photographs of the same leaf \\
+Train a network to recognise photographs of the same leaf & Decreases the leakage that remains between the groups \\
 \bottomrule
 \end{tabularx}
 \end{table}

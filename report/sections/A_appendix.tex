@@ -27,7 +27,7 @@ docs/ & Experimental protocol, feature dictionary, literature notes \\
 \begin{algorithm}[h]
 \caption{Leakage experiment: random vs near-duplicate-grouped split (T5.5)}\label{alg:leakage}
 \begin{algorithmic}[1]
-\State $D \gets$ cleaned image set; $G \gets$ near-duplicate groups from perceptual hashes (T1.3)
+\State $D \gets$ cleaned image set; $G \gets$ near-duplicate groups from VGG16 clusters (T1.4)
 \For{each seed $s \in \{1,\dots,5\}$}
   \State $(T_r, V_r) \gets$ random 80/20 split of the images of $D$ \Comment{near-duplicates may be in both}
   \State $(T_g, V_g) \gets$ 80/20 split of the groups $G$ \Comment{no shared group}

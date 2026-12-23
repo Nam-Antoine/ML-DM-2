@@ -47,12 +47,23 @@ Perceptual hashes (pHash and dHash, 64 bits) find near-copies. Two images are a 
 the Hamming distance between their hashes is at most 8. With this threshold, we find
 \res{67{,}253}{results/wp1\_duplicates.csv} candidate pairs. But \res{31{,}241}{results/wp1\_duplicates.csv}
 of these pairs (46\,\%) have two different classes. These pairs cannot show the same leaf. A probable
-cause is the uniform background, which is similar in all images. Thus, the threshold 8 is too high. A team member must examine
-\res{50}{results/wp1\_duplicate\_review\_sample.csv} sample pairs to set a better threshold.
+cause is the uniform background, which is similar in all images. Also, a hash changes when the leaf turns or moves
+between two photographs. Thus, we use the hashes only to examine the data, and not to make the groups of the split.
 \Cref{fig:duplicates} shows examples.
-\todo{Learning step: give the final threshold after the manual review (T1.3).}
 
 \placeholderfig{fig11_duplicates.png}{Examples of candidate pairs from perceptual hashing.}{fig:duplicates}
+
+\textbf{Near-duplicate groups.} We make the groups with clusters of VGG16 vectors. First, we scale each
+vector to length 1. Then we apply PCA (128 components) and scale each component to unit variance. In each
+class, we use hierarchical clustering (average linkage, cosine distance, DM3). We cut the tree at the distance
+\res{0.50}{results/wp1\_dup\_groups.csv}. A team member examined
+\res{50}{results/wp1\_group\_review.csv} pairs of images to select this distance. Up to this distance,
+\res{17}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf. Above it, only
+\res{3}{results/wp1\_group\_review.csv} of 25 pairs do. We make the groups
+before the split, thus this PCA uses all clean images. No classifier uses it. The groups with two images or
+more contain \res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images (\cref{fig:groups}).
+
+\placeholderfig{fig12_dup_groups.png}{Size of the near-duplicate groups in each class.}{fig:groups}
 
 \textbf{Image quality.} For each image, we calculate five values: brightness, RMS contrast, sharpness
 (variance of the Laplacian), mean saturation and the share of leaf pixels. An image is an outlier if
@@ -63,11 +74,9 @@ one value is below the 1st percentile or above the 99th percentile. There are
 \placeholderfig{fig13_quality.png}{Distribution of the five image-quality values, with the 1st and 99th percentiles.}{fig:quality}
 
 \textbf{Cleaning rules.} \Cref{tab:cleaning} gives the rules and the number of images that each rule
-removes. We remove \res{575}{results/wp1\_cleaning\_log.csv} images in total. The clean index keeps
-\res{53{,}730}{results/wp1\_cleaning\_log.csv} images. We do not remove the perceptual candidates
+removes. We remove \res{26}{results/wp1\_cleaning\_log.csv} images in total. The clean index keeps
+\res{54{,}279}{results/wp1\_cleaning\_log.csv} images. We do not remove the perceptual candidates
 automatically.
-\todo{Two rules (marked $\dagger$) use the leaf map of the dataset. This is in conflict with the
-lecturer's rule (\cref{sec:rq}). The team must replace them with an image-based rule (T1.6).}
 
 \begin{table}[t]\centering\small
 \caption{Cleaning rules and the number of images that each rule removes.}\label{tab:cleaning}
@@ -77,12 +86,10 @@ Rule & Images removed \\
 \midrule
 Color image is not valid (RGBA) & \res{1}{results/wp1\_cleaning\_log.csv} \\
 Grayscale or segmented version is missing or not valid & \res{4}{results/wp1\_cleaning\_log.csv} \\
-Exact copy in the same class (we keep one copy) & \res{16}{results/wp1\_cleaning\_log.csv} \\
+Exact copy in the same class (we keep one copy) & \res{21}{results/wp1\_cleaning\_log.csv} \\
 Exact copy with a different label & \res{0}{results/wp1\_cleaning\_log.csv} \\
-Leaf identity is ambiguous$^\dagger$ & \res{21}{results/wp1\_cleaning\_log.csv} \\
-Same leaf in the provided training and test lists$^\dagger$ & \res{533}{results/wp1\_cleaning\_log.csv} \\
 \midrule
-Total & \res{575}{results/wp1\_cleaning\_log.csv} \\
+Total & \res{26}{results/wp1\_cleaning\_log.csv} \\
 \bottomrule
 \end{tabularx}
 \end{table}
