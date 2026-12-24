@@ -1,0 +1,27 @@
+experiment,feature_set,model,scaler,n_features,cv_mean,cv_std,test_macro_f1,test_accuracy,train_time_s,infer_ms_per_image,note,split_version
+feature_set,color,linear_svm,zscore,61,0.761113,0.00734983,0.757136,0.815862,374.081,0.00516342,,t1.6
+feature_set,color,rbf_svm,zscore,61,0.828809,0.00612795,0.879198,0.910925,60.6858,5.28602,,t1.6
+feature_set,texture,linear_svm,zscore,40,0.5829,0.00734609,0.580582,0.696758,38.4929,0.00158595,,t1.6
+feature_set,texture,rbf_svm,zscore,40,0.673467,0.00422714,0.704877,0.778003,46.4051,6.60813,,t1.6
+feature_set,shape,linear_svm,zscore,13,0.171904,0.00292778,0.17984,0.355932,16.1854,0.000805011,,t1.6
+feature_set,shape,rbf_svm,zscore,13,0.362289,0.0107651,0.370911,0.487472,106.884,8.15035,,t1.6
+feature_set,lesion,linear_svm,zscore,9,0.158334,0.00219042,0.165107,0.314112,8.72763,0.000960814,,t1.6
+feature_set,lesion,rbf_svm,zscore,9,0.337844,0.00339192,0.312209,0.43119,120.431,8.42493,,t1.6
+feature_set,hog,linear_svm,zscore,1764,0.507253,0.00627722,0.503552,0.615144,71.3686,0.177025,,t1.6
+feature_set,hog,rbf_svm,zscore,1764,0.681313,0.00234486,0.734626,0.79661,99.953,7.55326,,t1.6
+feature_set,hc_leaf,linear_svm,zscore,123,0.917112,0.00271404,0.917595,0.932756,903.507,0.0827415,,t1.6
+feature_set,hc_leaf,rbf_svm,zscore,123,0.910816,0.00428542,0.950959,0.961772,47.0746,4.83497,,t1.6
+feature_set,topk,linear_svm,zscore,,,,,,,,waiting for T4.1,t1.6
+feature_set,topk,rbf_svm,zscore,,,,,,,,waiting for T4.1,t1.6
+feature_set,vgg16_color,linear_svm,zscore,512,0.908722,0.00177662,0.92102,0.941231,1409.42,0.088741,,t1.6
+feature_set,hc_leaf+vgg16_color,linear_svm,zscore,635,0.941983,0.00389208,0.946678,0.962417,3051.05,0.093045,,t1.6
+feature_set,hc_leaf+vgg16_color,rbf_svm,zscore,635,0.956965,0.002025,0.977177,0.982498,228.64,21.9994,,t1.6
+normalisation,hc_leaf,knn,none,123,0.421658,0.00740209,0.436624,0.548821,0.0800487,1.84976,,t1.6
+normalisation,hc_leaf,linear_svm,none,123,0.761057,0.0145787,0.771272,0.816046,173.599,0.0109573,,t1.6
+normalisation,hc_leaf,rbf_svm,none,123,0.117903,0.00253959,0.130737,0.319823,361.094,11.3086,,t1.6
+normalisation,hc_leaf,knn,minmax,123,0.799444,0.00660878,0.816925,0.862472,0.093701,1.16565,,t1.6
+normalisation,hc_leaf,linear_svm,minmax,123,0.886438,0.00496967,0.889702,0.912675,44.036,0.00319668,,t1.6
+normalisation,hc_leaf,rbf_svm,minmax,123,0.891571,0.00683471,0.926835,0.944086,54.1182,6.95466,,t1.6
+normalisation,hc_leaf,knn,zscore,123,0.845989,0.00841245,0.856641,0.891304,0.304831,1.86697,,t1.6
+normalisation,hc_leaf,linear_svm,zscore,123,0.917112,0.00271404,0.917595,0.932756,903.507,0.0827415,,t1.6
+normalisation,hc_leaf,rbf_svm,zscore,123,0.910816,0.00428542,0.950959,0.961772,47.0746,4.83497,,t1.6

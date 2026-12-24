@@ -102,13 +102,21 @@ are too general, and we do not use them. A second team member must approve the m
 \subsection{Preprocessing and segmentation}\label{sec:preproc}
 \textbf{Color spaces.} We change each image from RGB to HSV, Lab and grayscale. CLAHE (clip limit 2.0,
 $8\times8$ tiles) increases the contrast of the L channel. A $3\times3$ median filter is optional.
-The effect of CLAHE is \res{\TBD{}}{results/wp3\_preprocessing\_ablation.csv}.
+We compared a random forest on \PVsub{} with and without CLAHE (15 folds). The macro-F1 is
+\res{0.860}{results/wp3\_preprocessing\_ablation.csv} with CLAHE and \res{0.858}{results/wp3\_preprocessing\_ablation.csv}
+without CLAHE. The gain is very small, but it is positive. Thus, we keep CLAHE.
 
 \textbf{Leaf masks.} We use clustering for segmentation (DM3). k-means with $k=2$ divides the pixels
-into two groups by their Lab color. The leaf is the group with the higher mean Excess Green
+into two groups by their a\textsuperscript{*} and b\textsuperscript{*} values. The leaf is the group with the higher mean Excess Green
 ($\mathrm{ExG}=2g-r-b$). k-means cuts the brown spots out of the leaf. Thus, we fill the holes in the
 mask. We use the same method on all images. We use the segmented PlantVillage images only to measure
-the quality of our masks (IoU and Dice): \res{\TBD{Dice}}{results/wp3\_segmentation.csv}.
+the quality of our masks. On \res{500}{results/wp3\_segmentation\_summary.csv} random images, the mean Dice score is
+\res{0.965}{results/wp3\_segmentation\_summary.csv} and the mean IoU is \res{0.937}{results/wp3\_segmentation\_summary.csv}. A simple Otsu threshold on ExG gets a
+mean Dice of only \res{0.827}{results/wp3\_segmentation\_summary.csv} (\cref{fig:segmentation}). The mask fails most when a brown lesion touches
+the edge of the leaf: k-means puts the lesion in the background.
+
+\placeholderfig{fig32_segmentation.png}{Leaf masks from k-means and from an Otsu threshold on ExG, against the segmented
+PlantVillage images. The rows show the 5th percentile, the median and the 95th percentile of the k-means IoU.}{fig:segmentation}
 
 \textbf{Lesion detection.} k-means with $k=8$ makes a color codebook from leaf pixels. We use only the
 a\textsuperscript{*} and b\textsuperscript{*} channels: with L\textsuperscript{*}, all centroids were
@@ -116,15 +124,16 @@ light or dark green, and the brown ratio was always 0. Without L\textsuperscript
 brown (necrosis) and one is yellow (chlorosis). We fit the codebook on 20 training images of each class.
 The pixels near the brown and yellow centroids are lesion pixels (\cref{fig:lesions}).
 
-\placeholderfig{fig33_lesions.png}{Lesion detection with the k-means color codebook. \todo{caption from WP3}}{fig:lesions}
+\placeholderfig{fig33_lesions.png}{Lesion detection. (a) The 8 centroids of the color codebook, with their share of the leaf pixels.
+Right: images (top) and their lesion pixels in magenta (bottom). In the last image, the mask misses the lesion at the edge of the leaf.}{fig:lesions}
 
 \subsection{Feature engineering: from image to vector}\label{sec:features}
 We change each image into several vectors (\cref{tab:features}). The handcrafted vector has two
 variants. Variant A uses all pixels of the image. Variant B uses only the pixels in the leaf mask, and
 adds the shape and lesion features. Variant B has $61+40+13+9=123$ features.
-We also calculate 24 background features from the border of the image (8 border pixels and a 10-pixel
-frame). We use them only for the bias test (\cref{sec:leakage-bias}). The time to extract the features
-is \res{\TBD{ms per image}}{results/wp3\_timing.csv}.
+We also calculate 36 background features from the border of the image: the RGB values of 8 border
+pixels (24 values), and the mean and standard deviation of RGB and HSV in a 10-pixel frame (12 values). We use them only for the bias test (\cref{sec:leakage-bias}). On one core, the 123 features of variant B
+need \res{146.9\,ms}{results/wp3\_timing.csv} per image (median of 1{,}000 images). The leaf mask is almost half of this time (\res{70.0\,ms}{results/wp3\_timing.csv}).
 
 \begin{table}[t]\centering\small
 \caption{Feature families for each image (\texttt{docs/feature\_dictionary.md} gives every feature).
@@ -139,7 +148,7 @@ Shape (B) & Area, perimeter, circularity, eccentricity, solidity, aspect ratio, 
 Lesion (B) & Lesion area ratio, number and size of spots, mean Lab of lesions, yellow and brown ratios & 9 \\
 Gradient & HOG on $128\times128$ grayscale images \citep{dalal2005}, decreased later by SVD & 1{,}764 \\
 VGG16 & Average of the last convolutional block, ImageNet weights, no training \citep{simonyan2015} & 512 \\
-Background & 8 border pixels and the statistics of a 10-pixel border frame (bias test only) & 24 \\
+Background & 8 border pixels and the statistics of a 10-pixel border frame (bias test only) & 36 \\
 \bottomrule
 \end{tabularx}
 \end{table}

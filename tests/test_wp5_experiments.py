@@ -1,4 +1,5 @@
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -184,7 +185,7 @@ def test_bias_rows(classified_env):
     dirs, out = classified_env
     df = wp5_experiments.run_bias(_quick(dirs))
     assert set(df.part) == {"a", "b"}
-    assert set(df.feature_set) == {"background", "hc_full", "hc_leaf", "vgg16_color", "vgg16_gray", "vgg16_segmented"}
+    assert set(df.feature_set) == {"border_pixels", "background", "hc_full", "hc_leaf", "vgg16_color", "vgg16_gray", "vgg16_segmented"}
     a = df[df.part == "a"].iloc[0]
     assert a.model == "forest" and a.chance == pytest.approx(1 / 38) and a.noyan_accuracy == 0.49
     assert df.test_accuracy.notna().all()
@@ -246,6 +247,25 @@ def test_pareto_front():
     assert wp5_experiments.pareto_front(f1, t).tolist() == [True, True, True, False]
 
 
+def test_time_model_repeats_only_the_short_predictions():
+    class Model:
+        def __init__(self, seconds):
+            self.seconds, self.calls = seconds, 0
+
+        def fit(self, X, y):
+            return self
+
+        def predict(self, X):
+            self.calls += 1
+            time.sleep(self.seconds)
+            return np.zeros(len(X), dtype=int)
+
+    X, y, rows = np.zeros((4, 1)), np.zeros(4, dtype=int), np.arange(4)
+    quick, slow = Model(0.0), Model(1.05)
+    assert wp5_experiments._time_model(quick, X, y, rows, rows)["infer_ms_per_image"] >= 0 and quick.calls == 5
+    assert wp5_experiments._time_model(slow, X, y, rows, rows)["infer_ms_per_image"] > 250 and slow.calls == 1
+
+
 def test_complexity_without_wp3_timing(classified_env):
     dirs, out = classified_env
     df = wp5_experiments.run_complexity(_quick(dirs))
@@ -264,6 +284,18 @@ def test_complexity_adds_wp3_extraction_time(classified_env):
     assert df.loc["knn", "total_ms_per_image"] == pytest.approx(20.0 + df.loc["knn", "infer_ms_per_image"])
 
 
+def test_complexity_measures_its_own_times_on_the_same_models(classified_env):
+    dirs, out = classified_env
+    path = out.unofficial / "wp5_classifiers.csv"
+    table = pd.read_csv(path).assign(train_time_s=-1.0, infer_ms_per_image=-1.0)
+    table.to_csv(path, index=False)
+    df = wp5_experiments.run_complexity(_quick(dirs))
+    assert (df.train_time_s > 0).all() and (df.infer_ms_per_image > 0).all()
+    table.assign(test_macro_f1=table.test_macro_f1 - 0.1).to_csv(path, index=False)
+    with pytest.raises(ValueError, match="rerun T5.3"):
+        wp5_experiments.run_complexity(_quick(dirs))
+
+
 def test_benchmark_tomato_subset_has_ten_classes(classified_env):
     dirs, out = classified_env
     df = wp5_experiments.run_benchmark(_quick(dirs))
@@ -276,8 +308,9 @@ def test_benchmark_tomato_subset_has_ten_classes(classified_env):
 
 def test_benchmark_reads_bias_results(classified_env):
     dirs, out = classified_env
-    pd.DataFrame({"part": ["a", "b"], "feature_set": ["background", "vgg16_color"], "model": ["forest", "linear_svm"],
-                  "test_macro_f1": [0.3, 0.97], "test_accuracy": [0.41, 0.98]}
+    pd.DataFrame({"part": ["a", "a", "b"], "feature_set": ["border_pixels", "background", "vgg16_color"],
+                  "model": ["forest", "forest", "linear_svm"],
+                  "test_macro_f1": [0.3, 0.5, 0.97], "test_accuracy": [0.41, 0.6, 0.98]}
                  ).to_csv(out.unofficial / "wp5_bias.csv", index=False)
     df = wp5_experiments.run_benchmark(_quick(dirs))
     assert df.loc[df.source.str.startswith("Noyan"), "ours"].iloc[0] == pytest.approx(0.41)
@@ -286,7 +319,8 @@ def test_benchmark_reads_bias_results(classified_env):
 
 def test_benchmark_leaves_ambiguous_rows_empty(classified_env):
     dirs, out = classified_env
-    pd.DataFrame({"model": ["forest", "linear_svm"], "domain": ["plantdoc", "plantdoc"], "accuracy": [0.2, 0.3]}
+    pd.DataFrame({"feature_set": "vgg16_color", "model": "linear_svm", "train_classes": "all", "domain": "plantdoc",
+                  "accuracy": [0.2, 0.3]}
                  ).to_csv(out.results / "wp3_lab_to_field.csv", index=False)
     df = wp5_experiments.run_benchmark(_quick(dirs))
     row = df[df.setting.str.contains("internet")].iloc[0]

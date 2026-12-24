@@ -9,6 +9,7 @@ never the highest test score (T5.1).
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,7 +28,7 @@ from src.wp5_data import FeatureAlignmentError, Split, is_healthy, load_features
 from sklearn import config_context
 
 from src.wp5_eval import (
-    WORKING_MEMORY_MB, binomial_ensemble_error, confusion, evaluate, make_cv, oof_scores, paired_ci,
+    WORKING_MEMORY_MB, binomial_ensemble_error, confusion, evaluate, make_cv, oof_scores, outer_jobs, paired_ci,
     precision_at_k, predict_scores, threshold_at_tpr, tune,
 )
 from src.wp5_models import GRIDS, MODELS, TUNED_ON_PV_SUB, make_baseline, make_pipeline, make_voting
@@ -213,7 +214,7 @@ def _tree_depth_curve(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rows: np
 
 
 def _plot_overfitting(depth: pd.DataFrame, theory: pd.DataFrame | None, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7, 3.4))
+    fig, axes = plt.subplots(1, 2, figsize=(7, 3.4), gridspec_kw={"wspace": 0.3})
     below = {"loc": "upper center", "bbox_to_anchor": (0.5, -0.22), "frameon": False}
     labels = ["None" if d is None or pd.isna(d) else str(int(d)) for d in depth["max_depth"]]
     axes[0].plot(labels, depth["train_accuracy"], marker="o", label="train")
@@ -241,7 +242,7 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
     X, _ = load_set(cfg, feature_set)
     y, groups, test = ctx.y, ctx.split.groups, ctx.split.test_idx
     base_on = "pv_sub" if cfg.quick else "train"
-    rows, tables, fitted = [], [], {}
+    rows, tables, fitted, theory = [], [], {}, None
 
     for name, strategy in (("majority", "most_frequent"), ("stratified", "stratified")):
         est, table = tune(make_baseline(strategy), {}, X, y, groups, ctx.train)
@@ -275,7 +276,10 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
         rows.append(_classifier_row(model, feature_set, best["params"], best["cv_mean"], best["cv_std"],
                                     metrics, p10, tuned_on, fit_on))
         tables.append(table.assign(model=model))
-        fitted[model] = (est, fit_rows, fit_on)
+        if model == "forest":
+            theory = _ensemble_theory(est, X, y, fit_rows, test)
+        fitted[model] = (clone(est), fit_rows, fit_on)  # unfitted: a fitted forest takes more than 1 GB
+        del est
 
     if {"knn", "rbf_svm", "forest"} <= set(fitted):
         fit_rows, fit_on = fitted["rbf_svm"][1], fitted["rbf_svm"][2]
@@ -291,9 +295,7 @@ def run_classifiers(cfg: RunConfig, feature_set: str = "hc_leaf", models: tuple[
 
     depth = _tree_depth_curve(X, y, groups, ctx.train)
     save_wp5(depth, "wp5_tree_depth", ctx.version)
-    theory = None
-    if "forest" in fitted:
-        theory = _ensemble_theory(fitted["forest"][0], X, y, fitted["forest"][1], test)
+    if theory is not None:
         save_wp5(theory, "wp5_ensemble_theory", ctx.version)
     _plot_overfitting(depth, theory, ctx.version)
     return result
@@ -321,7 +323,7 @@ def score_model(ctx: Context, X: np.ndarray, model: str, params: dict, scaler: s
     y, groups = ctx.y, ctx.split.groups
     with config_context(working_memory=WORKING_MEMORY_MB):
         cv = cross_val_score(pipe, X[cv_rows], y[cv_rows], groups=groups[cv_rows], cv=make_cv(),
-                             scoring="f1_macro", n_jobs=-1)
+                             scoring="f1_macro", n_jobs=outer_jobs(pipe))
     fit_rows, _ = fit_rows_for(ctx, model)
     return {"cv_mean": float(cv.mean()), "cv_std": float(cv.std())} | evaluate(clone(pipe), X, y, fit_rows,
                                                                             ctx.split.test_idx)
@@ -351,20 +353,46 @@ def _topk_features(cfg: RunConfig) -> tuple[np.ndarray, list[str]]:
     return X[:, [cols.index(c) for c in wanted]], list(wanted)
 
 
+# Names of the models, feature sets and scalers in the figures.
+MODEL_NAMES = {"majority": "majority class", "stratified": "stratified random", "knn": "kNN", "perceptron": "Perceptron",
+               "linear_svm": "linear SVM", "poly_svm": "polynomial SVM", "rbf_svm": "Gaussian SVM", "tree": "decision tree",
+               "forest": "random forest", "bagging": "bagging", "voting": "voting"}
+SET_NAMES = {"hog": "HOG", "hc_leaf": "handcrafted\n(leaf)", "hc_full": "handcrafted\n(full image)", "topk": "top-k",
+             "vgg16_color": "VGG16\n(color)", "vgg16_gray": "VGG16\n(grayscale)", "vgg16_segmented": "VGG16\n(segmented)",
+             "hc_leaf+vgg16_color": "handcrafted\n+ VGG16"}
+SCALER_NAMES = {"none": "no scaler", "minmax": "min-max", "zscore": "z-score"}
+MODEL_COLORS = {"linear_svm": "C0", "rbf_svm": "C1"}
+SCALER_COLORS = {"none": "#c7c7c7", "minmax": "#8c8c8c", "zscore": "#3b3b3b"}
+
+
+def _grouped_bars(ax, table: pd.DataFrame, group_names: dict, bar_names: dict, colors: dict, rotation: int = 0) -> None:
+    """One group of bars per row and one bar per column; a missing value leaves no bar and no gap in its group."""
+    width = 0.8 / table.shape[1]
+    seen = set()
+    for x, (_, row) in enumerate(table.iterrows()):
+        values = row.dropna()
+        for i, (name, value) in enumerate(values.items()):
+            bar = ax.bar(x + (i - (len(values) - 1) / 2) * width, value, width * 0.94, color=colors.get(name),
+                         label=None if name in seen else bar_names.get(name, name))
+            ax.bar_label(bar, fmt="%.2f", fontsize=5.5, padding=1)
+            seen.add(name)
+    ax.set_xticks(range(len(table)), [group_names.get(g, g) for g in table.index], rotation=rotation, fontsize=6.5)
+    ax.grid(axis="x", visible=False)
+    ax.set_ylim(0, 1.08)
+    ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncols=table.shape[1])
+
+
 def _plot_ablation(df: pd.DataFrame, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3), gridspec_kw={"width_ratios": [3, 1.4], "wspace": 0.55})
+    fig, axes = plt.subplots(1, 2, figsize=(8.2, 2.9), gridspec_kw={"width_ratios": [1.75, 1], "wspace": 0.14})
     sets = df[(df.experiment == "feature_set") & df.test_macro_f1.notna()]
     table = sets.pivot_table(index="feature_set", columns="model", values="test_macro_f1")
     table = table.reindex([s for s in ABLATION_SETS if s in table.index])
-    table.plot.bar(ax=axes[0], width=0.8)
-    axes[0].set(xlabel="", ylabel="macro-F1 (test)", title="(a) Feature sets")
-    axes[0].tick_params(axis="x", labelrotation=45)
-    axes[0].legend(title="model", frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    names = SET_NAMES | {"hc_leaf": "all hand-\ncrafted", "vgg16_color": "VGG16", "hc_leaf+vgg16_color": "all hand-\ncrafted\n+ VGG16"}
+    _grouped_bars(axes[0], table, names, MODEL_NAMES, MODEL_COLORS)
+    axes[0].set(ylabel="macro-F1 (test)", title="(a) Feature sets")
     norm = df[df.experiment == "normalisation"].pivot_table(index="model", columns="scaler", values="test_macro_f1")
-    norm.plot.bar(ax=axes[1], width=0.8)
-    axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Normalisation")
-    axes[1].tick_params(axis="x", labelrotation=45)
-    axes[1].legend(title="scaler", frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    _grouped_bars(axes[1], norm[list(SCALER_NAMES)], MODEL_NAMES, SCALER_NAMES, SCALER_COLORS)
+    axes[1].set(title="(b) Scalers")
     savefig_wp5(fig, "fig51_ablation", version)
 
 
@@ -472,15 +500,19 @@ NOYAN_ACCURACY = 0.49  # Noyan (2022): 8 background pixels only
 
 
 def _plot_bias(df: pd.DataFrame, version: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3), gridspec_kw={"width_ratios": [1, 2.2]})
-    a = df[df.part == "a"].iloc[0]
-    axes[0].bar(["background\n(ours)", "Noyan\n(2022)", "chance"], [a.test_accuracy, NOYAN_ACCURACY, CHANCE],
-                color=["C0", "C7", "C3"])
-    axes[0].set(ylabel="accuracy (test)", title="(a) Background pixels only")
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9), gridspec_kw={"width_ratios": [1, 1.7], "wspace": 0.25})
+    a = df[df.part == "a"].set_index("feature_set")["test_accuracy"]
+    bars = axes[0].bar(["8 border\npixels", "8 pixels\n+ frame", "Noyan\n(2022)", "chance"],
+                       [a.get("border_pixels", np.nan), a.get("background", np.nan), NOYAN_ACCURACY, CHANCE],
+                       color=["C0", "C0", "C7", "C7"], width=0.7)
+    axes[0].bar_label(bars, fmt="%.2f", fontsize=7, padding=1)
+    axes[0].tick_params(axis="x", labelsize=6.5)
+    axes[0].grid(axis="x", visible=False)
+    axes[0].set(ylabel="accuracy (test)", title="(a) Background pixels only", ylim=(0, 1.08))
     b = df[(df.part == "b") & df.test_macro_f1.notna()]
-    b.pivot_table(index="feature_set", columns="model", values="test_macro_f1").plot.bar(ax=axes[1], width=0.8)
-    axes[1].set(xlabel="", ylabel="macro-F1 (test)", title="(b) Background vs leaf")
-    axes[1].tick_params(axis="x", labelrotation=30)
+    table = b.pivot_table(index="feature_set", columns="model", values="test_macro_f1")
+    _grouped_bars(axes[1], table, SET_NAMES, MODEL_NAMES, MODEL_COLORS)
+    axes[1].set(ylabel="macro-F1 (test)", title="(b) With and without the background")
     savefig_wp5(fig, "fig52_bias", version)
 
 
@@ -489,7 +521,7 @@ def run_bias(cfg: RunConfig) -> pd.DataFrame:
     ctx = load_context(cfg)
     params = classifier_params(ctx.version)
     best2 = [m for m, _ in best_models(2, ctx.version)]
-    specs = ([("a", "background", "forest")]
+    specs = ([("a", fs, "forest") for fs in ("border_pixels", "background")]
              + [("b", fs, m) for fs in ("hc_full", "hc_leaf") for m in best2]
              + [("b", f"vgg16_{v}", "linear_svm") for v in ("color", "gray", "segmented")])
     records = []
@@ -514,6 +546,21 @@ def run_bias(cfg: RunConfig) -> pd.DataFrame:
 
 # --- T5.7 ---------------------------------------------------------------------------------------
 
+def _plot_roc(curves: pd.DataFrame, summary: pd.DataFrame, version: str) -> None:
+    """fig53: the full ROC curves, and a zoom on the corner where the best models separate."""
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3), gridspec_kw={"wspace": 0.3})
+    auc = summary.set_index("model")["auc"].sort_values(ascending=False)
+    for model, value in auc.items():
+        part = curves[curves.model == model]
+        for ax in axes:
+            ax.plot(part["fpr"], part["tpr"], linewidth=1.4, label=f"{MODEL_NAMES[model]} (AUC = {value:.4f})")
+    axes[0].plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
+    axes[0].set(xlabel="false positive rate", ylabel="true positive rate (diseased)", title="(a) Full curves")
+    axes[1].set(xlabel="false positive rate", title="(b) Zoom", xlim=(0, 0.1), ylim=(0.9, 1.002))
+    axes[0].legend(loc="lower right", fontsize=6.5)
+    savefig_wp5(fig, "fig53_roc", version)
+
+
 def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float = 0.95) -> pd.DataFrame:
     """T5.7: healthy vs diseased on hc_leaf; ROC curves and AUC of the best models (DM4).
 
@@ -528,7 +575,6 @@ def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float =
     diseased = (~is_healthy(ctx.y)).astype(int)
     test = ctx.split.test_idx
     curves, summary = [], []
-    fig, ax = plt.subplots(figsize=(3.5, 3.3))
     for model in models:
         fit_rows, _ = fit_rows_for(ctx, model)
         pipe = make_tuned(model, params.get(model, {}))
@@ -543,14 +589,10 @@ def run_roc(cfg: RunConfig, models: list[str] | None = None, tpr_target: float =
         summary.append({"model": model, "auc": auc, "tpr_target": tpr_target, "threshold_at_tpr_target": threshold,
                         "tpr_test_at_threshold": float(flagged[sick].mean()),
                         "fpr_test_at_threshold": float(flagged[~sick].mean())})
-        ax.plot(fpr, tpr, label=f"{model} (AUC = {auc:.3f})")
-    ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
-    ax.set(xlabel="false positive rate", ylabel="true positive rate (diseased)", title="Healthy vs diseased")
-    ax.legend(loc="lower right")
-    save_wp5(pd.concat(curves, ignore_index=True), "wp5_binary_roc", ctx.version)
-    df = pd.DataFrame(summary)
+    curves, df = pd.concat(curves, ignore_index=True), pd.DataFrame(summary)
+    save_wp5(curves, "wp5_binary_roc", ctx.version)
     save_wp5(df, "wp5_binary_auc", ctx.version)
-    savefig_wp5(fig, "fig53_roc", ctx.version)
+    _plot_roc(curves, df, ctx.version)
     return df.assign(split_version=ctx.version)
 
 
@@ -591,36 +633,90 @@ def _extraction_ms() -> float:
     return float(row["median_seconds_per_image"].iloc[0] * 1000) if len(row) else float("nan")
 
 
+def _time_model(model, X: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx: np.ndarray, repeats: int = 5) -> dict:
+    """evaluate(), with the median of several predictions when one takes less than a second: one short time is not reliable."""
+    metrics = evaluate(model, X, y, train_idx, test_idx)
+    times = [metrics["infer_ms_per_image"]]
+    if times[0] * len(test_idx) < 1000:
+        for _ in range(repeats - 1):
+            start = time.perf_counter()
+            model.predict(X[test_idx])
+            times.append((time.perf_counter() - start) / len(test_idx) * 1000)
+    return metrics | {"infer_ms_per_image": float(np.median(times))}
+
+
+def _measure_times(ctx: Context, clf: pd.DataFrame) -> pd.DataFrame:
+    """Fit and predict time of every model of wp5_classifiers.csv, one model at a time (run it on a quiet machine).
+
+    The searches of T5.3 share the processor between several fits, so their times cannot be compared.
+    """
+    X, _ = load_set(ctx.cfg, "hc_leaf")
+    tuned = {m: make_tuned(m, json.loads(p)) for m, p in zip(clf["model"], clf["best_params"]) if m not in NOT_RANKED}
+    records = []
+    for row in clf.itertuples():
+        if row.model == "voting":
+            model = make_voting(*(clone(tuned[m]) for m in ("knn", "rbf_svm", "forest")))
+        elif row.model in NOT_RANKED:
+            model = make_baseline("most_frequent" if row.model == "majority" else "stratified")
+        else:
+            model = clone(tuned[row.model])
+        metrics = _time_model(model, X, ctx.y, rows_for(ctx, row.fit_on), ctx.split.test_idx)
+        if abs(metrics["test_macro_f1"] - row.test_macro_f1) > 0.002:
+            raise ValueError(f"{row.model}: macro-F1 {metrics['test_macro_f1']:.4f} here, {row.test_macro_f1:.4f} in "
+                             "wp5_classifiers.csv: rerun T5.3 first")
+        records.append({"train_time_s": metrics["train_time_s"], "infer_ms_per_image": metrics["infer_ms_per_image"]})
+    return pd.DataFrame(records)
+
+
+# Side of the name of a model in fig54: (offset in points, horizontal alignment, vertical alignment).
+PARETO_LABELS = {"linear_svm": ((0, 6), "center", "bottom"), "poly_svm": ((-2, 6), "right", "bottom"),
+                 "rbf_svm": ((-4, 5), "right", "bottom"), "bagging": ((0, -6), "center", "top"),
+                 "knn": ((0, -6), "center", "top"), "voting": ((0, -6), "center", "top")}
+
+
+def _plot_pareto(df: pd.DataFrame, version: str) -> None:
+    """fig54: macro-F1 against the prediction time. The two baselines are left out.
+
+    The extraction time is the same for every model, so it changes neither the order nor the Pareto front.
+    """
+    df = df[~df["model"].isin(["majority", "stratified"])]
+    fig, ax = plt.subplots(figsize=(4.6, 2.9))
+    front = df[df["pareto"]].sort_values("infer_ms_per_image")
+    others = df[~df["pareto"]]
+    ax.plot(front["infer_ms_per_image"], front["test_macro_f1"], color="C0", linewidth=1.4, marker="o", markersize=6, label="Pareto front")
+    ax.scatter(others["infer_ms_per_image"], others["test_macro_f1"], color="#8c8c8c", s=32, zorder=3, label="other models")
+    for row in df.itertuples():
+        offset, ha, va = PARETO_LABELS.get(row.model, ((6, 0), "left", "center"))
+        ax.annotate(MODEL_NAMES[row.model], (row.infer_ms_per_image, row.test_macro_f1), fontsize=7, xytext=offset,
+                    textcoords="offset points", ha=ha, va=va)
+    ax.set_xscale("log")
+    ax.margins(x=0.08, y=0.12)
+    ax.set(xlabel="prediction time per image (ms, log scale)", ylabel="macro-F1 (test)")
+    ax.legend(loc="lower right", frameon=False)
+    savefig_wp5(fig, "fig54_pareto", version)
+
+
 def run_complexity(cfg: RunConfig) -> pd.DataFrame:
     """T5.8: theoretical complexity, measured training and inference times, and the macro-F1 vs time Pareto front."""
     ctx = load_context(cfg)
     clf = read_wp5("wp5_classifiers", ctx.version)
+    times = _measure_times(ctx, clf)
     extraction = _extraction_ms()
     df = pd.DataFrame({
         "model": clf["model"],
         "train_complexity": [COMPLEXITY[m][0] for m in clf["model"]],
         "predict_complexity": [COMPLEXITY[m][1] for m in clf["model"]],
         "test_macro_f1": clf["test_macro_f1"],
-        "train_time_s": clf["train_time_s"],
-        "infer_ms_per_image": clf["infer_ms_per_image"],
+        "train_time_s": times["train_time_s"],
+        "infer_ms_per_image": times["infer_ms_per_image"],
         "extraction_ms_per_image": extraction,
-        "total_ms_per_image": clf["infer_ms_per_image"] + extraction,
+        "total_ms_per_image": times["infer_ms_per_image"] + extraction,
     })
     time_axis = df["infer_ms_per_image"] if np.isnan(extraction) else df["total_ms_per_image"]
     df["pareto"] = pareto_front(df["test_macro_f1"], time_axis)
     save_wp5(df, "wp5_complexity", ctx.version)
 
-    fig, ax = plt.subplots(figsize=(3.5, 3))
-    ax.scatter(time_axis, df["test_macro_f1"], color="C0")
-    front = df[df["pareto"]].assign(t=time_axis[df["pareto"]]).sort_values("t")
-    ax.plot(front["t"], front["test_macro_f1"], color="C3", label="Pareto front")
-    for model, t, f1 in zip(df["model"], time_axis, df["test_macro_f1"]):
-        ax.annotate(model, (t, f1), fontsize=6, xytext=(2, 2), textcoords="offset points")
-    ax.set_xscale("log")
-    label = "inference" if np.isnan(extraction) else "extraction + inference"
-    ax.set(xlabel=f"{label} time per image (ms)", ylabel="macro-F1 (test)")
-    ax.legend()
-    savefig_wp5(fig, "fig54_pareto", ctx.version)
+    _plot_pareto(df, ctx.version)
     return df.assign(split_version=ctx.version)
 
 
@@ -635,9 +731,10 @@ PUBLISHED = [
     {"source": "Mohanty et al. (2016)", "setting": "GoogLeNet, transfer learning, segmented, 80-20", "metric": "f1",
      "published": 0.9925, "ours": ("wp5_bias", {"feature_set": "vgg16_segmented"}, "test_macro_f1")},
     {"source": "Mohanty et al. (2016)", "setting": "best model tested on internet images", "metric": "accuracy",
-     "published": 0.314, "ours": ("wp3_lab_to_field", {}, "accuracy")},
+     "published": 0.314, "ours": ("wp3_lab_to_field", {"feature_set": "vgg16_color", "model": "linear_svm",
+                                                       "train_classes": "all", "domain": "plantdoc"}, "accuracy")},
     {"source": "Noyan (2022)", "setting": "8 background pixels only (chance 0.026)", "metric": "accuracy",
-     "published": 0.49, "ours": ("wp5_bias", {"part": "a"}, "test_accuracy")},
+     "published": 0.49, "ours": ("wp5_bias", {"feature_set": "border_pixels"}, "test_accuracy")},
     {"source": "Tan et al. (2021)", "setting": "SVM on color + GLCM, PlantVillage tomato (10 classes)",
      "metric": "accuracy", "published": 0.910, "ours": ("wp5_benchmark_tomato", {"feature_set": "hc_leaf"}, "test_accuracy")},
     {"source": "Tan et al. (2021)", "setting": "ResNet34, PlantVillage tomato (10 classes)", "metric": "accuracy",

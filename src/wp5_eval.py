@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 from sklearn import config_context
+from sklearn.ensemble import BaggingClassifier, RandomForestClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 from sklearn.metrics import roc_curve
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, cross_val_predict
@@ -27,6 +28,15 @@ def make_cv(n_splits: int = 5, seed: int = SEED) -> StratifiedGroupKFold:
     return StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
 
 
+def outer_jobs(pipe) -> int:
+    """Processes for the folds: one for a forest, which uses every core itself.
+
+    300 full-depth trees on the train split need about 1.5 GB: one forest per core would not fit in memory.
+    """
+    clf = pipe.steps[-1][1] if isinstance(pipe, Pipeline) else pipe
+    return 1 if isinstance(clf, (RandomForestClassifier, BaggingClassifier)) else -1
+
+
 def tune(pipe: Pipeline, grid: dict, X: np.ndarray, y: np.ndarray, groups: np.ndarray,
          idx: np.ndarray) -> tuple[Pipeline, pd.DataFrame]:
     """Grid search by grouped 5-fold CV on the rows idx only, scored by macro-F1; refits the best model on idx.
@@ -36,7 +46,7 @@ def tune(pipe: Pipeline, grid: dict, X: np.ndarray, y: np.ndarray, groups: np.nd
     refit_time_s (the same value on every row).
     """
     search = GridSearchCV(pipe, grid, scoring="f1_macro", cv=make_cv(), return_train_score=True,
-                          refit=True, n_jobs=-1, error_score="raise")
+                          refit=True, n_jobs=outer_jobs(pipe), error_score="raise")
     with config_context(working_memory=WORKING_MEMORY_MB):
         search.fit(X[idx], y[idx], groups=groups[idx])
     res = search.cv_results_
@@ -89,7 +99,7 @@ def oof_scores(pipe, X: np.ndarray, y: np.ndarray, groups: np.ndarray, rows: np.
     method = "predict_proba" if hasattr(pipe, "predict_proba") else "decision_function"
     with config_context(working_memory=WORKING_MEMORY_MB):
         scores = cross_val_predict(pipe, X[rows], y[rows], groups=groups[rows], cv=make_cv(), method=method,
-                                   n_jobs=-1)
+                                   n_jobs=outer_jobs(pipe))
     return np.asarray(scores[:, 1] if scores.ndim == 2 else scores, dtype=float)
 
 

@@ -1,13 +1,17 @@
-"""Build Minh's WP3 preprocessing and feature outputs.
+"""Build Minh's WP3 feature files (T3.3 codebook, T3.4 features, T3.8 background features).
+
+The extraction runs in blocks saved under features/blocks/, so that an interrupted run continues where it
+stopped and the memory stays small. The results and figures of WP3 come from src.wp3_report.
 
 Example:
-  py -m src.build_features --limit 100
+  python -m src.build_features --n-jobs 6             # PlantVillage
+  python -m src.build_features --source plantdoc      # PlantDoc, with the codebook and columns of PlantVillage
 """
 from __future__ import annotations
 
 import argparse
-import platform
-import time
+import hashlib
+import shutil
 from pathlib import Path
 
 import cv2
@@ -15,29 +19,36 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
+import src.features
 from src.config import (
     DATA,
     FEATURES,
     PV_ROOT,
-    RESULTS,
+    ROOT,
     SEED,
 )
-from src.io_utils import save_results
 from src.features import (
     COLOR_COLUMN_NAMES,
     LESION_COLUMN_NAMES,
+    LIGHTNESS_FULL,
+    LIGHTNESS_LEAF,
     SHAPE_COLUMN_NAMES,
     TEXTURE_COLUMN_NAMES,
     background_features,
+    feature_vectors,
     fit_color_codebook,
-    handcrafted_features,
     hog_feature,
     lab_kmeans_mask,
-    mask_metrics,
-    otsu_exg_mask,
+    lightness_features,
     preprocess_rgb,
-    reference_mask,
 )
+
+FULL_COLUMNS = COLOR_COLUMN_NAMES + TEXTURE_COLUMN_NAMES
+LEAF_COLUMNS = FULL_COLUMNS + SHAPE_COLUMN_NAMES + LESION_COLUMN_NAMES
+BACKGROUND_COLUMNS = [f"bg_border_{i:02d}" for i in range(24)] + [f"bg_frame_{i:02d}" for i in range(12)]
+LIGHTNESS_COLUMNS = [f"full_{c}" for c in LIGHTNESS_FULL] + [f"leaf_{c}" for c in LIGHTNESS_LEAF]
+ARRAYS = ("hc_full", "hc_leaf", "hog", "background", "pixels64", "no_clahe")
+BLOCK_SIZE = 960
 
 
 def pv_image_paths(limit: int | None = None) -> list[tuple[int, Path]]:
@@ -78,20 +89,34 @@ def train_image_paths(limit: int | None = None) -> list[tuple[int, Path]]:
     return rows
 
 
-def extract_one(row_number: int, path: Path, codebook: np.ndarray | None) -> tuple[int, str, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def read_rgb256(path: Path, fit: bool = False) -> np.ndarray:
+    """A 256 x 256 RGB image. fit=True (PlantDoc, many sizes): shorter side to 256, then the central square."""
     bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if bgr is None:
         raise ValueError(f"could not read {path}")
     rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    if fit:
+        h, w = rgb.shape[:2]
+        scale = 256 / min(h, w)
+        size = (max(256, round(w * scale)), max(256, round(h * scale)))
+        rgb = cv2.resize(rgb, size, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
+        top, left = (size[1] - 256) // 2, (size[0] - 256) // 2
+        rgb = rgb[top:top + 256, left:left + 256]
     if rgb.shape[:2] != (256, 256):
         raise ValueError(f"expected 256 x 256 RGB image, got {rgb.shape[:2]}: {path}")
-    relative = path.relative_to(PV_ROOT / "raw" / "color")
-    class_label = relative.parts[0]
-    full, leaf = handcrafted_features(rgb, codebook=codebook)
-    hog = hog_feature(rgb)
-    background = background_features(rgb)
+    return rgb
+
+
+def extract_one(row_number: int, path: Path, codebook: np.ndarray | None, fit: bool = False) -> tuple:
+    """Row number, folder name, then the arrays of ARRAYS for one image."""
+    rgb = read_rgb256(path, fit)
+    representations = preprocess_rgb(rgb)
+    mask = lab_kmeans_mask(representations["rgb"])
+    full, leaf = feature_vectors(representations, mask, codebook)
+    no_clahe = lightness_features(preprocess_rgb(rgb, clahe=False)["lab"], mask, codebook)
     pixels64 = cv2.resize(rgb, (64, 64), interpolation=cv2.INTER_AREA).reshape(-1).astype(np.uint8)
-    return row_number, class_label, full, leaf, hog, background, pixels64
+    return (row_number, path.parent.name, full, leaf, hog_feature(rgb).astype(np.float16), background_features(rgb),
+            pixels64, no_clahe)
 
 
 def leaf_pixels(path: Path, count: int) -> np.ndarray:
@@ -120,37 +145,42 @@ def sample_leaf_pixels(budget: int = 200_000, per_class: int = 20, n_jobs: int =
     return np.concatenate(samples)
 
 
-def segmentation_metrics(rows: list[tuple[int, Path]], sample_size: int = 500) -> pd.DataFrame:
-    records = []
-    rng = np.random.default_rng(SEED)
-    sample = rng.choice(len(rows), size=min(sample_size, len(rows)), replace=False)
-    for row_number, color_path in (rows[i] for i in sorted(sample)):
-        try:
-            relative = color_path.relative_to(PV_ROOT / "raw" / "color")
-        except ValueError:
-            continue
-        segmented_path = PV_ROOT / "raw" / "segmented" / relative.parent / f"{relative.stem}_final_masked.jpg"
-        if not segmented_path.exists():
-            continue
-        color_bgr = cv2.imread(str(color_path), cv2.IMREAD_COLOR)
-        segmented_bgr = cv2.imread(str(segmented_path), cv2.IMREAD_COLOR)
-        if color_bgr is None or segmented_bgr is None:
-            continue
-        color_rgb = cv2.cvtColor(color_bgr, cv2.COLOR_BGR2RGB)
-        segmented_rgb = cv2.cvtColor(segmented_bgr, cv2.COLOR_BGR2RGB)
-        truth = reference_mask(segmented_rgb)
-        kmeans = lab_kmeans_mask(color_rgb)
-        exg = otsu_exg_mask(color_rgb)
-        k_iou, k_dice = mask_metrics(kmeans, truth)
-        e_iou, e_dice = mask_metrics(exg, truth)
-        records.append({
-            "row_number": row_number,
-            "kmeans_iou": k_iou,
-            "kmeans_dice": k_dice,
-            "exg_otsu_iou": e_iou,
-            "exg_otsu_dice": e_dice,
-        })
-    return pd.DataFrame(records)
+def _extract_block(rows: list[tuple[int, Path]], codebook: np.ndarray, fit: bool, target: Path,
+                   signature: str) -> None:
+    """Extract a few images in one process and write them to target (complete or absent, never partial)."""
+    cv2.setNumThreads(1)
+    extracted = [extract_one(row_number, path, codebook, fit) for row_number, path in rows]
+    temporary = target.with_suffix(".tmp.npz")
+    np.savez(temporary, signature=signature, row=[r[0] for r in extracted], label=np.asarray([r[1] for r in extracted]),
+             **{name: np.stack([r[i] for r in extracted]) for i, name in enumerate(ARRAYS, start=2)})
+    temporary.replace(target)
+
+
+def _is_done(target: Path, signature: str) -> bool:
+    if not target.exists():
+        return False
+    with np.load(target) as block:
+        return str(block["signature"]) == signature
+
+
+def extract_all(rows: list[tuple[int, Path]], codebook: np.ndarray, folder: Path, fit: bool = False,
+                n_jobs: int = -1, block_size: int = BLOCK_SIZE) -> list[Path]:
+    """Extract every row in blocks. Blocks of an interrupted run are used again if code and codebook are the same."""
+    folder.mkdir(parents=True, exist_ok=True)
+    code = Path(src.features.__file__).read_bytes() + Path(__file__).read_bytes()
+    signature = hashlib.md5(code + np.asarray(codebook).tobytes() + str(len(rows)).encode()).hexdigest()
+    starts = range(0, len(rows), block_size)
+    targets = [folder / f"block_{start:06d}.npz" for start in starts]
+    todo = [(start, target) for start, target in zip(starts, targets) if not _is_done(target, signature)]
+    Parallel(n_jobs=n_jobs, batch_size=1, verbose=5)(
+        delayed(_extract_block)(rows[start:start + block_size], codebook, fit, target, signature)
+        for start, target in todo
+    )
+    return targets
+
+
+def _keep(values: np.ndarray) -> np.ndarray:
+    return np.isfinite(values).all(axis=0) & (values.var(axis=0, dtype=np.float64) > 1e-12)
 
 
 def build_features(limit: int | None = None, n_jobs: int = -1) -> dict[str, Path]:
@@ -164,130 +194,77 @@ def build_features(limit: int | None = None, n_jobs: int = -1) -> dict[str, Path
 
     codebook, _ = fit_color_codebook(sample_leaf_pixels(n_jobs=n_jobs), k=8)
     np.save(FEATURES / "color_codebook.npy", codebook)
+    folder = FEATURES / "blocks"
+    blocks = extract_all(rows, codebook, folder, n_jobs=n_jobs)
 
-    extracted = Parallel(n_jobs=n_jobs, prefer="processes", batch_size=16)(
-        delayed(extract_one)(row_number, path, codebook) for row_number, path in rows
-    )
-    row_numbers = [r[0] for r in extracted]
-    class_labels = [r[1] for r in extracted]
-    hc_full = np.stack([r[2] for r in extracted])
-    hc_leaf = np.stack([r[3] for r in extracted])
-    hog = np.stack([r[4] for r in extracted]).astype(np.float16)
-    background = np.stack([r[5] for r in extracted])
-    pixels64 = np.stack([r[6] for r in extracted]).astype(np.uint8)
+    small = {name: [] for name in ("row", "label", "hc_full", "hc_leaf", "background", "no_clahe")}
+    big = {}  # hog and pixels64 go to disk block by block
+    done = 0
+    for path in blocks:
+        with np.load(path) as block:
+            for name in small:
+                small[name].append(block[name])
+            for name in ("hog", "pixels64"):
+                values = block[name]
+                if name not in big:
+                    big[name] = np.lib.format.open_memmap(FEATURES / f"{name}.npy", mode="w+", dtype=values.dtype,
+                                                          shape=(len(rows), values.shape[1]))
+                big[name][done:done + len(values)] = values
+            done += len(values)
+    for array in big.values():
+        array.flush()
+    del big
+    small = {name: np.concatenate(parts) for name, parts in small.items()}
+    if not np.array_equal(small["row"], np.arange(len(rows))):
+        raise RuntimeError("the blocks do not hold every image once, in order")
 
-    finite_full = np.isfinite(hc_full).all(axis=0)
-    finite_leaf = np.isfinite(hc_leaf).all(axis=0)
-    variance_full = hc_full.var(axis=0) > 1e-12
-    variance_leaf = hc_leaf.var(axis=0) > 1e-12
-    hc_full = hc_full[:, finite_full & variance_full]
-    hc_leaf = hc_leaf[:, finite_leaf & variance_leaf]
+    for name, columns in (("hc_full", FULL_COLUMNS), ("hc_leaf", LEAF_COLUMNS)):
+        keep = _keep(small[name])
+        pd.DataFrame(small[name][:, keep], columns=[c for c, k in zip(columns, keep) if k]).to_parquet(
+            FEATURES / f"{name}.parquet", index=False)
+    pd.DataFrame(small["background"], columns=BACKGROUND_COLUMNS).to_parquet(FEATURES / "background.parquet", index=False)
+    pd.DataFrame(small["no_clahe"], columns=LIGHTNESS_COLUMNS).to_parquet(FEATURES / "no_clahe.parquet", index=False)
+    np.save(FEATURES / "hog_index.npy", small["row"].astype(np.int64))
+    np.save(FEATURES / "class_labels.npy", small["label"].astype(np.str_))
+    shutil.rmtree(folder)
+    names = ("hc_full.parquet", "hc_leaf.parquet", "background.parquet", "no_clahe.parquet", "hog.npy", "pixels64.npy",
+             "class_labels.npy", "color_codebook.npy")
+    return {Path(name).stem: FEATURES / name for name in names}
 
-    full_columns = COLOR_COLUMN_NAMES + TEXTURE_COLUMN_NAMES
-    leaf_columns = (
-        COLOR_COLUMN_NAMES
-        + TEXTURE_COLUMN_NAMES
-        + SHAPE_COLUMN_NAMES
-        + LESION_COLUMN_NAMES
-    )
-    full_keep = np.flatnonzero(finite_full & variance_full)
-    leaf_keep = np.flatnonzero(finite_leaf & variance_leaf)
-    pd.DataFrame(hc_full, columns=[full_columns[i] for i in full_keep]).to_parquet(
-        FEATURES / "hc_full.parquet", index=False
-    )
-    pd.DataFrame(hc_leaf, columns=[leaf_columns[i] for i in leaf_keep]).to_parquet(
-        FEATURES / "hc_leaf.parquet", index=False
-    )
-    pd.DataFrame(
-        background,
-        columns=[f"bg_border_{i:02d}" for i in range(24)]
-        + [f"bg_frame_{i:02d}" for i in range(12)],
-    ).to_parquet(FEATURES / "background.parquet", index=False)
-    np.save(FEATURES / "hog.npy", hog)
-    np.save(FEATURES / "hog_index.npy", np.asarray(row_numbers, dtype=np.int64))
-    np.save(FEATURES / "pixels64.npy", pixels64)
-    np.save(FEATURES / "class_labels.npy", np.asarray(class_labels, dtype=np.str_))
 
-    segmentation = segmentation_metrics(rows)
-    if not segmentation.empty:
-        save_results(segmentation, "wp3_segmentation")
-
-    rng = np.random.default_rng(SEED)
-    sample_count = min(1000, len(rows))
-    sample_positions = rng.choice(len(rows), size=sample_count, replace=False)
-    sample = [rows[i] for i in sample_positions]
-    timing_rows = []
-    for family in ("handcrafted", "full_pixels64"):
-        start = time.perf_counter()
-        per_image_times = []
-        for _, path in sample:
-            bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
-            if bgr is None:
-                continue
-            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            family_start = time.perf_counter()
-            if family == "handcrafted":
-                handcrafted_features(rgb, codebook=codebook)
-            else:
-                cv2.resize(rgb, (64, 64), interpolation=cv2.INTER_AREA).reshape(-1)
-            per_image_times.append(time.perf_counter() - family_start)
-            if len(per_image_times) == 0:
-                continue
-        timing_rows.append({
-            "feature_family": family,
-            "median_seconds_per_image": float(np.median(per_image_times)) if per_image_times else np.nan,
-            "hardware": platform.processor() or platform.platform(),
-            "sample_size": len(per_image_times),
-        })
-    memory_rows = [
-        {"feature_family": "hc_full", "array_bytes": hc_full.nbytes, "disk_bytes": (FEATURES / "hc_full.parquet").stat().st_size},
-        {"feature_family": "hc_leaf", "array_bytes": hc_leaf.nbytes, "disk_bytes": (FEATURES / "hc_leaf.parquet").stat().st_size},
-        {"feature_family": "hog", "array_bytes": hog.nbytes, "disk_bytes": (FEATURES / "hog.npy").stat().st_size},
-        {"feature_family": "pixels64", "array_bytes": pixels64.nbytes, "disk_bytes": (FEATURES / "pixels64.npy").stat().st_size},
-        {"feature_family": "background", "array_bytes": background.nbytes, "disk_bytes": (FEATURES / "background.parquet").stat().st_size},
-    ]
-    timing_rows.extend(memory_rows)
-    save_results(pd.DataFrame(timing_rows), "wp3_timing")
-
-    border_share = []
-    for _, path in sample:
-        bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
-        if bgr is None:
-            continue
-        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-        mask = lab_kmeans_mask(rgb)
-        border = np.zeros(mask.shape, dtype=bool)
-        border[:10, :] = True
-        border[-10:, :] = True
-        border[:, :10] = True
-        border[:, -10:] = True
-        border_share.append(float((border & mask.astype(bool)).sum() / max(mask.sum(), 1)))
-    save_results(pd.DataFrame([{
-        "median_leaf_share_in_border": float(np.median(border_share)) if border_share else np.nan,
-        "mean_leaf_share_in_border": float(np.mean(border_share)) if border_share else np.nan,
-        "sample_size": len(border_share),
-    }]), "wp3_border_share")
-
-    return {
-        "hc_full": FEATURES / "hc_full.parquet",
-        "hc_leaf": FEATURES / "hc_leaf.parquet",
-        "background": FEATURES / "background.parquet",
-        "hog": FEATURES / "hog.npy",
-        "pixels64": FEATURES / "pixels64.npy",
-        "class_labels": FEATURES / "class_labels.npy",
-        "border_share": RESULTS / "wp3_border_share.csv",
-        "timing": RESULTS / "wp3_timing.csv",
-    }
+def build_plantdoc_features(n_jobs: int = -1) -> dict[str, Path]:
+    """The same handcrafted features for PlantDoc: row i is image i of data/plantdoc_metadata.csv (T3.9, T2.7)."""
+    index = pd.read_csv(DATA / "plantdoc_metadata.csv", usecols=["image_id", "path"])
+    if not np.array_equal(index["image_id"], np.arange(len(index))):
+        raise ValueError("plantdoc_metadata.csv: image_id must be the row number 0, 1, 2, ...")
+    rows = [(i, ROOT / path) for i, path in enumerate(index["path"])]
+    codebook = np.load(FEATURES / "color_codebook.npy")
+    folder = FEATURES / "blocks_plantdoc"
+    blocks = extract_all(rows, codebook, folder, fit=True, n_jobs=n_jobs, block_size=120)
+    out = {}
+    for name, columns in (("hc_full", FULL_COLUMNS), ("hc_leaf", LEAF_COLUMNS)):
+        values = np.concatenate([np.load(path)[name] for path in blocks])
+        kept = pd.read_parquet(FEATURES / f"{name}.parquet").columns  # same columns as PlantVillage
+        out[name] = FEATURES / f"{name}_plantdoc.parquet"
+        pd.DataFrame(values, columns=columns)[list(kept)].to_parquet(out[name], index=False)
+    shutil.rmtree(folder)
+    return out
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--source", choices=["plantvillage", "plantdoc"], default="plantvillage")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--n-jobs", type=int, default=-1)
     args = parser.parse_args()
-    for name, path in build_features(args.limit, args.n_jobs).items():
+    outputs = (build_plantdoc_features(args.n_jobs) if args.source == "plantdoc"
+               else build_features(args.limit, args.n_jobs))
+    for name, path in outputs.items():
         print(name, path)
 
 
 if __name__ == "__main__":
-    main()
+    # Worker processes cannot find the functions of __main__: run the copy that they can import.
+    from src.build_features import main as importable_main
+
+    importable_main()

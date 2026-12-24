@@ -10,11 +10,14 @@ pixels and the class labels. Each research question has a short answer:
   \item[RQ1] The files are in good condition: the cleaning removes \res{26}{results/wp1\_cleaning\_log.csv}
              of \res{54{,}305}{results/wp1\_integrity.csv} images. But perceptual hashes find many similar
              pairs with different classes, probably because of the uniform backgrounds. \TBD{label-noise rate}
-  \item[RQ2] \TBD{discriminative descriptors}
+  \item[RQ2] Color is the best family (\res{0.879}{results/wp5\_ablation.csv} alone with a Gaussian SVM), then HOG (\res{0.735}{results/wp5\_ablation.csv}) and texture
+             (\res{0.705}{results/wp5\_ablation.csv}). Shape and lesion features are weak alone. All families together get \res{0.951}{results/wp5\_ablation.csv}.
+             \todo{Compare with the feature ranking of T4.1.}
   \item[RQ3] \TBD{crop vs disease clusters}
   \item[RQ4] \TBD{rules vs symptoms}
-  \item[RQ5] \TBD{leakage and bias inflation}
-  \item[RQ6] \TBD{lab-to-field transfer}
+  \item[RQ5] A random split increases the macro-F1 by \res{0.026}{results/wp5\_leakage.csv} (random forest) and \res{0.022}{results/wp5\_leakage.csv} (kNN on VGG16). The
+             background alone gives an accuracy of \res{50.3\,\%}{results/wp5\_bias.csv} with 8 pixels, and \res{72.4\,\%}{results/wp5\_bias.csv} with a border frame.
+  \item[RQ6] No. The best of the four models keeps only \res{22.3\,\%}{results/wp3\_lab\_to\_field.csv} of accuracy on PlantDoc, against \res{93.7\,\%}{results/wp3\_lab\_to\_field.csv} in the laboratory.
 \end{description}
 
 \subsection{Main contributions}\label{sec:main-contrib}
@@ -43,5 +46,7 @@ Train a network to recognise photographs of the same leaf & Decreases the leakag
 \Cref{tab:future} gives the future work.
 
 \subsection{Final conclusion}\label{sec:final}
-\todo{One short paragraph when the WP5 results are available: what the project shows about the data,
-and the main lesson for a reader of a ``99\,\% accuracy'' result.}
+PlantVillage is easy for simple methods: 123 features and a Gaussian SVM get a macro-F1 of \res{0.951}{results/wp5\_classifiers.csv}. But the
+background of the images also tells the class, similar images increase the scores, and the models fail in the field. Thus, a
+``99\,\% accuracy'' on this dataset measures how well a model knows this dataset. It does not measure how well a model finds
+diseases in a field.

@@ -1,0 +1,731 @@
+model,image_id,true_label,predicted_label,split_version
+linear_svm,3,Apple___Apple_scab,Tomato___Late_blight,t1.6
+linear_svm,6,Apple___Apple_scab,Apple___healthy,t1.6
+linear_svm,49,Apple___Apple_scab,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,63,Apple___Apple_scab,Apple___Black_rot,t1.6
+linear_svm,101,Apple___Apple_scab,Strawberry___Leaf_scorch,t1.6
+linear_svm,190,Apple___Apple_scab,Apple___Black_rot,t1.6
+linear_svm,221,Apple___Apple_scab,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,222,Apple___Apple_scab,Apple___Cedar_apple_rust,t1.6
+linear_svm,255,Apple___Apple_scab,Strawberry___Leaf_scorch,t1.6
+linear_svm,302,Apple___Apple_scab,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,303,Apple___Apple_scab,Apple___healthy,t1.6
+linear_svm,357,Apple___Apple_scab,Tomato___Target_Spot,t1.6
+linear_svm,390,Apple___Apple_scab,Blueberry___healthy,t1.6
+linear_svm,412,Apple___Apple_scab,Tomato___Late_blight,t1.6
+linear_svm,423,Apple___Apple_scab,Strawberry___Leaf_scorch,t1.6
+linear_svm,459,Apple___Apple_scab,Tomato___Target_Spot,t1.6
+linear_svm,474,Apple___Apple_scab,Apple___healthy,t1.6
+linear_svm,536,Apple___Apple_scab,Potato___Late_blight,t1.6
+linear_svm,554,Apple___Apple_scab,Apple___healthy,t1.6
+linear_svm,576,Apple___Apple_scab,Apple___healthy,t1.6
+linear_svm,588,Apple___Apple_scab,Strawberry___Leaf_scorch,t1.6
+linear_svm,620,Apple___Apple_scab,Apple___healthy,t1.6
+linear_svm,670,Apple___Black_rot,Apple___healthy,t1.6
+linear_svm,861,Apple___Black_rot,Apple___healthy,t1.6
+linear_svm,902,Apple___Black_rot,Blueberry___healthy,t1.6
+linear_svm,1332,Apple___Cedar_apple_rust,Apple___Apple_scab,t1.6
+linear_svm,1344,Apple___Cedar_apple_rust,Apple___Apple_scab,t1.6
+linear_svm,1346,Apple___Cedar_apple_rust,Tomato___Late_blight,t1.6
+linear_svm,1416,Apple___Cedar_apple_rust,Apple___Apple_scab,t1.6
+linear_svm,1472,Apple___Cedar_apple_rust,Tomato___Bacterial_spot,t1.6
+linear_svm,1587,Apple___healthy,Tomato___Target_Spot,t1.6
+linear_svm,1720,Apple___healthy,Soybean___healthy,t1.6
+linear_svm,1911,Apple___healthy,Tomato___Leaf_Mold,t1.6
+linear_svm,2000,Apple___healthy,Raspberry___healthy,t1.6
+linear_svm,2007,Apple___healthy,Soybean___healthy,t1.6
+linear_svm,2020,Apple___healthy,Apple___Apple_scab,t1.6
+linear_svm,2108,Apple___healthy,Blueberry___healthy,t1.6
+linear_svm,2654,Apple___healthy,Apple___Apple_scab,t1.6
+linear_svm,2671,Apple___healthy,Tomato___Target_Spot,t1.6
+linear_svm,2726,Apple___healthy,Apple___Cedar_apple_rust,t1.6
+linear_svm,2769,Apple___healthy,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,2819,Apple___healthy,Soybean___healthy,t1.6
+linear_svm,2869,Apple___healthy,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,2994,Apple___healthy,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,3182,Blueberry___healthy,Apple___healthy,t1.6
+linear_svm,3359,Blueberry___healthy,"Pepper,_bell___healthy",t1.6
+linear_svm,3554,Blueberry___healthy,Apple___healthy,t1.6
+linear_svm,4399,Blueberry___healthy,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,4714,Cherry_(including_sour)___Powdery_mildew,Potato___Late_blight,t1.6
+linear_svm,4811,Cherry_(including_sour)___Powdery_mildew,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,4817,Cherry_(including_sour)___Powdery_mildew,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,4833,Cherry_(including_sour)___Powdery_mildew,Tomato___Bacterial_spot,t1.6
+linear_svm,4837,Cherry_(including_sour)___Powdery_mildew,Tomato___Late_blight,t1.6
+linear_svm,4876,Cherry_(including_sour)___Powdery_mildew,Tomato___Target_Spot,t1.6
+linear_svm,4936,Cherry_(including_sour)___Powdery_mildew,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,4958,Cherry_(including_sour)___Powdery_mildew,Tomato___Bacterial_spot,t1.6
+linear_svm,4985,Cherry_(including_sour)___Powdery_mildew,Tomato___Late_blight,t1.6
+linear_svm,5214,Cherry_(including_sour)___Powdery_mildew,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,5249,Cherry_(including_sour)___Powdery_mildew,Tomato___Late_blight,t1.6
+linear_svm,5342,Cherry_(including_sour)___Powdery_mildew,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,5350,Cherry_(including_sour)___Powdery_mildew,Squash___Powdery_mildew,t1.6
+linear_svm,5477,Cherry_(including_sour)___Powdery_mildew,Tomato___Late_blight,t1.6
+linear_svm,5530,Cherry_(including_sour)___Powdery_mildew,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,5613,Cherry_(including_sour)___Powdery_mildew,Blueberry___healthy,t1.6
+linear_svm,5752,Cherry_(including_sour)___healthy,Soybean___healthy,t1.6
+linear_svm,5911,Cherry_(including_sour)___healthy,"Pepper,_bell___healthy",t1.6
+linear_svm,5931,Cherry_(including_sour)___healthy,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,5933,Cherry_(including_sour)___healthy,"Pepper,_bell___healthy",t1.6
+linear_svm,6100,Cherry_(including_sour)___healthy,Raspberry___healthy,t1.6
+linear_svm,6235,Cherry_(including_sour)___healthy,Soybean___healthy,t1.6
+linear_svm,6260,Cherry_(including_sour)___healthy,Strawberry___healthy,t1.6
+linear_svm,6315,Cherry_(including_sour)___healthy,Soybean___healthy,t1.6
+linear_svm,6317,Cherry_(including_sour)___healthy,Soybean___healthy,t1.6
+linear_svm,6332,Cherry_(including_sour)___healthy,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,6390,Cherry_(including_sour)___healthy,Raspberry___healthy,t1.6
+linear_svm,6595,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6643,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Peach___Bacterial_spot,t1.6
+linear_svm,6644,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6683,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Common_rust_,t1.6
+linear_svm,6708,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6728,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Peach___Bacterial_spot,t1.6
+linear_svm,6731,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Tomato___Early_blight,t1.6
+linear_svm,6743,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6750,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Peach___Bacterial_spot,t1.6
+linear_svm,6822,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6851,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6865,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6895,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6903,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Peach___Bacterial_spot,t1.6
+linear_svm,6905,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,6925,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6942,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,6988,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Common_rust_,t1.6
+linear_svm,7008,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,7030,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,7034,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,7473,Corn_(maize)___Common_rust_,Corn_(maize)___Northern_Leaf_Blight,t1.6
+linear_svm,7481,Corn_(maize)___Common_rust_,Tomato___healthy,t1.6
+linear_svm,7548,Corn_(maize)___Common_rust_,Peach___Bacterial_spot,t1.6
+linear_svm,7806,Corn_(maize)___Common_rust_,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,7962,Corn_(maize)___Common_rust_,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,8062,Corn_(maize)___Common_rust_,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,8330,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8375,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8389,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8396,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,8419,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8430,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8456,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8457,Corn_(maize)___Northern_Leaf_Blight,Squash___Powdery_mildew,t1.6
+linear_svm,8491,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8503,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,8578,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8610,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,8650,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,8672,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8675,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8718,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8734,Corn_(maize)___Northern_Leaf_Blight,Potato___Late_blight,t1.6
+linear_svm,8739,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8748,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8757,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8810,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8887,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8893,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8908,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,8909,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,8961,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,8976,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,9037,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,9052,Corn_(maize)___Northern_Leaf_Blight,Tomato___Bacterial_spot,t1.6
+linear_svm,9054,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,9057,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,9060,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,9188,Corn_(maize)___Northern_Leaf_Blight,Tomato___Late_blight,t1.6
+linear_svm,9376,Corn_(maize)___healthy,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,9906,Corn_(maize)___healthy,Apple___healthy,t1.6
+linear_svm,10502,Grape___Black_rot,Tomato___Early_blight,t1.6
+linear_svm,10673,Grape___Black_rot,Grape___Esca_(Black_Measles),t1.6
+linear_svm,10817,Grape___Black_rot,Grape___Esca_(Black_Measles),t1.6
+linear_svm,11373,Grape___Black_rot,Grape___Esca_(Black_Measles),t1.6
+linear_svm,11465,Grape___Black_rot,Grape___Esca_(Black_Measles),t1.6
+linear_svm,11480,Grape___Black_rot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,11587,Grape___Black_rot,Grape___Esca_(Black_Measles),t1.6
+linear_svm,11896,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,11913,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,11980,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12007,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12026,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12173,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12242,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12302,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12318,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12384,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12559,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12715,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12760,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12853,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12864,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12893,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,12912,Grape___Esca_(Black_Measles),Grape___Black_rot,t1.6
+linear_svm,14113,Grape___healthy,Soybean___healthy,t1.6
+linear_svm,14142,Grape___healthy,Soybean___healthy,t1.6
+linear_svm,14304,Grape___healthy,Strawberry___healthy,t1.6
+linear_svm,14379,Grape___healthy,Tomato___healthy,t1.6
+linear_svm,14436,Grape___healthy,Strawberry___healthy,t1.6
+linear_svm,14460,Grape___healthy,Tomato___healthy,t1.6
+linear_svm,14559,Orange___Haunglongbing_(Citrus_greening),Apple___Apple_scab,t1.6
+linear_svm,16312,Orange___Haunglongbing_(Citrus_greening),Corn_(maize)___healthy,t1.6
+linear_svm,16446,Orange___Haunglongbing_(Citrus_greening),"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,17323,Orange___Haunglongbing_(Citrus_greening),Tomato___Bacterial_spot,t1.6
+linear_svm,18019,Orange___Haunglongbing_(Citrus_greening),Tomato___Late_blight,t1.6
+linear_svm,18363,Orange___Haunglongbing_(Citrus_greening),Apple___healthy,t1.6
+linear_svm,18813,Orange___Haunglongbing_(Citrus_greening),Strawberry___healthy,t1.6
+linear_svm,20101,Peach___Bacterial_spot,Tomato___Early_blight,t1.6
+linear_svm,20310,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,20323,Peach___Bacterial_spot,Apple___Apple_scab,t1.6
+linear_svm,20375,Peach___Bacterial_spot,Tomato___Late_blight,t1.6
+linear_svm,20618,Peach___Bacterial_spot,Tomato___Early_blight,t1.6
+linear_svm,20623,Peach___Bacterial_spot,Tomato___Late_blight,t1.6
+linear_svm,20629,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,20712,Peach___Bacterial_spot,Apple___healthy,t1.6
+linear_svm,20738,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,20833,Peach___Bacterial_spot,Tomato___Target_Spot,t1.6
+linear_svm,20842,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,21026,Peach___Bacterial_spot,Apple___Apple_scab,t1.6
+linear_svm,21076,Peach___Bacterial_spot,Potato___Late_blight,t1.6
+linear_svm,21257,Peach___Bacterial_spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,21352,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,21517,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,21601,Peach___Bacterial_spot,Tomato___Early_blight,t1.6
+linear_svm,21679,Peach___Bacterial_spot,Soybean___healthy,t1.6
+linear_svm,21716,Peach___Bacterial_spot,Soybean___healthy,t1.6
+linear_svm,21855,Peach___Bacterial_spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,21959,Peach___Bacterial_spot,Tomato___Early_blight,t1.6
+linear_svm,21965,Peach___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,22384,Peach___healthy,Peach___Bacterial_spot,t1.6
+linear_svm,22430,Peach___healthy,Peach___Bacterial_spot,t1.6
+linear_svm,22634,Peach___healthy,Apple___healthy,t1.6
+linear_svm,22667,"Pepper,_bell___Bacterial_spot",Cherry_(including_sour)___healthy,t1.6
+linear_svm,22744,"Pepper,_bell___Bacterial_spot",Apple___Black_rot,t1.6
+linear_svm,22772,"Pepper,_bell___Bacterial_spot",Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,22785,"Pepper,_bell___Bacterial_spot",Cherry_(including_sour)___healthy,t1.6
+linear_svm,22818,"Pepper,_bell___Bacterial_spot",Grape___Black_rot,t1.6
+linear_svm,22903,"Pepper,_bell___Bacterial_spot",Apple___Black_rot,t1.6
+linear_svm,22961,"Pepper,_bell___Bacterial_spot",Tomato___Septoria_leaf_spot,t1.6
+linear_svm,22975,"Pepper,_bell___Bacterial_spot",Cherry_(including_sour)___healthy,t1.6
+linear_svm,23019,"Pepper,_bell___Bacterial_spot",Peach___Bacterial_spot,t1.6
+linear_svm,23054,"Pepper,_bell___Bacterial_spot","Pepper,_bell___healthy",t1.6
+linear_svm,23083,"Pepper,_bell___Bacterial_spot",Apple___Black_rot,t1.6
+linear_svm,23161,"Pepper,_bell___Bacterial_spot",Peach___Bacterial_spot,t1.6
+linear_svm,23305,"Pepper,_bell___Bacterial_spot",Peach___Bacterial_spot,t1.6
+linear_svm,23321,"Pepper,_bell___Bacterial_spot",Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,23344,"Pepper,_bell___Bacterial_spot",Tomato___Target_Spot,t1.6
+linear_svm,23375,"Pepper,_bell___Bacterial_spot",Cherry_(including_sour)___healthy,t1.6
+linear_svm,23435,"Pepper,_bell___Bacterial_spot",Tomato___Septoria_leaf_spot,t1.6
+linear_svm,23452,"Pepper,_bell___Bacterial_spot",Peach___Bacterial_spot,t1.6
+linear_svm,23464,"Pepper,_bell___Bacterial_spot",Potato___Early_blight,t1.6
+linear_svm,23490,"Pepper,_bell___Bacterial_spot",Apple___Black_rot,t1.6
+linear_svm,23545,"Pepper,_bell___Bacterial_spot",Peach___Bacterial_spot,t1.6
+linear_svm,23603,"Pepper,_bell___Bacterial_spot",Tomato___Septoria_leaf_spot,t1.6
+linear_svm,23712,"Pepper,_bell___healthy",Cherry_(including_sour)___healthy,t1.6
+linear_svm,23791,"Pepper,_bell___healthy",Tomato___Target_Spot,t1.6
+linear_svm,23793,"Pepper,_bell___healthy",Soybean___healthy,t1.6
+linear_svm,23976,"Pepper,_bell___healthy",Soybean___healthy,t1.6
+linear_svm,24127,"Pepper,_bell___healthy",Soybean___healthy,t1.6
+linear_svm,24470,"Pepper,_bell___healthy",Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,24581,"Pepper,_bell___healthy",Soybean___healthy,t1.6
+linear_svm,25002,"Pepper,_bell___healthy",Cherry_(including_sour)___healthy,t1.6
+linear_svm,25048,"Pepper,_bell___healthy",Soybean___healthy,t1.6
+linear_svm,25106,"Pepper,_bell___healthy",Cherry_(including_sour)___healthy,t1.6
+linear_svm,25295,Potato___Early_blight,Strawberry___Leaf_scorch,t1.6
+linear_svm,26005,Potato___Early_blight,Tomato___Early_blight,t1.6
+linear_svm,26078,Potato___Early_blight,Tomato___Early_blight,t1.6
+linear_svm,26132,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26182,Potato___Late_blight,Squash___Powdery_mildew,t1.6
+linear_svm,26186,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26197,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26250,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26263,Potato___Late_blight,Raspberry___healthy,t1.6
+linear_svm,26299,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26323,Potato___Late_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,26326,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26327,Potato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,26353,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26408,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26572,Potato___Late_blight,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,26655,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26700,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26709,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26795,Potato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,26858,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26890,Potato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,26897,Potato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,26976,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26986,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,26988,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,27032,Potato___Late_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,27037,Potato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,27044,Potato___Late_blight,Soybean___healthy,t1.6
+linear_svm,27055,Potato___Late_blight,Potato___healthy,t1.6
+linear_svm,27079,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,27112,Potato___Late_blight,Tomato___Late_blight,t1.6
+linear_svm,27149,Potato___healthy,Soybean___healthy,t1.6
+linear_svm,27223,Potato___healthy,Soybean___healthy,t1.6
+linear_svm,27267,Potato___healthy,Soybean___healthy,t1.6
+linear_svm,27503,Raspberry___healthy,Potato___healthy,t1.6
+linear_svm,27543,Raspberry___healthy,Cherry_(including_sour)___healthy,t1.6
+linear_svm,27657,Soybean___healthy,Corn_(maize)___healthy,t1.6
+linear_svm,28464,Soybean___healthy,Tomato___Target_Spot,t1.6
+linear_svm,29143,Soybean___healthy,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,29456,Soybean___healthy,Apple___healthy,t1.6
+linear_svm,29519,Soybean___healthy,Raspberry___healthy,t1.6
+linear_svm,29533,Soybean___healthy,Apple___healthy,t1.6
+linear_svm,30597,Soybean___healthy,"Pepper,_bell___healthy",t1.6
+linear_svm,30922,Soybean___healthy,Apple___Apple_scab,t1.6
+linear_svm,34619,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,34643,Strawberry___Leaf_scorch,Potato___Late_blight,t1.6
+linear_svm,34655,Strawberry___Leaf_scorch,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),t1.6
+linear_svm,34704,Strawberry___Leaf_scorch,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),t1.6
+linear_svm,34726,Strawberry___Leaf_scorch,Tomato___Early_blight,t1.6
+linear_svm,34792,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35026,Strawberry___Leaf_scorch,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,35034,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35098,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35236,Strawberry___Leaf_scorch,Tomato___Early_blight,t1.6
+linear_svm,35244,Strawberry___Leaf_scorch,Grape___Esca_(Black_Measles),t1.6
+linear_svm,35246,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35255,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35261,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35288,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35293,Strawberry___Leaf_scorch,Potato___Early_blight,t1.6
+linear_svm,35430,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35510,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35544,Strawberry___Leaf_scorch,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),t1.6
+linear_svm,35567,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35650,Strawberry___Leaf_scorch,Tomato___Late_blight,t1.6
+linear_svm,35670,Strawberry___Leaf_scorch,Tomato___Early_blight,t1.6
+linear_svm,35704,Strawberry___healthy,Tomato___Late_blight,t1.6
+linear_svm,35778,Strawberry___healthy,Apple___Black_rot,t1.6
+linear_svm,35807,Strawberry___healthy,Blueberry___healthy,t1.6
+linear_svm,35812,Strawberry___healthy,"Pepper,_bell___healthy",t1.6
+linear_svm,35870,Strawberry___healthy,Soybean___healthy,t1.6
+linear_svm,35900,Strawberry___healthy,Potato___Late_blight,t1.6
+linear_svm,35930,Strawberry___healthy,Blueberry___healthy,t1.6
+linear_svm,36015,Strawberry___healthy,Potato___Late_blight,t1.6
+linear_svm,36114,Strawberry___healthy,"Pepper,_bell___healthy",t1.6
+linear_svm,36116,Strawberry___healthy,Apple___Black_rot,t1.6
+linear_svm,36193,Tomato___Bacterial_spot,Tomato___Late_blight,t1.6
+linear_svm,36208,Tomato___Bacterial_spot,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,36332,Tomato___Bacterial_spot,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,36692,Tomato___Bacterial_spot,Tomato___Early_blight,t1.6
+linear_svm,36706,Tomato___Bacterial_spot,Tomato___Target_Spot,t1.6
+linear_svm,36709,Tomato___Bacterial_spot,Apple___Cedar_apple_rust,t1.6
+linear_svm,36820,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,36840,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,36841,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,36863,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,36928,Tomato___Bacterial_spot,"Pepper,_bell___healthy",t1.6
+linear_svm,37001,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,37183,Tomato___Bacterial_spot,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,37231,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,37257,Tomato___Bacterial_spot,Tomato___Target_Spot,t1.6
+linear_svm,37327,Tomato___Bacterial_spot,Tomato___Target_Spot,t1.6
+linear_svm,37328,Tomato___Bacterial_spot,Tomato___Target_Spot,t1.6
+linear_svm,37421,Tomato___Bacterial_spot,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,37541,Tomato___Bacterial_spot,Tomato___Target_Spot,t1.6
+linear_svm,37604,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,37792,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,37804,Tomato___Bacterial_spot,Tomato___Leaf_Mold,t1.6
+linear_svm,37823,Tomato___Bacterial_spot,Tomato___Early_blight,t1.6
+linear_svm,37898,Tomato___Bacterial_spot,Apple___Cedar_apple_rust,t1.6
+linear_svm,37981,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38167,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38272,Tomato___Early_blight,Peach___Bacterial_spot,t1.6
+linear_svm,38275,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38279,Tomato___Early_blight,Strawberry___Leaf_scorch,t1.6
+linear_svm,38286,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38300,Tomato___Early_blight,Peach___Bacterial_spot,t1.6
+linear_svm,38337,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38364,Tomato___Early_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,38368,Tomato___Early_blight,Peach___Bacterial_spot,t1.6
+linear_svm,38374,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38421,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38431,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38448,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38457,Tomato___Early_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,38474,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38481,Tomato___Early_blight,Peach___Bacterial_spot,t1.6
+linear_svm,38495,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38496,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38497,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38506,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38508,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38510,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38511,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38513,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38517,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38521,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38527,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38560,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38563,Tomato___Early_blight,Potato___Late_blight,t1.6
+linear_svm,38567,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38580,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38581,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38602,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38612,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38639,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38675,Tomato___Early_blight,Potato___Early_blight,t1.6
+linear_svm,38677,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38691,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38708,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38716,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38723,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38756,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38761,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38765,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38775,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38787,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38854,Tomato___Early_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,38869,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38883,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38887,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38890,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,38894,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38898,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38908,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38926,Tomato___Early_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,38936,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38939,Tomato___Early_blight,Potato___Early_blight,t1.6
+linear_svm,38940,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,38963,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,38968,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,38995,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,39014,Tomato___Early_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,39036,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,39051,Tomato___Early_blight,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),t1.6
+linear_svm,39054,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,39077,Tomato___Early_blight,Potato___Early_blight,t1.6
+linear_svm,39080,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,39084,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,39095,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,39113,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,39134,Tomato___Early_blight,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,39143,Tomato___Early_blight,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,39158,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,39181,Tomato___Early_blight,Grape___Black_rot,t1.6
+linear_svm,39184,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,39187,Tomato___Early_blight,Apple___healthy,t1.6
+linear_svm,39229,Tomato___Early_blight,Tomato___Late_blight,t1.6
+linear_svm,39236,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,39259,Tomato___Early_blight,Tomato___Target_Spot,t1.6
+linear_svm,39260,Tomato___Early_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,39283,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,39285,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,39302,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,39310,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,39371,Tomato___Late_blight,Peach___Bacterial_spot,t1.6
+linear_svm,39417,Tomato___Late_blight,Blueberry___healthy,t1.6
+linear_svm,39418,Tomato___Late_blight,Apple___Apple_scab,t1.6
+linear_svm,39428,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,39444,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39457,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39466,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39467,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,39468,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,39506,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,39510,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39530,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,39547,Tomato___Late_blight,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,39561,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39562,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,39611,Tomato___Late_blight,"Pepper,_bell___healthy",t1.6
+linear_svm,39667,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,39678,Tomato___Late_blight,"Pepper,_bell___healthy",t1.6
+linear_svm,39681,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39712,Tomato___Late_blight,Raspberry___healthy,t1.6
+linear_svm,39733,Tomato___Late_blight,Apple___healthy,t1.6
+linear_svm,39777,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39792,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,39801,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,39841,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39872,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,39882,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,39903,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,39907,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39912,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,39927,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,39943,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,39971,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,39973,Tomato___Late_blight,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,39987,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40012,Tomato___Late_blight,Apple___Apple_scab,t1.6
+linear_svm,40029,Tomato___Late_blight,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,40037,Tomato___Late_blight,Apple___Apple_scab,t1.6
+linear_svm,40040,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40044,Tomato___Late_blight,Corn_(maize)___Common_rust_,t1.6
+linear_svm,40047,Tomato___Late_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,40053,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40066,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40068,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,40077,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40095,Tomato___Late_blight,Tomato___Tomato_mosaic_virus,t1.6
+linear_svm,40106,Tomato___Late_blight,"Pepper,_bell___healthy",t1.6
+linear_svm,40138,Tomato___Late_blight,Raspberry___healthy,t1.6
+linear_svm,40167,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40174,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40181,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40183,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40192,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,40225,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40246,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40253,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,40257,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40263,Tomato___Late_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,40268,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40276,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40278,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40285,Tomato___Late_blight,Apple___healthy,t1.6
+linear_svm,40325,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40326,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40327,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,40384,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,40397,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40407,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40409,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40440,Tomato___Late_blight,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,40453,Tomato___Late_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,40468,Tomato___Late_blight,Potato___healthy,t1.6
+linear_svm,40482,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40494,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40501,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40524,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40525,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,40536,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40539,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40548,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40555,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40560,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40578,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,40580,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,40583,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40585,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40597,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40598,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40599,Tomato___Late_blight,Peach___Bacterial_spot,t1.6
+linear_svm,40600,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,40629,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40634,Tomato___Late_blight,Potato___Early_blight,t1.6
+linear_svm,40640,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40649,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40651,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40656,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40690,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,40695,Tomato___Late_blight,Peach___Bacterial_spot,t1.6
+linear_svm,40707,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,40753,Tomato___Late_blight,Peach___Bacterial_spot,t1.6
+linear_svm,40764,Tomato___Late_blight,Raspberry___healthy,t1.6
+linear_svm,40774,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40779,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,40789,Tomato___Late_blight,Tomato___Tomato_mosaic_virus,t1.6
+linear_svm,40793,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40829,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40835,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40843,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,40847,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40856,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40859,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40860,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40877,Tomato___Late_blight,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,40888,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,40889,Tomato___Late_blight,Tomato___Bacterial_spot,t1.6
+linear_svm,40890,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,40893,Tomato___Late_blight,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,40905,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40915,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,40922,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,40932,Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,40942,Tomato___Late_blight,Tomato___Target_Spot,t1.6
+linear_svm,40956,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,40988,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,41000,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,41007,Tomato___Late_blight,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,41032,Tomato___Late_blight,Corn_(maize)___healthy,t1.6
+linear_svm,41034,Tomato___Late_blight,Tomato___Leaf_Mold,t1.6
+linear_svm,41039,Tomato___Late_blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,t1.6
+linear_svm,41061,Tomato___Late_blight,Cherry_(including_sour)___Powdery_mildew,t1.6
+linear_svm,41070,Tomato___Late_blight,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,41092,Tomato___Late_blight,Tomato___Early_blight,t1.6
+linear_svm,41119,Tomato___Late_blight,Potato___Early_blight,t1.6
+linear_svm,41127,Tomato___Late_blight,Potato___Late_blight,t1.6
+linear_svm,41173,Tomato___Late_blight,"Pepper,_bell___healthy",t1.6
+linear_svm,41202,Tomato___Leaf_Mold,Tomato___Target_Spot,t1.6
+linear_svm,41213,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41219,Tomato___Leaf_Mold,Tomato___Bacterial_spot,t1.6
+linear_svm,41298,Tomato___Leaf_Mold,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,41325,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41381,Tomato___Leaf_Mold,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,41427,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41440,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41569,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41570,Tomato___Leaf_Mold,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,41619,Tomato___Leaf_Mold,Peach___Bacterial_spot,t1.6
+linear_svm,41633,Tomato___Leaf_Mold,Corn_(maize)___Common_rust_,t1.6
+linear_svm,41643,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41696,Tomato___Leaf_Mold,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,41795,Tomato___Leaf_Mold,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,41810,Tomato___Leaf_Mold,Potato___Late_blight,t1.6
+linear_svm,41843,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,41847,Tomato___Leaf_Mold,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,41892,Tomato___Leaf_Mold,Tomato___Late_blight,t1.6
+linear_svm,41902,Tomato___Leaf_Mold,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,41983,Tomato___Leaf_Mold,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,42027,Tomato___Leaf_Mold,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,42034,Tomato___Leaf_Mold,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,42045,Tomato___Leaf_Mold,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,42056,Tomato___Leaf_Mold,Potato___Late_blight,t1.6
+linear_svm,42077,Tomato___Leaf_Mold,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,42114,Tomato___Leaf_Mold,Tomato___Early_blight,t1.6
+linear_svm,42155,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,42189,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,42191,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,42222,Tomato___Septoria_leaf_spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,42244,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,42298,Tomato___Septoria_leaf_spot,Tomato___Leaf_Mold,t1.6
+linear_svm,42302,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,42332,Tomato___Septoria_leaf_spot,Tomato___Early_blight,t1.6
+linear_svm,42345,Tomato___Septoria_leaf_spot,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,42383,Tomato___Septoria_leaf_spot,Tomato___Leaf_Mold,t1.6
+linear_svm,42392,Tomato___Septoria_leaf_spot,Tomato___Early_blight,t1.6
+linear_svm,42421,Tomato___Septoria_leaf_spot,Tomato___Target_Spot,t1.6
+linear_svm,42422,Tomato___Septoria_leaf_spot,Tomato___Leaf_Mold,t1.6
+linear_svm,42445,Tomato___Septoria_leaf_spot,"Pepper,_bell___healthy",t1.6
+linear_svm,42464,Tomato___Septoria_leaf_spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,42488,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,42646,Tomato___Septoria_leaf_spot,Tomato___Leaf_Mold,t1.6
+linear_svm,42650,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,42783,Tomato___Septoria_leaf_spot,Tomato___Early_blight,t1.6
+linear_svm,42797,Tomato___Septoria_leaf_spot,Tomato___Tomato_mosaic_virus,t1.6
+linear_svm,42811,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,42846,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,42852,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,42903,Tomato___Septoria_leaf_spot,Grape___Black_rot,t1.6
+linear_svm,42972,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,42994,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,43016,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,43035,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43043,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43046,Tomato___Septoria_leaf_spot,Tomato___Target_Spot,t1.6
+linear_svm,43076,Tomato___Septoria_leaf_spot,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,43128,Tomato___Septoria_leaf_spot,Tomato___healthy,t1.6
+linear_svm,43148,Tomato___Septoria_leaf_spot,Soybean___healthy,t1.6
+linear_svm,43151,Tomato___Septoria_leaf_spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,43241,Tomato___Septoria_leaf_spot,Grape___healthy,t1.6
+linear_svm,43268,Tomato___Septoria_leaf_spot,Tomato___Tomato_mosaic_virus,t1.6
+linear_svm,43269,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43282,Tomato___Septoria_leaf_spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,43331,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43367,Tomato___Septoria_leaf_spot,Soybean___healthy,t1.6
+linear_svm,43370,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43377,Tomato___Septoria_leaf_spot,Soybean___healthy,t1.6
+linear_svm,43382,Tomato___Septoria_leaf_spot,Soybean___healthy,t1.6
+linear_svm,43511,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43518,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43532,Tomato___Septoria_leaf_spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,43538,Tomato___Septoria_leaf_spot,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,43552,Tomato___Septoria_leaf_spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,43598,Tomato___Septoria_leaf_spot,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,43603,Tomato___Septoria_leaf_spot,Tomato___Early_blight,t1.6
+linear_svm,43607,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,43617,Tomato___Septoria_leaf_spot,Tomato___Tomato_mosaic_virus,t1.6
+linear_svm,43690,Tomato___Septoria_leaf_spot,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,43705,Tomato___Septoria_leaf_spot,Tomato___Leaf_Mold,t1.6
+linear_svm,43708,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43750,Tomato___Septoria_leaf_spot,Strawberry___Leaf_scorch,t1.6
+linear_svm,43797,Tomato___Septoria_leaf_spot,Tomato___Late_blight,t1.6
+linear_svm,43812,Tomato___Septoria_leaf_spot,Soybean___healthy,t1.6
+linear_svm,43839,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,43854,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,43866,Tomato___Septoria_leaf_spot,Tomato___Target_Spot,t1.6
+linear_svm,43869,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,t1.6
+linear_svm,43875,Tomato___Septoria_leaf_spot,Tomato___Target_Spot,t1.6
+linear_svm,43884,Tomato___Septoria_leaf_spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,43896,Tomato___Septoria_leaf_spot,Tomato___Target_Spot,t1.6
+linear_svm,43996,Tomato___Spider_mites Two-spotted_spider_mite,Orange___Haunglongbing_(Citrus_greening),t1.6
+linear_svm,44037,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___healthy,t1.6
+linear_svm,44135,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Target_Spot,t1.6
+linear_svm,44176,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Target_Spot,t1.6
+linear_svm,44246,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Leaf_Mold,t1.6
+linear_svm,44418,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Late_blight,t1.6
+linear_svm,44420,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Target_Spot,t1.6
+linear_svm,44599,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Late_blight,t1.6
+linear_svm,44754,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,44766,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___healthy,t1.6
+linear_svm,44795,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Early_blight,t1.6
+linear_svm,44813,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Leaf_Mold,t1.6
+linear_svm,44885,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Early_blight,t1.6
+linear_svm,44919,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Early_blight,t1.6
+linear_svm,44973,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___healthy,t1.6
+linear_svm,45115,Tomato___Spider_mites Two-spotted_spider_mite,Blueberry___healthy,t1.6
+linear_svm,45206,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Target_Spot,t1.6
+linear_svm,45274,Tomato___Spider_mites Two-spotted_spider_mite,Potato___Late_blight,t1.6
+linear_svm,45288,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Target_Spot,t1.6
+linear_svm,45402,Tomato___Spider_mites Two-spotted_spider_mite,"Pepper,_bell___healthy",t1.6
+linear_svm,45491,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Late_blight,t1.6
+linear_svm,45509,Tomato___Spider_mites Two-spotted_spider_mite,Tomato___Target_Spot,t1.6
+linear_svm,45608,Tomato___Target_Spot,Tomato___Bacterial_spot,t1.6
+linear_svm,45720,Tomato___Target_Spot,Soybean___healthy,t1.6
+linear_svm,45728,Tomato___Target_Spot,Soybean___healthy,t1.6
+linear_svm,45746,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,45811,Tomato___Target_Spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,45826,Tomato___Target_Spot,Tomato___healthy,t1.6
+linear_svm,45840,Tomato___Target_Spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,45861,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,45881,Tomato___Target_Spot,Soybean___healthy,t1.6
+linear_svm,45911,Tomato___Target_Spot,Tomato___Early_blight,t1.6
+linear_svm,45950,Tomato___Target_Spot,Tomato___Bacterial_spot,t1.6
+linear_svm,45954,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,45964,Tomato___Target_Spot,Tomato___Early_blight,t1.6
+linear_svm,45965,Tomato___Target_Spot,Tomato___healthy,t1.6
+linear_svm,45969,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46031,Tomato___Target_Spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,46042,Tomato___Target_Spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,46148,Tomato___Target_Spot,"Pepper,_bell___healthy",t1.6
+linear_svm,46160,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46174,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46195,Tomato___Target_Spot,Tomato___healthy,t1.6
+linear_svm,46282,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46345,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46359,Tomato___Target_Spot,Potato___Late_blight,t1.6
+linear_svm,46366,Tomato___Target_Spot,Soybean___healthy,t1.6
+linear_svm,46389,Tomato___Target_Spot,Tomato___healthy,t1.6
+linear_svm,46391,Tomato___Target_Spot,Potato___Late_blight,t1.6
+linear_svm,46413,Tomato___Target_Spot,"Pepper,_bell___Bacterial_spot",t1.6
+linear_svm,46470,Tomato___Target_Spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,46478,Tomato___Target_Spot,Potato___Late_blight,t1.6
+linear_svm,46487,Tomato___Target_Spot,"Pepper,_bell___healthy",t1.6
+linear_svm,46504,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46565,Tomato___Target_Spot,Peach___healthy,t1.6
+linear_svm,46615,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46628,Tomato___Target_Spot,Potato___Late_blight,t1.6
+linear_svm,46633,Tomato___Target_Spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,46749,Tomato___Target_Spot,Tomato___healthy,t1.6
+linear_svm,46758,Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,46776,Tomato___Target_Spot,Tomato___Septoria_leaf_spot,t1.6
+linear_svm,46814,Tomato___Target_Spot,Tomato___Tomato_mosaic_virus,t1.6
+linear_svm,46878,Tomato___Target_Spot,Soybean___healthy,t1.6
+linear_svm,46923,Tomato___Target_Spot,Tomato___Bacterial_spot,t1.6
+linear_svm,46980,Tomato___Target_Spot,Soybean___healthy,t1.6
+linear_svm,47531,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,47706,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,48152,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,48912,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Early_blight,t1.6
+linear_svm,49909,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,50056,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,50374,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,50798,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,50819,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Bacterial_spot,t1.6
+linear_svm,51389,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,51513,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Early_blight,t1.6
+linear_svm,52437,Tomato___Tomato_mosaic_virus,Tomato___Tomato_Yellow_Leaf_Curl_Virus,t1.6
+linear_svm,52543,Tomato___Tomato_mosaic_virus,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,53165,Tomato___healthy,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,53226,Tomato___healthy,Tomato___Target_Spot,t1.6
+linear_svm,53423,Tomato___healthy,Tomato___Target_Spot,t1.6
+linear_svm,53505,Tomato___healthy,Tomato___Target_Spot,t1.6
+linear_svm,53737,Tomato___healthy,Tomato___Spider_mites Two-spotted_spider_mite,t1.6
+linear_svm,53875,Tomato___healthy,Tomato___Target_Spot,t1.6
+linear_svm,53896,Tomato___healthy,Tomato___Target_Spot,t1.6
+linear_svm,54002,Tomato___healthy,Tomato___Late_blight,t1.6

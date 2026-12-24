@@ -1,0 +1,12 @@
+model,train_complexity,predict_complexity,test_macro_f1,train_time_s,infer_ms_per_image,extraction_ms_per_image,total_ms_per_image,pareto,split_version
+majority,O(n),O(1),0.00485031,0.0277916,0.000567023,146.86,146.861,True,t1.6
+stratified,O(n),O(1),0.0247916,0.0133687,0.00165543,146.86,146.862,False,t1.6
+knn,none (stores the data),O(n·d) per query,0.856641,0.0778052,0.973961,146.86,147.834,False,t1.6
+perceptron,O(t·n·d) per class,O(c·d),0.836567,8.35825,0.00134282,146.86,146.861,True,t1.6
+linear_svm,about O(n·d) per pass,O(c·d),0.917595,309.153,0.00168944,146.86,146.862,True,t1.6
+poly_svm,O(n²·d) to O(n³),O(n_SV·d),0.934414,22.5274,1.80561,146.86,148.666,True,t1.6
+rbf_svm,O(n²·d) to O(n³),O(n_SV·d),0.950959,23.139,3.31267,146.86,150.173,True,t1.6
+tree,O(d·n log n),O(depth),0.688124,52.3271,0.00138874,146.86,146.861,False,t1.6
+forest,"θ(K·d·n log n) (course, DM5)",O(K·depth),0.887351,109.735,0.031805,146.86,146.892,False,t1.6
+bagging,"θ(K·d·n log n) (course, DM5)",O(K·depth),0.863603,146.071,0.0240293,146.86,146.884,False,t1.6
+voting,sum of its 3 members,sum of its 3 members,0.924614,128.837,4.28606,146.86,151.146,False,t1.6

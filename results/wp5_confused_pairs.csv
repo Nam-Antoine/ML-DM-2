@@ -1,0 +1,11 @@
+model,true_label,predicted_label,rate,count,split_version
+linear_svm,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,0.126214,13,t1.6
+linear_svm,Tomato___Early_blight,Tomato___Target_Spot,0.1,20,t1.6
+linear_svm,Potato___healthy,Soybean___healthy,0.1,3,t1.6
+linear_svm,Potato___Late_blight,Tomato___Late_blight,0.085,17,t1.6
+linear_svm,Tomato___Early_blight,Tomato___Late_blight,0.08,16,t1.6
+linear_svm,Tomato___Early_blight,Tomato___Septoria_leaf_spot,0.075,15,t1.6
+linear_svm,Grape___Esca_(Black_Measles),Grape___Black_rot,0.0615942,17,t1.6
+linear_svm,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,0.0558376,11,t1.6
+linear_svm,Tomato___Late_blight,Tomato___Early_blight,0.0551181,21,t1.6
+linear_svm,Apple___Cedar_apple_rust,Apple___Apple_scab,0.0545455,3,t1.6
