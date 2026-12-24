@@ -67,10 +67,23 @@ We use the three types of selection methods of the course (DM2.5):
         L1 penalty.
 \end{itemize}
 Then we compare a kNN classifier on the top 10, 20 and 50 features with kNN on all features.
-The family with the most information is \res{\TBD{family}}{results/wp4\_feature\_ranking.csv}
-(\cref{fig:importance}).
 
-\placeholderfig{fig41_importance_by_family.png}{Feature importance for each feature family. \todo{caption}}{fig:importance}
+\textbf{Families.} Color is the family with the most information: it has \res{52\,\%}{results/wp4\_feature\_ranking.csv}
+of the importance in the random forest with entropy, and \res{50\,\%}{results/wp4\_feature\_ranking.csv} with Gini
+(\cref{fig:importance}b). But color also has 61 of the 123 features. The mean rank of the features does not give one
+best family, because the five scores do not agree (\cref{fig:importance}a). The 20 features of the backward search come from all the families:
+\res{12}{results/wp4\_feature\_ranking.csv} color, \res{3}{results/wp4\_feature\_ranking.csv} texture,
+\res{3}{results/wp4\_feature\_ranking.csv} shape and \res{2}{results/wp4\_feature\_ranking.csv} lesion features.
+
+\textbf{Number of features.} We train kNN on \PVsub{} and we measure the accuracy on the test split. With 20 features,
+each wrapper gets \res{0.83}{results/wp4\_selection\_curves.csv}. This is better than all 123 features
+(\res{0.80}{results/wp4\_selection\_curves.csv}). The L1 SVM gets \res{0.79}{results/wp4\_selection\_curves.csv} with 20 features and
+\res{0.83}{results/wp4\_selection\_curves.csv} with 50. The filters are weak: with 20 features, the Laplacian score gets
+\res{0.51}{results/wp4\_selection\_curves.csv} and the variance \res{0.50}{results/wp4\_selection\_curves.csv}. The filters do not use the
+class. Thus, they also keep features that do not separate the diseases.
+
+\placeholderfig{fig41_importance_by_family.png}{Importance of each feature family. (a) Mean rank of the features of a family for five
+scores (1 = best, dashed line = average). (b) Sum of the importances in the random forest.}{fig:importance}
 
 \subsection{Clustering: crop or disease?}\label{sec:clustering}
 We use four clustering methods of the course (DM3) on \PVsub{}:
@@ -82,15 +95,31 @@ We use four clustering methods of the course (DM3) on \PVsub{}:
 \end{itemize}
 We use internal validation (Davies--Bouldin \citep{davies1979}, Dunn \citep{dunn1973}) and external
 validation (NMI, Rand, Jaccard). We compare the clusters with the crop, with the disease and with
-healthy/diseased. NMI with the crop is \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}, and NMI with
-the disease is \res{\TBD{}}{results/wp4\_clustering\_metrics.csv}. Inside each crop, NMI with the disease
-is \res{\TBD{}}{results/wp4\_within\_crop.csv}.
+healthy/diseased.
 
-We also make a similarity tree of the 38 classes. Then we compare the distance between two classes with
-the rate of confusion between them (Spearman correlation
-\res{\TBD{$\rho$}}{results/wp4\_similarity\_spearman.csv}).
+\textbf{Crop or disease?} The answer depends on the features. We use k-means with $K=38$, the number of
+classes. With the leaf-only handcrafted features, NMI is \res{0.35}{results/wp4\_clustering\_metrics.csv} with
+the crop and \res{0.37}{results/wp4\_clustering\_metrics.csv} with the disease. With VGG16, NMI is
+\res{0.59}{results/wp4\_clustering\_metrics.csv} with the crop and \res{0.53}{results/wp4\_clustering\_metrics.csv}
+with the disease. The order is the same for each $K$ from 2 to 60. Thus, VGG16 makes groups by crop first. The
+handcrafted features are a little nearer to the disease. The difference is small, because 15 of the 20 diseases
+occur on one crop only.
 
-\placeholderfig{fig45_som_map.png}{SOM map of the leaf diseases. \todo{caption}}{fig:som}
+\textbf{No clean groups.} On the leaf-only features, DBSCAN finds one dense cluster and
+\res{2\,\%}{results/wp4\_clustering\_metrics.csv} of noise. Thus, no empty zone separates the classes. On the SOM
+(\cref{fig:som}), healthy and diseased leaves are in different zones, and each crop makes several islands. Inside a crop,
+k-means separates most healthy leaves, but it does not separate all the diseases. NMI with the disease is
+\res{0.35}{results/wp4\_within\_crop.csv} for tomato, \res{0.39}{results/wp4\_within\_crop.csv} for apple and corn, and
+\res{0.61}{results/wp4\_within\_crop.csv} for grape. For example, almost all images of black rot and esca of grape are in
+the same cluster.
+
+\textbf{Similarity tree.} We make a tree of the 38 classes from the cosine distance between the class centers. Then we
+compare this distance with the rate of confusion of the linear SVM (\cref{sec:errors}). Near classes are confused more
+often, but the relation is weak: the Spearman correlation is
+\res{$-0.19$}{results/wp4\_similarity\_spearman.csv} (permutation test, $p=$ \res{0.001}{results/wp4\_similarity\_spearman.csv}).
+
+\placeholderfig{fig45_som_map.png}{SOM map of the leaves (leaf-only features, \PVsub{}). (a) U-matrix: a dark node is far
+from its neighbours. (b) Main crop of each node. (c) Share of diseased images. A larger node has more images.}{fig:som}
 
 \subsection{Association rules: symptom \texorpdfstring{$\to$}{to} disease}\label{sec:rules}
 We discretise ten descriptors into tertiles (low, medium, high) inside each crop (DM2). The descriptors
@@ -101,9 +130,19 @@ and at most 3 conditions. The conclusion of a rule is always a class \citep{liu1
 
 We test the top 3 rules of each disease on the test split. Before mining, we wrote a list of the known
 symptoms of 24 diseases, with their sources (\texttt{configs/known\_symptoms.csv}). Thus, we can compare
-the rules with plant pathology without bias. The confidence on the test split is
-\res{\TBD{}}{results/wp4\_rules\_test.csv}. The rules agree with the known symptoms for
-\res{\TBD{n}}{results/wp4\_rules\_vs\_symptoms.csv} diseases.
+the rules with plant pathology without bias. We find rules for \res{15}{results/wp4\_rules\_vs\_symptoms.csv} of
+these diseases. The rules are stable: their mean confidence is \res{0.91}{results/wp4\_rules\_test.csv} on the
+training split and \res{0.86}{results/wp4\_rules\_test.csv} on the test split.
+
+The rules agree with the known symptoms for \res{8}{results/wp4\_rules\_vs\_symptoms.csv} of the 15 diseases.
+For example, ``high yellow ratio, low lesion ratio, low LBP entropy $\Rightarrow$ tomato yellow leaf curl virus'' has a
+confidence of \res{1.00}{results/wp4\_rules\_test.csv} on the test split, and yellow leaves are the known symptom. For the other
+7 diseases, the rules do not show an expected symptom, but their confidence can be high. For example, the rules of potato
+late blight use a low circularity, not brown spots (confidence \res{1.00}{results/wp4\_rules\_test.csv}). One cause is the leaf
+mask: it leaves out the dark lesions at the edge of the leaf, and the outline becomes irregular (\cref{fig:lesions}). Thus, a rule
+can find a disease by an indirect sign. Nine diseases have no rule. Six of them are tomato diseases: no combination of 3 descriptors
+separates them from the other tomato classes. Two others are more than two thirds of the images of their crop. Thus,
+their lift cannot be 1.5.
 
 \subsection{Anomalies and label noise}\label{sec:anomalies}
 \todo{WP1 (T1.8): not done yet. Three detectors (DBSCAN noise, distance to the centroid, kNN label

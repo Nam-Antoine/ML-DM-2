@@ -1,11 +1,12 @@
 % Complexity and running-time table (README §7.3). Required in the report.
-% Measured columns from results/wp5_complexity.csv and results/wp3_timing.csv (T5.8, T3.6).
+% Measured columns from results/wp5_complexity.csv, results/wp3_timing.csv and results/wp4_timing.csv (T5.8, T3.6).
 % n samples, d features, c classes, K trees or clusters, t iterations, M SOM neurons.
 \begin{table}[t]\centering\footnotesize
 \caption{Theoretical complexity (course formulas where available) and measured running time.
 $n$: samples, $d$: features, $c$: classes, $K$: trees or clusters, $t$: iterations, $M$: SOM neurons.
 Classifiers: 123 leaf-only features, 43{,}423 training images, AMD Ryzen 7
-7735HS (kNN and the random forest use 8 cores, the others 1 core); GPU: NVIDIA RTX 4060 Laptop.}\label{tab:complexity}
+7735HS (kNN and the random forest use 8 cores, the others 1 core); GPU: NVIDIA RTX 4060 Laptop.
+From k-means to Apriori: Intel Core i7-1185G7, with the training images for PCA and Apriori, and \PVsub{} (11{,}126 images) for the others.}\label{tab:complexity}
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}ll@{}}
 \toprule
@@ -17,13 +18,13 @@ Linear SVM & $\approx O(n d)$ per pass & $O(c d)$ & 5.2\,min & $<$ 0.01\,ms \\
 Polynomial / Gaussian SVM & $O(n^2 d)$ to $O(n^3)$ & $O(n_{SV} d)$ & 22.5\,s / 23.1\,s & 1.8\,ms / 3.3\,ms \\
 Decision tree & $O(d\, n \log n)$ & $O(\text{depth})$ & 52.3\,s & $<$ 0.01\,ms \\
 Random forest & $\theta(K d\, n \log n)$ (DM5) & $O(K\cdot\text{depth})$ & 1.8\,min & 0.03\,ms \\
-k-means & $\theta(K n t)$ distances (DM3) & $O(K d)$ & \TBD{} & --- \\
-Hierarchical clustering & $O(n^2)$ to $O(n^3)$ (DM3) & --- & \TBD{} & --- \\
-DBSCAN & $O(n^2)$ naive & --- & \TBD{} & --- \\
-SOM & $O(t n M d)$ & --- & \TBD{} & --- \\
-PCA & $O(n d^2 + d^3)$ & $O(p d)$ & \TBD{} & --- \\
-Laplacian score & $O(n^2 d)$ & --- & \TBD{} & --- \\
-Apriori & several passes; grows with frequent itemsets & --- & \TBD{} & --- \\
+k-means & $\theta(K n t)$ distances (DM3) & $O(K d)$ & 0.3\,s & --- \\
+Hierarchical clustering & $O(n^2)$ to $O(n^3)$ (DM3) & --- & 3.0\,s & --- \\
+DBSCAN & $O(n^2)$ naive & --- & 0.2\,s & --- \\
+SOM & $O(t n M d)$ & --- & 7.0\,s & --- \\
+PCA & $O(n d^2 + d^3)$ & $O(p d)$ & 0.2\,s & --- \\
+Laplacian score & $O(n^2 d)$ & --- & 0.3\,s & --- \\
+Apriori & several passes; grows with frequent itemsets & --- & 6.6\,s & --- \\
 GLCM + LBP extraction & $O(\text{pixels})$ per image & --- & --- & 38.2\,ms \\
 VGG16 features & --- & $\approx$ 15 GFLOPs / image & --- & CPU 146.8\,ms, GPU 5.4\,ms \\
 \bottomrule
