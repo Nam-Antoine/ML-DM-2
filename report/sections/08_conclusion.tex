@@ -10,7 +10,8 @@ pixels and the class labels. Each research question has a short answer:
   \item[RQ1] The files are in good condition: the cleaning removes \res{26}{results/wp1\_cleaning\_log.csv}
              of \res{54{,}305}{results/wp1\_integrity.csv} images. The classes are not balanced (ratio
              \res{36.2}{results/wp2\_imbalance.csv}). Perceptual hashes find many similar
-             pairs with different classes, probably because of the uniform backgrounds. \TBD{label-noise rate}
+             pairs with different classes, probably because of the uniform backgrounds. We found no wrong label
+             in 200 random images: the label-noise rate is less than \res{1.9\,\%}{results/wp1\_label\_noise.csv} (Wilson 95\,\% interval).
   \item[RQ2] Color is the best family (\res{0.879}{results/wp5\_ablation.csv} alone with a Gaussian SVM), then HOG (\res{0.735}{results/wp5\_ablation.csv}) and texture
              (\res{0.705}{results/wp5\_ablation.csv}). The lesion ratio and the brown ratio separate healthy and diseased
              leaves best (median $|\delta|=$ \res{0.86}{results/wp2\_tests.csv}). Shape and lesion features are weak alone. All families together get \res{0.951}{results/wp5\_ablation.csv}.

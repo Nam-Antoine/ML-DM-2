@@ -72,7 +72,10 @@ late blight of potato with late blight of tomato (\res{8.5\,\%}{results/wp5\_con
 The similarity tree (\cref{sec:clustering}) explains the first error: gray leaf spot and northern leaf blight of corn are
 the nearest of the 703 pairs of classes (cosine distance \res{0.06}{results/wp4\_similarity\_vs\_confusion.csv}). It does not explain the second:
 early blight and target spot of tomato are far from each other (\res{1.01}{results/wp4\_similarity\_vs\_confusion.csv}, more than for half of the pairs).
-\todo{T1.8: compare with the label-noise candidates (results/wp5\_errors.csv).}
+The detectors of \cref{sec:anomalies} find images that are difficult for the model. The linear SVM makes an error on \res{37.4\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the test images
+with a kNN label disagreement, on \res{27.0\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the DBSCAN noise points, and on \res{5.3\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the images without a flag.
+The three detectors contain \res{26.3\,\%}{results/wp1\_outliers\_vs\_errors.csv} of all the errors. But the review found few wrong labels. Thus, these errors come from
+unusual images more than from wrong labels.
 
 \begin{table}[t]\centering\small
 \caption{Main sources of error and bias, their effect, and how the project controls them.}\label{tab:errors}

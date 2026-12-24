@@ -1,0 +1,9 @@
+detector,n_flagged,share
+dbscan_noise,1588,0.0292563
+centroid_flag,547,0.0100776
+knn_flag,1632,0.0300669
+1 detectors,2844,0.052396
+2 detectors,400,0.00736933
+3 detectors,41,0.000755357
+"hash conflict, all images",16031,0.295344
+"hash conflict, first 100",31,0.31

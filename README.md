@@ -34,8 +34,8 @@
 
 | Finding | Value | Source file |
 |---|---|---|
-| Images removed by cleaning (duplicates, corrupted, label conflicts) | TBD | `results/wp1_cleaning_log.csv` |
-| Estimated label-noise rate (95 % CI) | TBD | `results/wp1_label_noise.csv` |
+| Images removed by cleaning (duplicates, corrupted, label conflicts) | 26 of 54,305 (0.05 %): 21 exact copies, 4 with an invalid segmented version, 1 RGBA image; no label conflict between exact copies | `results/wp1_cleaning_log.csv` |
+| Estimated label-noise rate (95 % CI) | 0 of 200 random images: 0 % (0 to 1.9 %). In the 100 first candidates of the detectors: 2 probably wrong labels | `results/wp1_label_noise.csv` |
 | Most discriminative feature family (filters, wrappers, embedded) | color: 52 % of the random forest importance (61 of the 123 features), and 12 of the 20 features of the backward search | `results/wp4_feature_ranking.csv` |
 | Do images cluster by crop or by disease? (NMI crop vs NMI disease) | k-means, K = 38: VGG16 by crop (0.59 vs 0.53); handcrafted leaf-only features slightly by disease (0.35 vs 0.37) | `results/wp4_clustering_metrics.csv` |
 | Best classifier on handcrafted features (macro-F1, test) | Gaussian SVM: 0.951 (linear SVM, best in cross-validation: 0.918) | `results/wp5_classifiers.csv` |
@@ -231,6 +231,8 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 > 1. `python -m src.wp1_audit` writes `data/metadata.csv`, `data/clean_index.csv`, `data/plantdoc_metadata.csv`, `results/wp1_*.csv` and the figures 11 and 13.
 > 2. `python -m src.wp1_split review` draws 50 pairs of images on `data/wp1_group_review.png`. Fill in `same_leaf` in `results/wp1_group_review.csv` and choose the threshold.
 > 3. `python -m src.wp1_split build --threshold T` writes `data/split.csv`, `data/subset_index.csv`, `results/wp1_dup_groups.csv` and the figure 12. Then upload `data/*.csv` to the shared Drive.
+>
+> 4. After WP3: `python -m src.wp1_anomalies detect` runs the three detectors of T1.8 and draws the review sheets `data/wp1_outlier_review_*.png`. Fill in `category` in `results/wp1_outlier_review.csv`, then run `python -m src.wp1_anomalies review`.
 >
 > Step 1 overwrites `results/wp1_duplicate_review_sample.csv` and `results/wp1_quality_review.csv`: copy the annotated files first.
 
