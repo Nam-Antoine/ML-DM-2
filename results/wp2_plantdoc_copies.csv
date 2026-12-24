@@ -1,0 +1,13 @@
+image_ids,classes,label_conflict
+48 661,Blueberry leaf,False
+67 877,Corn Gray leaf spot; Corn leaf blight,True
+78 755,Corn Gray leaf spot; Corn leaf blight,True
+82 788,Corn Gray leaf spot; Corn leaf blight,True
+103 1358,Potato leaf early blight; Potato leaf late blight,True
+110 1207,Potato leaf early blight; Potato leaf late blight,True
+113 1224,Potato leaf early blight; Potato leaf late blight,True
+116 1279,Potato leaf early blight; Potato leaf late blight,True
+165 1945,Tomato Septoria leaf spot,False
+174 1996,Tomato Septoria leaf spot; Tomato leaf bacterial spot,True
+201 2317,Tomato leaf yellow virus,False
+1211 1312,Potato leaf early blight; Potato leaf late blight,True

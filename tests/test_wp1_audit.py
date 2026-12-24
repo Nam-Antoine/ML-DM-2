@@ -280,12 +280,14 @@ class Wp1AuditTests(unittest.TestCase):
         self.assertEqual(mapped["mapping_status"], "pending_greg")
         self.assertEqual(len(integrity), 3)
 
-    def test_versioned_mapping_has_only_reviewable_candidates(self):
+    def test_versioned_mapping_holds_the_decisions_of_the_review(self):
         mapping = _plantdoc_mapping(Path(__file__).resolve().parents[1] / "configs" / "plantdoc_mapping.csv")
         candidates = [row for row in mapping.values() if row["candidate_target_label"]]
         self.assertEqual(len(mapping), 28)
         self.assertEqual(len(candidates), 17)
-        self.assertTrue(all(row["mapping_status"] == "pending_greg" for row in candidates))
+        rejected = [row["plantdoc_class"] for row in candidates if row["mapping_status"] == "rejected"]
+        self.assertEqual(rejected, ["Tomato two spotted spider mites leaf"])  # 2 images, both collages
+        self.assertEqual(sum(row["mapping_status"] == "greg_approved" for row in candidates), 16)
 
     def test_csv_cells_follow_the_results_format(self):
         path = self.root / "out.csv"

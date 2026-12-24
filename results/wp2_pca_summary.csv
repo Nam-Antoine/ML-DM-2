@@ -1,0 +1,2 @@
+n_features,p_80,p_90,pc1_share,pc2_share,max_offdiagonal_over_max_variance,max_difference_with_sklearn,min_abs_cosine_with_sklearn_first10
+123,12,22,0.321456,0.117122,3.10314e-16,2.77556e-16,1

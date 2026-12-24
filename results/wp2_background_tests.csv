@@ -1,0 +1,61 @@
+region,measure,scope,n_classes,n_images,kruskal_h,p_value,holm_p,epsilon_squared
+8 border pixels,brightness,all classes,38,27333,13084.4,0,0,0.478723
+8 border pixels,brightness,Apple,4,1878,263.706,7.09732e-57,2.05822e-55,0.140493
+8 border pixels,brightness,Cherry_(including_sour),2,660,381.396,6.18036e-85,2.41034e-83,0.57875
+8 border pixels,brightness,Corn_(maize),4,1194,891.373,6.58154e-193,3.09332e-191,0.747169
+8 border pixels,brightness,Grape,4,1597,131.334,2.79e-28,5.57999e-27,0.0822894
+8 border pixels,brightness,Peach,2,1407,216.207,6.0768e-49,1.57997e-47,0.153775
+8 border pixels,brightness,"Pepper,_bell",2,1304,48.1173,4.01471e-12,6.42354e-11,0.0369281
+8 border pixels,brightness,Potato,3,1422,278.293,3.70984e-61,1.19649e-59,0.195843
+8 border pixels,brightness,Strawberry,2,466,12.7908,0.000348329,0.00139331,0.0275071
+8 border pixels,brightness,Tomato,10,10795,1967.38,0,0,0.182266
+8 border pixels,saturation,all classes,38,27333,6516.87,0,0,0.238434
+8 border pixels,saturation,Apple,4,1878,173.667,2.05573e-37,4.72818e-36,0.0925237
+8 border pixels,saturation,Cherry_(including_sour),2,660,167.134,3.12708e-38,7.50499e-37,0.253618
+8 border pixels,saturation,Corn_(maize),4,1194,683.615,7.49647e-148,3.37341e-146,0.573022
+8 border pixels,saturation,Grape,4,1597,46.0973,5.40753e-10,7.57054e-09,0.028883
+8 border pixels,saturation,Peach,2,1407,20.7296,5.28911e-06,4.23129e-05,0.0147437
+8 border pixels,saturation,"Pepper,_bell",2,1304,349.397,5.7329e-78,2.12117e-76,0.268148
+8 border pixels,saturation,Potato,3,1422,278.339,3.62572e-61,1.19649e-59,0.195876
+8 border pixels,saturation,Strawberry,2,466,10.322,0.00131452,0.00394357,0.0221979
+8 border pixels,saturation,Tomato,10,10795,2093.5,0,0,0.193951
+8 border pixels,hue,all classes,38,27333,11072.4,0,0,0.405106
+8 border pixels,hue,Apple,4,1878,394.032,4.34428e-85,1.73771e-83,0.209926
+8 border pixels,hue,Cherry_(including_sour),2,660,7.99688,0.0046858,0.0093716,0.0121349
+8 border pixels,hue,Corn_(maize),4,1194,254.221,7.99741e-55,2.23928e-53,0.213094
+8 border pixels,hue,Grape,4,1597,139.709,4.36645e-30,9.16954e-29,0.0875372
+8 border pixels,hue,Peach,2,1407,28.9894,7.27772e-08,8.73327e-07,0.0206183
+8 border pixels,hue,"Pepper,_bell",2,1304,16.8031,4.14664e-05,0.000290265,0.0128957
+8 border pixels,hue,Potato,3,1422,473.475,1.53508e-103,6.75434e-102,0.333199
+8 border pixels,hue,Strawberry,2,466,48.0819,4.08774e-12,6.42354e-11,0.103402
+8 border pixels,hue,Tomato,10,10795,4247.98,0,0,0.393551
+10-pixel frame,brightness,all classes,38,27333,13938.9,0,0,0.509985
+10-pixel frame,brightness,Apple,4,1878,278.961,3.55375e-60,1.10166e-58,0.148621
+10-pixel frame,brightness,Cherry_(including_sour),2,660,395.81,4.49728e-88,1.84388e-86,0.600623
+10-pixel frame,brightness,Corn_(maize),4,1194,898.132,2.25053e-194,1.08025e-192,0.752835
+10-pixel frame,brightness,Grape,4,1597,188.388,1.36098e-40,3.40246e-39,0.118037
+10-pixel frame,brightness,Peach,2,1407,282.116,2.59763e-63,8.83193e-62,0.200651
+10-pixel frame,brightness,"Pepper,_bell",2,1304,72.1496,1.99482e-17,3.59067e-16,0.0553719
+10-pixel frame,brightness,Potato,3,1422,246.908,2.42395e-54,6.54466e-53,0.173757
+10-pixel frame,brightness,Strawberry,2,466,16.5536,4.72939e-05,0.000290265,0.0355992
+10-pixel frame,brightness,Tomato,10,10795,2512.4,0,0,0.232759
+10-pixel frame,saturation,all classes,38,27333,6933.42,0,0,0.253674
+10-pixel frame,saturation,Apple,4,1878,122.455,2.28404e-26,4.33968e-25,0.0652397
+10-pixel frame,saturation,Cherry_(including_sour),2,660,157.628,3.73196e-36,8.21031e-35,0.239193
+10-pixel frame,saturation,Corn_(maize),4,1194,701.056,1.23887e-151,5.6988e-150,0.587641
+10-pixel frame,saturation,Grape,4,1597,30.3722,1.15235e-06,1.15235e-05,0.0190302
+10-pixel frame,saturation,Peach,2,1407,22.5036,2.09751e-06,1.88775e-05,0.0160054
+10-pixel frame,saturation,"Pepper,_bell",2,1304,378.943,2.11373e-84,8.03218e-83,0.290824
+10-pixel frame,saturation,Potato,3,1422,456.043,9.36404e-100,4.02654e-98,0.320931
+10-pixel frame,saturation,Strawberry,2,466,13.3983,0.000251852,0.00125926,0.0288136
+10-pixel frame,saturation,Tomato,10,10795,2088.25,0,0,0.193464
+10-pixel frame,hue,all classes,38,27333,12276.2,0,0,0.449153
+10-pixel frame,hue,Apple,4,1878,415.197,1.1304e-89,4.74769e-88,0.221202
+10-pixel frame,hue,Cherry_(including_sour),2,660,28.4338,9.69587e-08,1.06655e-06,0.0431469
+10-pixel frame,hue,Corn_(maize),4,1194,274.776,2.85789e-59,8.57368e-58,0.230324
+10-pixel frame,hue,Grape,4,1597,300.829,6.58129e-65,2.30345e-63,0.188489
+10-pixel frame,hue,Peach,2,1407,0.782414,0.376404,0.376404,0.000556482
+10-pixel frame,hue,"Pepper,_bell",2,1304,31.9613,1.57277e-08,2.0446e-07,0.024529
+10-pixel frame,hue,Potato,3,1422,339.943,1.52203e-74,5.4793e-73,0.239228
+10-pixel frame,hue,Strawberry,2,466,53.4947,2.59294e-13,4.40801e-12,0.115042
+10-pixel frame,hue,Tomato,10,10795,4333.23,0,0,0.401448
