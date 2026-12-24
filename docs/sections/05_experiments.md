@@ -4,7 +4,7 @@
 
 **Results** (full runs, test split of T1.6):
 - Classifiers on `hc_leaf`: the linear SVM has the best cross-validated macro-F1 (0.917, test 0.918); the Gaussian SVM has the best test macro-F1 (0.951, CV on PV-Sub 0.911). Random forest 0.887, bagging 0.864, voting 0.925, kNN 0.857, one tree 0.688 (`results/wp5_classifiers.csv`)
-- Feature sets, Gaussian SVM: color 0.879, HOG 0.735, texture 0.705, shape 0.371, lesion 0.312, all handcrafted 0.951, handcrafted + VGG16 0.977. VGG16 with a linear SVM: 0.921 (`results/wp5_ablation.csv`)
+- Feature sets, Gaussian SVM: color 0.879, HOG 0.735, texture 0.705, shape 0.371, lesion 0.312, all handcrafted 0.951, the 50 features selected in T4.1 0.946, handcrafted + VGG16 0.977. VGG16 with a linear SVM: 0.921 (`results/wp5_ablation.csv`)
 - Scalers, Gaussian SVM: none 0.131, min-max 0.927, z-score 0.951 (`results/wp5_ablation.csv`)
 - Macro-F1 gap, random minus grouped split: random forest 0.026 (95 % CI 0.021 to 0.030), kNN on VGG16 0.022 (95 % CI 0.018 to 0.025) (`results/wp5_leakage.csv`)
 - Accuracy from background pixels only: 50.3 % with 8 border pixels, 72.4 % with the 10-pixel frame too (chance 2.6 %, Noyan 49.0 %) (`results/wp5_bias.csv`)
@@ -24,4 +24,3 @@
 - The T5.8 times mix parallel models (kNN, random forest and bagging use all 8 cores) with single-core ones.
 - Almost half of the healthy images show blueberry, raspberry or soybean, which have no diseased class: the healthy vs diseased AUC is too optimistic.
 - The best C of the linear SVM (1) is the largest value of its grid, so a larger C could score higher. The Gaussian SVM was not run on VGG16 alone.
-- The top-k row of the ablation waits for T4.1 (Igor).

@@ -11,8 +11,8 @@ feature_set,hog,linear_svm,zscore,1764,0.507253,0.00627722,0.503552,0.615144,71.
 feature_set,hog,rbf_svm,zscore,1764,0.681313,0.00234486,0.734626,0.79661,99.953,7.55326,,t1.6
 feature_set,hc_leaf,linear_svm,zscore,123,0.917112,0.00271404,0.917595,0.932756,903.507,0.0827415,,t1.6
 feature_set,hc_leaf,rbf_svm,zscore,123,0.910816,0.00428542,0.950959,0.961772,47.0746,4.83497,,t1.6
-feature_set,topk,linear_svm,zscore,,,,,,,,waiting for T4.1,t1.6
-feature_set,topk,rbf_svm,zscore,,,,,,,,waiting for T4.1,t1.6
+feature_set,topk,linear_svm,zscore,50,0.8729,0.00346563,0.878531,0.899687,51.3938,0.014956,,t1.6
+feature_set,topk,rbf_svm,zscore,50,0.911448,0.00510928,0.945909,0.957996,23.4117,11.1443,,t1.6
 feature_set,vgg16_color,linear_svm,zscore,512,0.908722,0.00177662,0.92102,0.941231,1409.42,0.088741,,t1.6
 feature_set,hc_leaf+vgg16_color,linear_svm,zscore,635,0.941983,0.00389208,0.946678,0.962417,3051.05,0.093045,,t1.6
 feature_set,hc_leaf+vgg16_color,rbf_svm,zscore,635,0.956965,0.002025,0.977177,0.982498,228.64,21.9994,,t1.6
