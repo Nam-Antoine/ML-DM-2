@@ -43,7 +43,7 @@
 | Healthy vs diseased: best AUC | 0.9994 (Gaussian SVM) | `results/wp5_binary_auc.csv` |
 | Accuracy inflation from leakage (random vs near-duplicate-grouped split) | random forest: +0.026 macro-F1 (95 % CI 0.021 to 0.030); kNN on VGG16: +0.022 macro-F1 (95 % CI 0.018 to 0.025) | `results/wp5_leakage.csv` |
 | Accuracy using background pixels only (chance = 2.6 %) | 8 border pixels: 50.3 %; with the 10-pixel frame: 72.4 % | `results/wp5_bias.csv` |
-| Lab → field drop (PlantVillage → PlantDoc) | VGG16, linear SVM, shared classes: accuracy 93.7 % → 22.3 % (mapping not approved yet) | `results/wp3_lab_to_field.csv` |
+| Lab → field drop (PlantVillage → PlantDoc) | VGG16, linear SVM, shared classes: accuracy 94.1 % → 21.6 % (16 classes approved by Greg) | `results/wp3_lab_to_field.csv` |
 
 ---
 
@@ -236,7 +236,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 >
 > Step 1 overwrites `results/wp1_duplicate_review_sample.csv` and `results/wp1_quality_review.csv`: copy the annotated files first.
 
-> **Still open:** Greg reviewed the 17 candidates in `configs/plantdoc_mapping.csv`: 16 approved, 1 rejected (spider mites: 2 images, both collages). T3.9 must run again with the 16 classes. Minh confirms that the feature tables follow the row order of `data/metadata.csv` (M1a).
+> **Still open:** Greg reviewed the 17 candidates in `configs/plantdoc_mapping.csv`: 16 approved, 1 rejected (spider mites: 2 images, both collages). T3.9 uses the 16 classes. Minh confirms that the feature tables follow the row order of `data/metadata.csv` (M1a).
 
 - [ ] **T1.1 Image index.** One row per image, in a fixed order (sorted by class, then by file), with these columns: `image_id` (the row number, §2.3 rule 5), paths for color, grayscale and segmented, `label` (folder name), `crop`, `disease` and `is_healthy` (parsed from the label), `width`, `height`, `channels`, `file_size`. **No `leaf_id` and no provided split** (§2.3, rule 0). Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
   *Output:* `data/metadata.csv`.

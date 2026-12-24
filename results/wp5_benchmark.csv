@@ -2,7 +2,7 @@ source,setting,metric,published,ours,our_source,note,split_version
 Mohanty et al. (2016),"GoogLeNet, transfer learning, color, 80-20",f1,0.9934,0.92102,wp5_bias.csv,,t1.6
 Mohanty et al. (2016),"GoogLeNet, transfer learning, grayscale, 80-20",f1,0.98,0.859835,wp5_bias.csv,,t1.6
 Mohanty et al. (2016),"GoogLeNet, transfer learning, segmented, 80-20",f1,0.9925,0.90081,wp5_bias.csv,,t1.6
-Mohanty et al. (2016),best model tested on internet images,accuracy,0.314,0.162109,wp3_lab_to_field.csv,,t1.6
+Mohanty et al. (2016),best model tested on internet images,accuracy,0.314,0.162321,wp3_lab_to_field.csv,,t1.6
 Noyan (2022),8 background pixels only (chance 0.026),accuracy,0.49,0.503132,wp5_bias.csv,,t1.6
 Tan et al. (2021),"SVM on color + GLCM, PlantVillage tomato (10 classes)",accuracy,0.91,0.921763,wp5_benchmark_tomato.csv,,t1.6
 Tan et al. (2021),"ResNet34, PlantVillage tomato (10 classes)",accuracy,0.997,0.90551,wp5_benchmark_tomato.csv,,t1.6
