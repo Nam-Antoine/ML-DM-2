@@ -1,0 +1,5 @@
+space,method,d,p,explained_variance
+hc,PCA,123,22,0.90439
+hc_full,PCA,101,19,0.901425
+hog,TruncatedSVD,1764,100,0.677104
+vgg16,TruncatedSVD,512,100,0.87935

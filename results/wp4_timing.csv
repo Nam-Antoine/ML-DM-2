@@ -1,0 +1,8 @@
+method,n_samples,n_features,settings,median_time_s,n_runs,hardware
+PCA,43423,123,"z-score, 90 % of the variance",0.230298,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+Laplacian score,11126,123,k = 5,0.343351,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+k-means,11126,22,"K = 38, 10 random starts",0.274472,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+hierarchical clustering,11126,22,complete linkage,2.98813,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+DBSCAN,11126,22,"minPts = 5, with the k-distance curve",0.196806,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+SOM,11126,22,"20 x 20 neurons, 10 steps per image",7.01474,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+Apriori,31979,10,"9 crops, 3 levels per descriptor",6.61315,3,11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz

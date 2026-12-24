@@ -1,0 +1,105 @@
+crop,antecedent,consequent,n_items,support,confidence,lift,support_test,confidence_test,lift_test
+Apple,brown_ratio=med & glcm_homogeneity=high & mean_saturation=med,class=Apple___Apple_scab,3,0.021327,0.794118,3.9895,0.0126582,0.533333,2.67513
+Apple,glcm_homogeneity=high & lesion_ratio=med & mean_saturation=med,class=Apple___Apple_scab,3,0.021327,0.794118,3.9895,0.0142405,0.5625,2.82143
+Apple,brown_ratio=med & glcm_contrast=low & mean_saturation=med,class=Apple___Apple_scab,3,0.0229068,0.783784,3.93758,0.0126582,0.571429,2.86621
+Apple,brown_ratio=high & glcm_contrast=med & lbp_entropy=low,class=Apple___Black_rot,3,0.0233017,0.967213,4.92753,0.0316456,0.909091,4.63343
+Apple,glcm_contrast=med & lbp_entropy=low & lesion_ratio=high,class=Apple___Black_rot,3,0.0229068,0.966667,4.92475,0.0316456,0.952381,4.85407
+Apple,glcm_contrast=high & mean_saturation=high & yellow_ratio=high,class=Apple___Black_rot,3,0.0319905,0.94186,4.79837,0.0253165,0.888889,4.53047
+Apple,circularity=high & glcm_contrast=low & yellow_ratio=high,class=Apple___Cedar_apple_rust,3,0.0244866,0.984127,11.3264,0.028481,1,11.4909
+Apple,glcm_contrast=low & lbp_entropy=high & yellow_ratio=high,class=Apple___Cedar_apple_rust,3,0.0473934,0.967742,11.1378,0.0458861,0.90625,10.4136
+Apple,glcm_contrast=low & mean_hue=low & yellow_ratio=high,class=Apple___Cedar_apple_rust,3,0.0533175,0.957447,11.0193,0.0474684,0.967742,11.1202
+Apple,circularity=low & glcm_contrast=med & mean_hue=high,class=Apple___healthy,3,0.0466035,1,1.93135,0.0553797,0.972222,1.87903
+Apple,brown_ratio=low & circularity=low & glcm_homogeneity=med,class=Apple___healthy,3,0.0339652,1,1.93135,0.0379747,0.96,1.85541
+Apple,circularity=low & glcm_homogeneity=med & lesion_ratio=low,class=Apple___healthy,3,0.0339652,1,1.93135,0.0379747,0.96,1.85541
+Apple,mean_saturation=high & yellow_ratio=high,healthy=no,2,0.0975513,1,2.07371,0.101266,1,2.07213
+Apple,glcm_homogeneity=high & lesion_ratio=high & mean_saturation=high,healthy=no,3,0.0754344,1,2.07371,0.0791139,1,2.07213
+Apple,glcm_contrast=low & lesion_ratio=high & mean_saturation=high,healthy=no,3,0.07109,1,2.07371,0.0743671,1,2.07213
+Apple,circularity=low & glcm_contrast=med & mean_hue=high,healthy=yes,3,0.0466035,1,1.93135,0.0553797,0.972222,1.87903
+Apple,brown_ratio=low & circularity=low & glcm_homogeneity=med,healthy=yes,3,0.0339652,1,1.93135,0.0379747,0.96,1.85541
+Apple,circularity=low & glcm_homogeneity=med & lesion_ratio=low,healthy=yes,3,0.0339652,1,1.93135,0.0379747,0.96,1.85541
+Cherry_(including_sour),lesion_ratio=high & mean_hue=low,class=Cherry_(including_sour)___Powdery_mildew,2,0.240656,1,1.81116,0.291339,1,1.81429
+Cherry_(including_sour),brown_ratio=high & mean_hue=low,class=Cherry_(including_sour)___Powdery_mildew,2,0.224918,1,1.81116,0.278215,1,1.81429
+Cherry_(including_sour),brown_ratio=high & glcm_homogeneity=med,class=Cherry_(including_sour)___Powdery_mildew,2,0.147541,1,1.81116,0.160105,1,1.81429
+Cherry_(including_sour),glcm_contrast=high & lesion_ratio=low,class=Cherry_(including_sour)___healthy,2,0.148197,1,2.2328,0.146982,1,2.22807
+Cherry_(including_sour),brown_ratio=low & glcm_contrast=high,class=Cherry_(including_sour)___healthy,2,0.135082,1,2.2328,0.120735,1,2.22807
+Cherry_(including_sour),brown_ratio=med & glcm_homogeneity=low & lbp_entropy=med,class=Cherry_(including_sour)___healthy,3,0.0727869,1,2.2328,0.0944882,1,2.22807
+Cherry_(including_sour),lesion_ratio=high & mean_hue=low,healthy=no,2,0.240656,1,1.81116,0.291339,1,1.81429
+Cherry_(including_sour),brown_ratio=high & mean_hue=low,healthy=no,2,0.224918,1,1.81116,0.278215,1,1.81429
+Cherry_(including_sour),brown_ratio=high & glcm_homogeneity=med,healthy=no,2,0.147541,1,1.81116,0.160105,1,1.81429
+Cherry_(including_sour),glcm_contrast=high & lesion_ratio=low,healthy=yes,2,0.148197,1,2.2328,0.146982,1,2.22807
+Cherry_(including_sour),brown_ratio=low & glcm_contrast=high,healthy=yes,2,0.135082,1,2.2328,0.120735,1,2.22807
+Cherry_(including_sour),brown_ratio=med & glcm_homogeneity=low & lbp_entropy=med,healthy=yes,3,0.0727869,1,2.2328,0.0944882,1,2.22807
+Corn_(maize),lesion_count=high & mean_saturation=low & yellow_ratio=high,class=Corn_(maize)___Common_rust_,3,0.0217391,0.87013,2.81105,0.025974,0.869565,2.8133
+Corn_(maize),mean_hue=low & mean_saturation=low & yellow_ratio=high,class=Corn_(maize)___Common_rust_,3,0.0204413,0.863014,2.78806,0.0194805,0.833333,2.69608
+Corn_(maize),circularity=med & lesion_count=high & mean_saturation=low,class=Corn_(maize)___Common_rust_,3,0.0356911,0.80292,2.59392,0.0415584,0.744186,2.40766
+Corn_(maize),circularity=high & lesion_ratio=med & mean_hue=high,class=Corn_(maize)___Northern_Leaf_Blight,3,0.0340688,0.734266,2.87184,0.0116883,0.473684,1.85146
+Corn_(maize),brown_ratio=med & circularity=high & mean_hue=high,class=Corn_(maize)___Northern_Leaf_Blight,3,0.0340688,0.714286,2.79369,0.0116883,0.473684,1.85146
+Corn_(maize),circularity=high & lesion_count=med & lesion_ratio=med,class=Corn_(maize)___Northern_Leaf_Blight,3,0.0629461,0.713235,2.78958,0.0480519,0.606557,2.37081
+Corn_(maize),brown_ratio=low & lbp_entropy=low & mean_saturation=med,class=Corn_(maize)___healthy,3,0.0408825,1,3.31398,0.0194805,1,3.31897
+Corn_(maize),brown_ratio=low & glcm_homogeneity=high & lbp_entropy=low,class=Corn_(maize)___healthy,3,0.109345,0.9941,3.29443,0.0727273,0.965517,3.20452
+Corn_(maize),glcm_homogeneity=high & lbp_entropy=low & lesion_ratio=low,class=Corn_(maize)___healthy,3,0.109345,0.9941,3.29443,0.0727273,0.982456,3.26074
+Corn_(maize),brown_ratio=low & lbp_entropy=low & mean_saturation=med,healthy=yes,3,0.0408825,1,3.31398,0.0194805,1,3.31897
+Corn_(maize),brown_ratio=low & glcm_homogeneity=high & lbp_entropy=low,healthy=yes,3,0.109345,0.9941,3.29443,0.0727273,0.965517,3.20452
+Corn_(maize),glcm_homogeneity=high & lbp_entropy=low & lesion_ratio=low,healthy=yes,3,0.109345,0.9941,3.29443,0.0727273,0.982456,3.26074
+Grape,glcm_contrast=low & lesion_ratio=med & mean_hue=med,class=Grape___Black_rot,3,0.044,0.910828,3.1358,0.020936,0.772727,2.65871
+Grape,glcm_homogeneity=high & lesion_ratio=med & mean_hue=med,class=Grape___Black_rot,3,0.0476923,0.906433,3.12066,0.0283251,0.793103,2.72881
+Grape,glcm_contrast=low & mean_hue=med & mean_saturation=high,class=Grape___Black_rot,3,0.0378462,0.904412,3.11371,0.0184729,0.789474,2.71632
+Grape,glcm_contrast=high & lesion_ratio=high & mean_hue=med,class=Grape___Esca_(Black_Measles),3,0.0661538,0.99537,2.92227,0.0652709,1,2.94203
+Grape,glcm_homogeneity=low & lesion_ratio=high & mean_hue=med,class=Grape___Esca_(Black_Measles),3,0.0544615,0.994382,2.91937,0.0529557,1,2.94203
+Grape,lbp_entropy=low & lesion_ratio=high & mean_hue=med,class=Grape___Esca_(Black_Measles),3,0.0393846,0.992248,2.9131,0.0394089,1,2.94203
+Grape,glcm_contrast=med & glcm_homogeneity=low & lesion_count=high,class=Grape___Leaf_blight_(Isariopsis_Leaf_Spot),3,0.0335385,1,3.77468,0.0246305,1,3.77674
+Grape,glcm_contrast=med & glcm_homogeneity=low & mean_saturation=high,class=Grape___Leaf_blight_(Isariopsis_Leaf_Spot),3,0.0233846,1,3.77468,0.0197044,1,3.77674
+Grape,circularity=high & glcm_contrast=med & lesion_count=high,class=Grape___Leaf_blight_(Isariopsis_Leaf_Spot),3,0.0510769,0.994012,3.75208,0.0406404,1,3.77674
+Grape,circularity=high & lbp_entropy=low & mean_hue=high,class=Grape___healthy,3,0.0492308,0.751174,7.22282,0.0258621,0.583333,5.57255
+Grape,circularity=high & lbp_entropy=low & mean_saturation=low,class=Grape___healthy,3,0.0498462,0.746544,7.17831,0.0307882,0.595238,5.68627
+Grape,brown_ratio=low & circularity=high & mean_saturation=low,class=Grape___healthy,3,0.0809231,0.730556,7.02457,0.0665025,0.635294,6.06893
+Grape,circularity=high & lbp_entropy=low & mean_hue=high,healthy=yes,3,0.0492308,0.751174,7.22282,0.0258621,0.583333,5.57255
+Grape,circularity=high & lbp_entropy=low & mean_saturation=low,healthy=yes,3,0.0498462,0.746544,7.17831,0.0307882,0.595238,5.68627
+Grape,brown_ratio=low & circularity=high & mean_saturation=low,healthy=yes,3,0.0809231,0.730556,7.02457,0.0665025,0.635294,6.06893
+Peach,lesion_count=low & mean_hue=med & yellow_ratio=low,class=Peach___healthy,3,0.0211864,1,7.375,0.0225989,0.923077,6.80769
+Peach,lesion_count=low & mean_hue=med & mean_saturation=low,class=Peach___healthy,3,0.0202448,1,7.375,0.0207156,1,7.375
+Peach,glcm_contrast=high & lesion_count=low & mean_hue=med,class=Peach___healthy,3,0.0221281,0.979167,7.22135,0.0225989,0.923077,6.80769
+Peach,lesion_count=low & mean_hue=med & yellow_ratio=low,healthy=yes,3,0.0211864,1,7.375,0.0225989,0.923077,6.80769
+Peach,lesion_count=low & mean_hue=med & mean_saturation=low,healthy=yes,3,0.0202448,1,7.375,0.0207156,1,7.375
+Peach,glcm_contrast=high & lesion_count=low & mean_hue=med,healthy=yes,3,0.0221281,0.979167,7.22135,0.0225989,0.923077,6.80769
+"Pepper,_bell",brown_ratio=high & glcm_contrast=high,"class=Pepper,_bell___Bacterial_spot",2,0.150076,1,2.47995,0.163636,1,2.48744
+"Pepper,_bell",glcm_contrast=high & lesion_ratio=high,"class=Pepper,_bell___Bacterial_spot",2,0.144517,1,2.47995,0.169697,1,2.48744
+"Pepper,_bell",glcm_homogeneity=low & yellow_ratio=high,"class=Pepper,_bell___Bacterial_spot",2,0.126832,1,2.47995,0.173737,1,2.48744
+"Pepper,_bell",lesion_count=low,"class=Pepper,_bell___healthy",1,0.351693,1,1.6757,0.331313,1,1.6723
+"Pepper,_bell",brown_ratio=low,"class=Pepper,_bell___healthy",1,0.333502,1,1.6757,0.309091,1,1.6723
+"Pepper,_bell",lesion_ratio=low,"class=Pepper,_bell___healthy",1,0.333502,1,1.6757,0.309091,1,1.6723
+"Pepper,_bell",brown_ratio=high & glcm_contrast=high,healthy=no,2,0.150076,1,2.47995,0.163636,1,2.48744
+"Pepper,_bell",glcm_contrast=high & lesion_ratio=high,healthy=no,2,0.144517,1,2.47995,0.169697,1,2.48744
+"Pepper,_bell",glcm_homogeneity=low & yellow_ratio=high,healthy=no,2,0.126832,1,2.47995,0.173737,1,2.48744
+"Pepper,_bell",lesion_count=low,healthy=yes,1,0.351693,1,1.6757,0.331313,1,1.6723
+"Pepper,_bell",brown_ratio=low,healthy=yes,1,0.333502,1,1.6757,0.309091,1,1.6723
+"Pepper,_bell",lesion_ratio=low,healthy=yes,1,0.333502,1,1.6757,0.309091,1,1.6723
+Potato,brown_ratio=med & lesion_ratio=high,class=Potato___Early_blight,2,0.0238095,1,2.1525,0.0139535,1,2.15
+Potato,brown_ratio=med & lbp_entropy=med & mean_hue=low,class=Potato___Early_blight,3,0.033101,0.982759,2.11539,0.0302326,1,2.15
+Potato,glcm_contrast=high & glcm_homogeneity=med & mean_hue=med,class=Potato___Early_blight,3,0.0243902,0.976744,2.10244,0.0325581,1,2.15
+Potato,circularity=low & lesion_count=low,class=Potato___Late_blight,2,0.0662021,1,2.1525,0.0837209,1,2.15
+Potato,circularity=low & glcm_contrast=low & mean_hue=high,class=Potato___Late_blight,3,0.0603949,1,2.1525,0.0744186,1,2.15
+Potato,brown_ratio=low & circularity=low & glcm_contrast=low,class=Potato___Late_blight,3,0.0470383,1,2.1525,0.0581395,1,2.15
+Potato,lbp_entropy=low & mean_hue=high & mean_saturation=high,class=Potato___healthy,3,0.0203252,0.777778,10.9781,0.0232558,0.769231,11.0256
+Potato,glcm_homogeneity=low & lesion_count=low & mean_hue=high,class=Potato___healthy,3,0.047619,0.725664,10.2426,0.0511628,0.846154,12.1282
+Potato,glcm_contrast=high & lesion_count=low & mean_hue=high,class=Potato___healthy,3,0.0400697,0.71134,10.0404,0.044186,0.791667,11.3472
+Potato,lbp_entropy=low & mean_hue=high & mean_saturation=high,healthy=yes,3,0.0203252,0.777778,10.9781,0.0232558,0.769231,11.0256
+Potato,glcm_homogeneity=low & lesion_count=low & mean_hue=high,healthy=yes,3,0.047619,0.725664,10.2426,0.0511628,0.846154,12.1282
+Potato,glcm_contrast=high & lesion_count=low & mean_hue=high,healthy=yes,3,0.0400697,0.71134,10.0404,0.044186,0.791667,11.3472
+Strawberry,brown_ratio=low & lesion_count=low & mean_hue=high,class=Strawberry___healthy,3,0.2728,1,3.43407,0.273885,1,3.41304
+Strawberry,lesion_count=low & lesion_ratio=low & mean_hue=high,class=Strawberry___healthy,3,0.2728,1,3.43407,0.273885,1,3.41304
+Strawberry,brown_ratio=low & circularity=high & lesion_count=low,class=Strawberry___healthy,3,0.2664,1,3.43407,0.257962,1,3.41304
+Strawberry,brown_ratio=low & lesion_count=low & mean_hue=high,healthy=yes,3,0.2728,1,3.43407,0.273885,1,3.41304
+Strawberry,lesion_count=low & lesion_ratio=low & mean_hue=high,healthy=yes,3,0.2728,1,3.43407,0.273885,1,3.41304
+Strawberry,brown_ratio=low & circularity=high & lesion_count=low,healthy=yes,3,0.2664,1,3.43407,0.257962,1,3.41304
+Tomato,glcm_contrast=low & lbp_entropy=high & mean_saturation=low,class=Tomato___Bacterial_spot,3,0.0337582,0.643045,5.48401,0.0385675,0.651163,5.5617
+Tomato,glcm_homogeneity=high & lbp_entropy=high & mean_saturation=low,class=Tomato___Bacterial_spot,3,0.0323803,0.63772,5.43861,0.0363636,0.647059,5.52664
+Tomato,glcm_contrast=low & mean_hue=high & mean_saturation=low,class=Tomato___Bacterial_spot,3,0.0394764,0.6,5.11692,0.046281,0.617647,5.27543
+Tomato,brown_ratio=high & lesion_count=med & mean_hue=low,class=Tomato___Late_blight,3,0.0209439,0.622951,5.94877,0.0129477,0.479592,4.56934
+Tomato,lbp_entropy=low & lesion_ratio=low & yellow_ratio=high,class=Tomato___Tomato_Yellow_Leaf_Curl_Virus,3,0.0540131,0.996188,3.3737,0.0658402,1,3.38936
+Tomato,glcm_contrast=low & lesion_ratio=low & mean_hue=low,class=Tomato___Tomato_Yellow_Leaf_Curl_Virus,3,0.0788839,0.995652,3.37188,0.0936639,0.988372,3.34994
+Tomato,glcm_homogeneity=high & lesion_ratio=low & mean_hue=low,class=Tomato___Tomato_Yellow_Leaf_Curl_Virus,3,0.0782639,0.995618,3.37177,0.0939394,0.985549,3.34038
+Tomato,glcm_contrast=high & lbp_entropy=low & mean_hue=low,class=Tomato___healthy,3,0.0217017,0.609284,6.97458,0.0201102,0.58871,6.74138
+Tomato,glcm_homogeneity=low & lbp_entropy=low & mean_hue=low,class=Tomato___healthy,3,0.0217017,0.602294,6.89456,0.0201102,0.58871,6.74138
+Tomato,glcm_contrast=high & lbp_entropy=low & mean_hue=low,healthy=yes,3,0.0217017,0.609284,6.97458,0.0201102,0.58871,6.74138
+Tomato,glcm_homogeneity=low & lbp_entropy=low & mean_hue=low,healthy=yes,3,0.0217017,0.602294,6.89456,0.0201102,0.58871,6.74138

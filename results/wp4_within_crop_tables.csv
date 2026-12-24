@@ -1,0 +1,297 @@
+crop,method,disease,cluster,n_images
+Tomato,k-means,Bacterial_spot,0,0
+Tomato,k-means,Bacterial_spot,1,0
+Tomato,k-means,Bacterial_spot,2,3
+Tomato,k-means,Bacterial_spot,3,193
+Tomato,k-means,Bacterial_spot,4,9
+Tomato,k-means,Bacterial_spot,5,8
+Tomato,k-means,Bacterial_spot,6,2
+Tomato,k-means,Bacterial_spot,7,47
+Tomato,k-means,Bacterial_spot,8,32
+Tomato,k-means,Bacterial_spot,9,6
+Tomato,k-means,Early_blight,0,3
+Tomato,k-means,Early_blight,1,46
+Tomato,k-means,Early_blight,2,3
+Tomato,k-means,Early_blight,3,36
+Tomato,k-means,Early_blight,4,34
+Tomato,k-means,Early_blight,5,27
+Tomato,k-means,Early_blight,6,0
+Tomato,k-means,Early_blight,7,2
+Tomato,k-means,Early_blight,8,125
+Tomato,k-means,Early_blight,9,24
+Tomato,k-means,Late_blight,0,1
+Tomato,k-means,Late_blight,1,32
+Tomato,k-means,Late_blight,2,2
+Tomato,k-means,Late_blight,3,5
+Tomato,k-means,Late_blight,4,79
+Tomato,k-means,Late_blight,5,49
+Tomato,k-means,Late_blight,6,3
+Tomato,k-means,Late_blight,7,71
+Tomato,k-means,Late_blight,8,29
+Tomato,k-means,Late_blight,9,29
+Tomato,k-means,Leaf_Mold,0,0
+Tomato,k-means,Leaf_Mold,1,3
+Tomato,k-means,Leaf_Mold,2,0
+Tomato,k-means,Leaf_Mold,3,33
+Tomato,k-means,Leaf_Mold,4,31
+Tomato,k-means,Leaf_Mold,5,123
+Tomato,k-means,Leaf_Mold,6,0
+Tomato,k-means,Leaf_Mold,7,12
+Tomato,k-means,Leaf_Mold,8,87
+Tomato,k-means,Leaf_Mold,9,11
+Tomato,k-means,Septoria_leaf_spot,0,2
+Tomato,k-means,Septoria_leaf_spot,1,52
+Tomato,k-means,Septoria_leaf_spot,2,1
+Tomato,k-means,Septoria_leaf_spot,3,7
+Tomato,k-means,Septoria_leaf_spot,4,52
+Tomato,k-means,Septoria_leaf_spot,5,53
+Tomato,k-means,Septoria_leaf_spot,6,5
+Tomato,k-means,Septoria_leaf_spot,7,83
+Tomato,k-means,Septoria_leaf_spot,8,11
+Tomato,k-means,Septoria_leaf_spot,9,34
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,0,29
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,1,159
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,2,0
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,3,5
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,4,0
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,5,35
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,6,0
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,7,0
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,8,0
+Tomato,k-means,Spider_mites Two-spotted_spider_mite,9,72
+Tomato,k-means,Target_Spot,0,110
+Tomato,k-means,Target_Spot,1,72
+Tomato,k-means,Target_Spot,2,0
+Tomato,k-means,Target_Spot,3,5
+Tomato,k-means,Target_Spot,4,0
+Tomato,k-means,Target_Spot,5,7
+Tomato,k-means,Target_Spot,6,0
+Tomato,k-means,Target_Spot,7,0
+Tomato,k-means,Target_Spot,8,2
+Tomato,k-means,Target_Spot,9,104
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,0,0
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,1,21
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,2,129
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,3,2
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,4,5
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,5,65
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,6,0
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,7,15
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,8,60
+Tomato,k-means,Tomato_Yellow_Leaf_Curl_Virus,9,3
+Tomato,k-means,Tomato_mosaic_virus,0,1
+Tomato,k-means,Tomato_mosaic_virus,1,45
+Tomato,k-means,Tomato_mosaic_virus,2,0
+Tomato,k-means,Tomato_mosaic_virus,3,0
+Tomato,k-means,Tomato_mosaic_virus,4,0
+Tomato,k-means,Tomato_mosaic_virus,5,121
+Tomato,k-means,Tomato_mosaic_virus,6,0
+Tomato,k-means,Tomato_mosaic_virus,7,3
+Tomato,k-means,Tomato_mosaic_virus,8,25
+Tomato,k-means,Tomato_mosaic_virus,9,104
+Tomato,k-means,healthy,0,169
+Tomato,k-means,healthy,1,10
+Tomato,k-means,healthy,2,0
+Tomato,k-means,healthy,3,2
+Tomato,k-means,healthy,4,0
+Tomato,k-means,healthy,5,0
+Tomato,k-means,healthy,6,116
+Tomato,k-means,healthy,7,0
+Tomato,k-means,healthy,8,0
+Tomato,k-means,healthy,9,3
+Tomato,hierarchical (complete),Bacterial_spot,1,0
+Tomato,hierarchical (complete),Bacterial_spot,2,8
+Tomato,hierarchical (complete),Bacterial_spot,3,32
+Tomato,hierarchical (complete),Bacterial_spot,4,1
+Tomato,hierarchical (complete),Bacterial_spot,5,23
+Tomato,hierarchical (complete),Bacterial_spot,6,155
+Tomato,hierarchical (complete),Bacterial_spot,7,4
+Tomato,hierarchical (complete),Bacterial_spot,8,6
+Tomato,hierarchical (complete),Bacterial_spot,9,5
+Tomato,hierarchical (complete),Bacterial_spot,10,66
+Tomato,hierarchical (complete),Early_blight,1,0
+Tomato,hierarchical (complete),Early_blight,2,0
+Tomato,hierarchical (complete),Early_blight,3,16
+Tomato,hierarchical (complete),Early_blight,4,7
+Tomato,hierarchical (complete),Early_blight,5,3
+Tomato,hierarchical (complete),Early_blight,6,24
+Tomato,hierarchical (complete),Early_blight,7,29
+Tomato,hierarchical (complete),Early_blight,8,97
+Tomato,hierarchical (complete),Early_blight,9,3
+Tomato,hierarchical (complete),Early_blight,10,121
+Tomato,hierarchical (complete),Late_blight,1,0
+Tomato,hierarchical (complete),Late_blight,2,0
+Tomato,hierarchical (complete),Late_blight,3,37
+Tomato,hierarchical (complete),Late_blight,4,28
+Tomato,hierarchical (complete),Late_blight,5,48
+Tomato,hierarchical (complete),Late_blight,6,5
+Tomato,hierarchical (complete),Late_blight,7,17
+Tomato,hierarchical (complete),Late_blight,8,54
+Tomato,hierarchical (complete),Late_blight,9,25
+Tomato,hierarchical (complete),Late_blight,10,86
+Tomato,hierarchical (complete),Leaf_Mold,1,0
+Tomato,hierarchical (complete),Leaf_Mold,2,0
+Tomato,hierarchical (complete),Leaf_Mold,3,12
+Tomato,hierarchical (complete),Leaf_Mold,4,4
+Tomato,hierarchical (complete),Leaf_Mold,5,9
+Tomato,hierarchical (complete),Leaf_Mold,6,59
+Tomato,hierarchical (complete),Leaf_Mold,7,2
+Tomato,hierarchical (complete),Leaf_Mold,8,60
+Tomato,hierarchical (complete),Leaf_Mold,9,32
+Tomato,hierarchical (complete),Leaf_Mold,10,122
+Tomato,hierarchical (complete),Septoria_leaf_spot,1,0
+Tomato,hierarchical (complete),Septoria_leaf_spot,2,3
+Tomato,hierarchical (complete),Septoria_leaf_spot,3,14
+Tomato,hierarchical (complete),Septoria_leaf_spot,4,1
+Tomato,hierarchical (complete),Septoria_leaf_spot,5,98
+Tomato,hierarchical (complete),Septoria_leaf_spot,6,1
+Tomato,hierarchical (complete),Septoria_leaf_spot,7,49
+Tomato,hierarchical (complete),Septoria_leaf_spot,8,34
+Tomato,hierarchical (complete),Septoria_leaf_spot,9,27
+Tomato,hierarchical (complete),Septoria_leaf_spot,10,73
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,1,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,2,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,3,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,4,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,5,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,6,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,7,147
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,8,0
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,9,29
+Tomato,hierarchical (complete),Spider_mites Two-spotted_spider_mite,10,124
+Tomato,hierarchical (complete),Target_Spot,1,0
+Tomato,hierarchical (complete),Target_Spot,2,0
+Tomato,hierarchical (complete),Target_Spot,3,0
+Tomato,hierarchical (complete),Target_Spot,4,0
+Tomato,hierarchical (complete),Target_Spot,5,0
+Tomato,hierarchical (complete),Target_Spot,6,0
+Tomato,hierarchical (complete),Target_Spot,7,257
+Tomato,hierarchical (complete),Target_Spot,8,1
+Tomato,hierarchical (complete),Target_Spot,9,6
+Tomato,hierarchical (complete),Target_Spot,10,36
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,1,72
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,2,9
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,3,90
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,4,0
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,5,0
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,6,16
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,7,1
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,8,7
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,9,1
+Tomato,hierarchical (complete),Tomato_Yellow_Leaf_Curl_Virus,10,104
+Tomato,hierarchical (complete),Tomato_mosaic_virus,1,0
+Tomato,hierarchical (complete),Tomato_mosaic_virus,2,0
+Tomato,hierarchical (complete),Tomato_mosaic_virus,3,1
+Tomato,hierarchical (complete),Tomato_mosaic_virus,4,0
+Tomato,hierarchical (complete),Tomato_mosaic_virus,5,0
+Tomato,hierarchical (complete),Tomato_mosaic_virus,6,11
+Tomato,hierarchical (complete),Tomato_mosaic_virus,7,68
+Tomato,hierarchical (complete),Tomato_mosaic_virus,8,5
+Tomato,hierarchical (complete),Tomato_mosaic_virus,9,0
+Tomato,hierarchical (complete),Tomato_mosaic_virus,10,214
+Tomato,hierarchical (complete),healthy,1,0
+Tomato,hierarchical (complete),healthy,2,0
+Tomato,hierarchical (complete),healthy,3,0
+Tomato,hierarchical (complete),healthy,4,0
+Tomato,hierarchical (complete),healthy,5,0
+Tomato,hierarchical (complete),healthy,6,2
+Tomato,hierarchical (complete),healthy,7,178
+Tomato,hierarchical (complete),healthy,8,0
+Tomato,hierarchical (complete),healthy,9,115
+Tomato,hierarchical (complete),healthy,10,5
+Apple,k-means,Apple_scab,0,17
+Apple,k-means,Apple_scab,1,44
+Apple,k-means,Apple_scab,2,116
+Apple,k-means,Apple_scab,3,123
+Apple,k-means,Black_rot,0,46
+Apple,k-means,Black_rot,1,0
+Apple,k-means,Black_rot,2,226
+Apple,k-means,Black_rot,3,28
+Apple,k-means,Cedar_apple_rust,0,0
+Apple,k-means,Cedar_apple_rust,1,0
+Apple,k-means,Cedar_apple_rust,2,2
+Apple,k-means,Cedar_apple_rust,3,218
+Apple,k-means,healthy,0,159
+Apple,k-means,healthy,1,100
+Apple,k-means,healthy,2,37
+Apple,k-means,healthy,3,4
+Apple,hierarchical (complete),Apple_scab,1,18
+Apple,hierarchical (complete),Apple_scab,2,137
+Apple,hierarchical (complete),Apple_scab,3,11
+Apple,hierarchical (complete),Apple_scab,4,134
+Apple,hierarchical (complete),Black_rot,1,1
+Apple,hierarchical (complete),Black_rot,2,270
+Apple,hierarchical (complete),Black_rot,3,0
+Apple,hierarchical (complete),Black_rot,4,29
+Apple,hierarchical (complete),Cedar_apple_rust,1,0
+Apple,hierarchical (complete),Cedar_apple_rust,2,5
+Apple,hierarchical (complete),Cedar_apple_rust,3,0
+Apple,hierarchical (complete),Cedar_apple_rust,4,215
+Apple,hierarchical (complete),healthy,1,0
+Apple,hierarchical (complete),healthy,2,210
+Apple,hierarchical (complete),healthy,3,72
+Apple,hierarchical (complete),healthy,4,18
+Grape,k-means,Black_rot,0,3
+Grape,k-means,Black_rot,1,5
+Grape,k-means,Black_rot,2,274
+Grape,k-means,Black_rot,3,18
+Grape,k-means,Esca_(Black_Measles),0,0
+Grape,k-means,Esca_(Black_Measles),1,2
+Grape,k-means,Esca_(Black_Measles),2,298
+Grape,k-means,Esca_(Black_Measles),3,0
+Grape,k-means,Leaf_blight_(Isariopsis_Leaf_Spot),0,12
+Grape,k-means,Leaf_blight_(Isariopsis_Leaf_Spot),1,243
+Grape,k-means,Leaf_blight_(Isariopsis_Leaf_Spot),2,39
+Grape,k-means,Leaf_blight_(Isariopsis_Leaf_Spot),3,6
+Grape,k-means,healthy,0,186
+Grape,k-means,healthy,1,0
+Grape,k-means,healthy,2,0
+Grape,k-means,healthy,3,114
+Grape,hierarchical (complete),Black_rot,1,0
+Grape,hierarchical (complete),Black_rot,2,1
+Grape,hierarchical (complete),Black_rot,3,145
+Grape,hierarchical (complete),Black_rot,4,154
+Grape,hierarchical (complete),Esca_(Black_Measles),1,0
+Grape,hierarchical (complete),Esca_(Black_Measles),2,2
+Grape,hierarchical (complete),Esca_(Black_Measles),3,22
+Grape,hierarchical (complete),Esca_(Black_Measles),4,276
+Grape,hierarchical (complete),Leaf_blight_(Isariopsis_Leaf_Spot),1,0
+Grape,hierarchical (complete),Leaf_blight_(Isariopsis_Leaf_Spot),2,245
+Grape,hierarchical (complete),Leaf_blight_(Isariopsis_Leaf_Spot),3,8
+Grape,hierarchical (complete),Leaf_blight_(Isariopsis_Leaf_Spot),4,47
+Grape,hierarchical (complete),healthy,1,97
+Grape,hierarchical (complete),healthy,2,0
+Grape,hierarchical (complete),healthy,3,4
+Grape,hierarchical (complete),healthy,4,199
+Corn_(maize),k-means,Cercospora_leaf_spot Gray_leaf_spot,0,1
+Corn_(maize),k-means,Cercospora_leaf_spot Gray_leaf_spot,1,210
+Corn_(maize),k-means,Cercospora_leaf_spot Gray_leaf_spot,2,88
+Corn_(maize),k-means,Cercospora_leaf_spot Gray_leaf_spot,3,1
+Corn_(maize),k-means,Common_rust_,0,0
+Corn_(maize),k-means,Common_rust_,1,203
+Corn_(maize),k-means,Common_rust_,2,96
+Corn_(maize),k-means,Common_rust_,3,1
+Corn_(maize),k-means,Northern_Leaf_Blight,0,3
+Corn_(maize),k-means,Northern_Leaf_Blight,1,227
+Corn_(maize),k-means,Northern_Leaf_Blight,2,67
+Corn_(maize),k-means,Northern_Leaf_Blight,3,3
+Corn_(maize),k-means,healthy,0,128
+Corn_(maize),k-means,healthy,1,9
+Corn_(maize),k-means,healthy,2,0
+Corn_(maize),k-means,healthy,3,163
+Corn_(maize),hierarchical (complete),Cercospora_leaf_spot Gray_leaf_spot,1,0
+Corn_(maize),hierarchical (complete),Cercospora_leaf_spot Gray_leaf_spot,2,279
+Corn_(maize),hierarchical (complete),Cercospora_leaf_spot Gray_leaf_spot,3,0
+Corn_(maize),hierarchical (complete),Cercospora_leaf_spot Gray_leaf_spot,4,21
+Corn_(maize),hierarchical (complete),Common_rust_,1,0
+Corn_(maize),hierarchical (complete),Common_rust_,2,289
+Corn_(maize),hierarchical (complete),Common_rust_,3,0
+Corn_(maize),hierarchical (complete),Common_rust_,4,11
+Corn_(maize),hierarchical (complete),Northern_Leaf_Blight,1,0
+Corn_(maize),hierarchical (complete),Northern_Leaf_Blight,2,274
+Corn_(maize),hierarchical (complete),Northern_Leaf_Blight,3,0
+Corn_(maize),hierarchical (complete),Northern_Leaf_Blight,4,26
+Corn_(maize),hierarchical (complete),healthy,1,11
+Corn_(maize),hierarchical (complete),healthy,2,5
+Corn_(maize),hierarchical (complete),healthy,3,95
+Corn_(maize),hierarchical (complete),healthy,4,189

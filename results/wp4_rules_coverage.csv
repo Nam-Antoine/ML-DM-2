@@ -1,0 +1,10 @@
+crop,n_classes,n_rules_mined,classes_with_rules,coverage_test,accuracy_covered_test,majority_class_test
+Apple,4,1001,4,0.204114,0.891473,0.517405
+Cherry_(including_sour),2,1434,2,0.551181,1,0.551181
+Corn_(maize),4,607,3,0.236364,0.791209,0.309091
+Grape,4,822,4,0.291872,0.780591,0.339901
+Peach,2,206,1,0.0244821,0.923077,0.864407
+"Pepper,_bell",2,784,2,0.553535,1,0.59798
+Potato,3,635,3,0.269767,0.939655,0.465116
+Strawberry,2,464,1,0.27707,1,0.707006
+Tomato,10,190,4,0.25124,0.763158,0.295041
