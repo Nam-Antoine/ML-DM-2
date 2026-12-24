@@ -43,7 +43,13 @@ healthy/diseased from this label. We use three label levels: crop (14 values), c
 healthy or diseased (2 values). The labels are only targets or references for evaluation. They are
 never input features. We change each image into vectors (\cref{sec:features}). Row $i$ of each feature
 file is image $i$ of the image index. We do not use the file name or the file path as a key.
-\todo{Class distribution and imbalance figure from WP2 (T2.1) when it is available.}
+
+The classes are not balanced (\cref{fig:classes}). The largest class has \res{5{,}507}{results/wp2\_class\_stats.csv}
+images (\cls{Orange___Haunglongbing_(Citrus_greening)}), and the smallest class has \res{152}{results/wp2\_class\_stats.csv} (\cls{Potato___healthy}).
+The ratio is \res{36.2}{results/wp2\_imbalance.csv}, and the normalised entropy is \res{0.92}{results/wp2\_imbalance.csv}.
+Of all images, \res{72\,\%}{results/wp2\_class\_stats.csv} show a diseased leaf. Thus, we use the macro-F1 as the main score,
+because each class then has the same weight. The split keeps the same ratio in the train and the test images.
+\placeholderfig[0.8\linewidth]{fig21_class_distribution.png}{Number of images in each of the 38 classes after the cleaning.}{fig:classes}
 
 \subsection{Train/test split}\label{sec:split}
 We make our own 80/20 split from the images, stratified by class. We keep each group of

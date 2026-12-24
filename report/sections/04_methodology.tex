@@ -96,8 +96,10 @@ Total & \res{26}{results/wp1\_cleaning\_log.csv} \\
 
 \textbf{Integration of PlantDoc.} PlantDoc has \res{28}{configs/plantdoc\_mapping.csv} class folders.
 We give a PlantVillage class to \res{17}{configs/plantdoc\_mapping.csv} of them. The other 11 folders
-are too general, and we do not use them. A second team member must approve the mapping.
-\todo{Greg: approve configs/plantdoc\_mapping.csv (T1.7).}
+are too general, and we do not use them. A second team member examined the mapping and approved
+\res{16}{configs/plantdoc\_mapping.csv} classes, and rejected \cls{Tomato two spotted spider mites leaf}, because its
+2 images are collages of several diseases. PlantDoc also has label errors: \res{9}{results/wp2\_plantdoc\_copies.csv}
+pairs of identical files are in two different classes, for example potato early blight and late blight.
 
 \subsection{Preprocessing and segmentation}\label{sec:preproc}
 \textbf{Color spaces.} We change each image from RGB to HSV, Lab and grayscale. CLAHE (clip limit 2.0,
