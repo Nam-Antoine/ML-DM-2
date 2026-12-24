@@ -1,0 +1,10 @@
+level,part,n_values,images,largest,smallest,imbalance_ratio,normalised_entropy
+class,clean,38,54279,Orange___Haunglongbing_(Citrus_greening),Potato___healthy,36.2303,0.919378
+class,train,38,43423,Orange___Haunglongbing_(Citrus_greening),Potato___healthy,36.1066,0.919383
+class,test,38,10856,Orange___Haunglongbing_(Citrus_greening),Potato___healthy,36.7333,0.919358
+crop,clean,14,54279,Tomato,Raspberry,48.9084,0.85327
+crop,train,14,43423,Tomato,Raspberry,48.8721,0.853286
+crop,test,14,10856,Tomato,Raspberry,49.0541,0.853204
+health,clean,2,54279,diseased,healthy,2.60179,0.852215
+health,train,2,43423,diseased,healthy,2.60178,0.852216
+health,test,2,10856,diseased,healthy,2.60186,0.852208

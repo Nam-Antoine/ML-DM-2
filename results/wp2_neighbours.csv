@@ -1,0 +1,7 @@
+space,target,same_label_share_10nn,same_label_share_random,n_images
+handcrafted,crop,0.765351,0.125405,11126
+handcrafted,class,0.657361,0.0266087,11126
+handcrafted,health,0.923638,0.575102,11126
+VGG16,crop,0.903038,0.125405,11126
+VGG16,class,0.765271,0.0266087,11126
+VGG16,health,0.954413,0.575102,11126

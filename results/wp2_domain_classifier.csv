@@ -1,0 +1,7 @@
+feature_set,n_features,auc,accuracy,n_per_domain,mapping
+handcrafted,123,0.998811,0.983051,1534,approved
+VGG16,512,0.999828,0.993807,1534,approved
+color,61,0.949442,0.887223,1534,approved
+texture,40,0.992945,0.962516,1534,approved
+shape,13,0.91174,0.852021,1534,approved
+lesion,9,0.776594,0.72588,1534,approved

@@ -234,7 +234,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 >
 > Step 1 overwrites `results/wp1_duplicate_review_sample.csv` and `results/wp1_quality_review.csv`: copy the annotated files first.
 
-> **Still open:** Greg approves the mappings in `configs/plantdoc_mapping.csv` (17 candidates for 28 PlantDoc folders; only rows marked `approved` or `greg_approved` give a PlantVillage label). Minh confirms that the feature tables follow the row order of `data/metadata.csv` (M1a).
+> **Still open:** Greg reviewed the 17 candidates in `configs/plantdoc_mapping.csv`: 16 approved, 1 rejected (spider mites: 2 images, both collages). T3.9 must run again with the 16 classes. Minh confirms that the feature tables follow the row order of `data/metadata.csv` (M1a).
 
 - [ ] **T1.1 Image index.** One row per image, in a fixed order (sorted by class, then by file), with these columns: `image_id` (the row number, §2.3 rule 5), paths for color, grayscale and segmented, `label` (folder name), `crop`, `disease` and `is_healthy` (parsed from the label), `width`, `height`, `channels`, `file_size`. **No `leaf_id` and no provided split** (§2.3, rule 0). Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
   *Output:* `data/metadata.csv`.
