@@ -36,8 +36,8 @@
 |---|---|---|
 | Images removed by cleaning (duplicates, corrupted, label conflicts) | TBD | `results/wp1_cleaning_log.csv` |
 | Estimated label-noise rate (95 % CI) | TBD | `results/wp1_label_noise.csv` |
-| Most discriminative feature family (filters, wrappers, embedded) | TBD | `results/wp4_feature_ranking.csv` |
-| Do images cluster by crop or by disease? (NMI crop vs NMI disease) | TBD | `results/wp4_clustering_metrics.csv` |
+| Most discriminative feature family (filters, wrappers, embedded) | color: 52 % of the random forest importance (61 of the 123 features), and 12 of the 20 features of the backward search | `results/wp4_feature_ranking.csv` |
+| Do images cluster by crop or by disease? (NMI crop vs NMI disease) | k-means, K = 38: VGG16 by crop (0.59 vs 0.53); handcrafted leaf-only features slightly by disease (0.35 vs 0.37) | `results/wp4_clustering_metrics.csv` |
 | Best classifier on handcrafted features (macro-F1, test) | Gaussian SVM: 0.951 (linear SVM, best in cross-validation: 0.918) | `results/wp5_classifiers.csv` |
 | Best result on VGG16 features (linear SVM, macro-F1, test) | 0.921 (with the handcrafted features, Gaussian SVM: 0.977) | `results/wp5_ablation.csv` |
 | Healthy vs diseased: best AUC | 0.9994 (Gaussian SVM) | `results/wp5_binary_auc.csv` |
@@ -643,15 +643,17 @@ Fill in the measured columns (T5.8). *n* = number of samples, *d* = number of fe
 | Polynomial / Gaussian SVM | O(n²·d) to O(n³) | O(n_SV·d) | 22.5 s / 23.1 s | 1.8 ms / 3.3 ms |
 | Decision tree | O(d·n log n) | O(depth) | 52.3 s | < 0.01 ms |
 | Random forest | θ(K·d·n log n) (course, DM5) | O(K·depth) | 1.8 min | 0.03 ms |
-| k-means | θ(K·n·t) distance computations (course, DM3), each O(d) | O(K·d) | TBD | — |
-| Hierarchical clustering | O(n²) to O(n³) (course, DM3) | — | TBD | — |
-| DBSCAN | O(n²) naive | — | TBD | — |
-| SOM | O(t·n·M·d) for M neurons | — | TBD | — |
-| PCA | O(n·d² + d³) (covariance + eigenvectors); SVD for large *d* | O(p·d) | TBD | — |
-| Laplacian score | O(n²·d) (kNN graph) | — | TBD | — |
-| Apriori | several passes over the data; grows with the number of frequent itemsets | — | TBD | — |
+| k-means | θ(K·n·t) distance computations (course, DM3), each O(d) | O(K·d) | 0.3 s | — |
+| Hierarchical clustering | O(n²) to O(n³) (course, DM3) | — | 3.0 s | — |
+| DBSCAN | O(n²) naive | — | 0.2 s | — |
+| SOM | O(t·n·M·d) for M neurons | — | 7.0 s | — |
+| PCA | O(n·d² + d³) (covariance + eigenvectors); SVD for large *d* | O(p·d) | 0.2 s | — |
+| Laplacian score | O(n²·d) (kNN graph) | — | 0.3 s | — |
+| Apriori | several passes over the data; grows with the number of frequent itemsets | — | 6.6 s | — |
 | GLCM + LBP extraction | O(pixels) per image | — | — | 38.2 ms |
 | VGG16 features | — | about 15 GFLOPs per 224 × 224 image | — | CPU 146.8 ms, GPU 5.4 ms |
+
+The rows from k-means to Apriori were measured on an Intel Core i7-1185G7 (`results/wp4_timing.csv`): PCA and Apriori on the train images, the others on PV-Sub (11,126 images). The other rows were measured on an AMD Ryzen 7 7735HS.
 
 ---
 
