@@ -21,6 +21,7 @@
   \usepackage{fontspec}       % Latin Modern by default, covers Vietnamese
 \fi
 \usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{etoolbox}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,multirow,array}
@@ -129,7 +130,13 @@
 \pagenumbering{roman}
 \input{sections/00_abstract}
 \clearpage
+% Smaller space before each section entry: the contents stay on one page
+\begingroup
+\makeatletter
+\patchcmd{\l@section}{1.0em}{0.45em}{}{}
+\makeatother
 \tableofcontents
+\endgroup
 \clearpage
 \pagenumbering{arabic}
 
