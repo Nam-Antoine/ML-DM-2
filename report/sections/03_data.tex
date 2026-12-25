@@ -45,7 +45,7 @@ never input features. We change each image into vectors (\cref{sec:features}). R
 file is image $i$ of the image index. We do not use the file name or the file path as a key.
 
 The classes are not balanced (\cref{fig:classes}). The largest class has \res{5{,}507}{results/wp2\_class\_stats.csv}
-images (\cls{Orange___Haunglongbing_(Citrus_greening)}), and the smallest class has \res{152}{results/wp2\_class\_stats.csv} (\cls{Potato___healthy}).
+images (citrus greening of orange), and the smallest class has \res{152}{results/wp2\_class\_stats.csv} (healthy potato).
 The ratio is \res{36.2}{results/wp2\_imbalance.csv}, and the normalised entropy is \res{0.92}{results/wp2\_imbalance.csv}.
 Of all images, \res{72\,\%}{results/wp2\_class\_stats.csv} show a diseased leaf. Thus, we use the macro-F1 as the main score,
 because each class then has the same weight. The split keeps the same ratio in the train and the test images.
