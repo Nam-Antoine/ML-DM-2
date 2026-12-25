@@ -68,7 +68,7 @@
 % a framed box otherwise, so the report compiles before results exist.
 \newcommand{\placeholderfig}[4][0.85\linewidth]{%
   \begin{figure}[t]\centering
-  \IfFileExists{../figures/#2}{\includegraphics[width=#1]{#2}}%
+  \IfFileExists{../figures/#2}{\includegraphics[width=#1,height=0.6\textheight,keepaspectratio]{#2}}%
     {\fbox{\parbox[c][3cm][c]{#1}{\centering\small\texttt{figures/\detokenize{#2}} (not yet produced)}}}%
   \caption{#3}\label{#4}
   \end{figure}}
