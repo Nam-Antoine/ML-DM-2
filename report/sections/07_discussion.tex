@@ -47,8 +47,17 @@ features, a linear SVM decreases from \res{93.3\,\%}{results/wp3\_lab\_to\_field
 The chance level is \res{5.9\,\%}{results/wp3\_lab\_to\_field.csv}. When we train VGG16 with a linear SVM on the 38 classes, the accuracy in the field is
 \res{16.2\,\%}{results/wp3\_lab\_to\_field.csv}, against about 31\,\% in \citet{mohanty2016} on other internet images. The accuracy
 decreases more with the handcrafted features than with VGG16. A probable cause is the leaf mask: it is made for one leaf on a uniform
-background, and field images often show many leaves. These results are not final, because the class mapping is not approved.
-\todo{T2.7 (Greg): domain classifier AUC and the features with the largest shift.}
+background, and field images often show many leaves. These results use 17 classes. The approved mapping has 16 classes
+(\cref{sec:cleaning}). Thus, we must calculate these results again.
+
+The field images are outside the data that the models learned. A linear SVM can tell PlantVillage images from
+PlantDoc images with an AUC of \res{0.999}{results/wp2\_domain\_classifier.csv} on the handcrafted features. For each family,
+the AUC is: texture \res{0.993}{results/wp2\_domain\_classifier.csv}, color \res{0.949}{results/wp2\_domain\_classifier.csv},
+shape \res{0.912}{results/wp2\_domain\_classifier.csv} and lesion \res{0.777}{results/wp2\_domain\_classifier.csv}. The LBP texture
+features change most (\cref{fig:shift}). The size of the field images does not cause this change: it occurs in each quarter
+of the image sizes (\texttt{results/wp2\_shift\_by\_size.csv}). This test shows that the two datasets are different. It does not
+show why: the camera, the compression, the background and the symptoms all change together.
+\placeholderfig[0.8\linewidth]{fig28_shift.png}{Change of each feature from PlantVillage to PlantDoc (KS statistic). The texture features change most.}{fig:shift}
 \placeholderfig{fig34_lab_to_field.png}{(a) Accuracy in the laboratory and in the field, for models trained on the shared classes. (b) Recall
 of each class for the best field model.}{fig:lab-field}
 

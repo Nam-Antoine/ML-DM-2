@@ -1,6 +1,6 @@
 % ---------------------------------------------------------------------
 % 5. Data analysis and pattern mining - budget 2 pages (largest section). Task T6.4.
-% Inputs: docs/sections/02_eda.md (Greg, WP2: not delivered yet),
+% Inputs: docs/sections/02_eda.md (Greg, WP2),
 %         docs/sections/04_pattern_mining.md (Igor, WP4),
 %         docs/sections/01_data_audit.md part T1.8 (Antoine).
 % Style: ASD-STE100. Use the course formulas (PCA 5 steps, NMI, Davies-Bouldin, Dunn).
@@ -11,9 +11,24 @@ descriptors of \cref{sec:features}. The crop and the disease are never inputs. W
 evaluate the results, or as the conclusion of a rule.
 
 \subsection{Descriptive statistics}\label{sec:stats}
-\todo{WP2 (Greg, T2.1--T2.3): no brief and no results yet. Class distribution and imbalance ratio
-\res{\TBD{ratio}}{results/wp2\_class\_stats.csv}; statistics of the pixels for each class; hypothesis tests
-(Mann--Whitney, Holm, Cliff's $\delta$).}
+\textbf{Healthy and diseased leaves.} For each crop, we compare the healthy leaves with each disease on
+seven descriptors: mean hue, mean a*, yellow ratio, brown ratio, lesion ratio, GLCM contrast and LBP entropy.
+The data is not normal. Thus, we use the Mann--Whitney U test, the Holm correction for many tests, and
+Cliff's $\delta$ for the size of the effect. Photos of one leaf are not independent. Thus, we use one
+random image from each near-duplicate group. After the Holm correction, \res{160}{results/wp2\_tests.csv}
+of \res{168}{results/wp2\_tests.csv} comparisons are significant, and \res{119}{results/wp2\_tests.csv} have a
+large effect. With this number of images, almost every test is significant. Thus, we read the effect sizes.
+The best descriptors are the lesion ratio and the brown ratio (median $|\delta|=$ \res{0.86}{results/wp2\_tests.csv}
+for both), then the mean a* (\res{0.73}{results/wp2\_tests.csv}). Diseased leaves are less green and have more brown pixels.
+
+\textbf{Background.} The background is not neutral. We test the brightness of a 10-pixel frame at the
+edge of each image with the Kruskal--Wallis test. The class explains a large part of the variance:
+$\varepsilon^2=$ \res{0.51}{results/wp2\_background\_tests.csv} over the 38 classes, and
+\res{0.23}{results/wp2\_background\_tests.csv} inside tomato. For example, the background of
+\cls{Corn_(maize)___Common_rust_} is almost black (mean brightness \res{26}{results/wp2\_pixel\_stats.csv}).
+For each other class, the mean brightness is \res{124}{results/wp2\_pixel\_stats.csv} or more
+(\cref{fig:background}). Thus, a model can find this class without the leaf.
+\placeholderfig[0.8\linewidth]{fig27_background.png}{Brightness of the image frame for each class. The background changes with the class.}{fig:background}
 
 \subsection{Feature analysis and PCA}\label{sec:pca}
 For the handcrafted features, we first calculate the z-score of each feature. We limit the z-scores to
@@ -22,8 +37,24 @@ images made clusters of their own. Then we apply PCA with the five steps of the 
 calculate the covariance matrix $\Sigma=\frac{1}{n}X^\top X$; calculate its eigenvectors; keep the $p$
 components that give 90\,\% of the variance; and project the data. For HOG and VGG16, the dimension is
 high. Thus, we use SVD with 100 components.
-The number of components is $p=$ \res{\TBD{p}}{results/wp4\_clustering\_metrics.csv}.
-\todo{WP2 (T2.4--T2.5): eigenleaves, reconstruction error, t-SNE.}
+We fit the PCA on the training images. For the 123 handcrafted features, \res{12}{results/wp2\_pca\_summary.csv}
+components keep 80\,\% of the variance, and $p=$ \res{22}{results/wp2\_pca\_summary.csv} keep 90\,\%. Our PCA gives the
+same result as scikit-learn (largest difference \res{$3\times10^{-16}$}{results/wp2\_pca\_summary.csv}).
+
+\textbf{Redundant features.} \res{221}{results/wp2\_redundant\_pairs.csv} pairs of features have a Pearson
+correlation $|r|>0.9$. Of these pairs, \res{205}{results/wp2\_redundant\_pairs.csv} are inside the texture family.
+Two lesion features are exact copies of two codebook bins ($r=1$), and \res{9}{results/wp2\_feature\_checks.csv}
+features are almost constant. Feature selection (\cref{sec:selection}) uses this list.
+
+\textbf{Eigenleaves.} We also apply PCA to the raw pixels of $64\times64$ images (12{,}288 values). With
+100 components, we keep \res{84\,\%}{results/wp2\_eigenleaves.csv} of the variance. The error (RMSE) on the test
+images is \res{17.5}{results/wp2\_eigenleaves.csv} gray levels, and we store \res{58}{results/wp2\_eigenleaves.csv}
+times fewer values.
+
+\textbf{Neighbours.} In the space of the handcrafted features, \res{66\,\%}{results/wp2\_neighbours.csv} of the
+10 nearest neighbours of an image have the same class. For a random image, this share is
+\res{2.7\,\%}{results/wp2\_neighbours.csv}. With VGG16 features, the share is \res{77\,\%}{results/wp2\_neighbours.csv}.
+A t-SNE map shows the same groups.
 
 \subsection{Feature selection}\label{sec:selection}
 We use the three types of selection methods of the course (DM2.5):
