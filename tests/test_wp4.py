@@ -129,9 +129,12 @@ def test_provisional_split_goes_to_the_ignored_folder(project, monkeypatch):
     wp4.run_similarity(d)
     wp4.run_rules(d)
     wp4.run_symptoms(d)
+    times = wp4.run_timing(d, n_runs=1).set_index("method")["median_time_s"]
+    assert (times > 0).all() and {"PCA", "k-means", "DBSCAN", "SOM", "Apriori"} <= set(times.index)
     assert not list((project / "results").glob("*.csv"))
     names = {p.stem for p in (project / "results" / "provisional").glob("*.csv")}
-    assert {"wp4_clustering_metrics", "wp4_within_crop", "wp4_rules", "wp4_rules_test", "wp4_rules_vs_symptoms"} <= names
+    assert {"wp4_clustering_metrics", "wp4_within_crop", "wp4_rules", "wp4_rules_test", "wp4_rules_vs_symptoms",
+            "wp4_timing"} <= names
     assert len(list((project / "figures" / "provisional").glob("fig4*.png"))) == 6
 
 

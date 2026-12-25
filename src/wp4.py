@@ -1,6 +1,6 @@
 """WP4 pattern mining: runs T4.1 to T4.7 and writes results/wp4_*.csv and figures/fig4x_*.png.
 
-Usage:  python -m src.wp4 {selection,reduction,clustering,within_crop,similarity,rules,symptoms,all}
+Usage:  python -m src.wp4 {selection,reduction,clustering,within_crop,similarity,rules,symptoms,timing,all}
 
 Inputs: WP3 features (row i = image i of the index) and data/split.csv from T1.6 (image_id, split,
 group_id). Without split.csv a provisional 80/20 split is used and everything goes to
@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+import time
 from dataclasses import dataclass
 from functools import cached_property
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,6 +38,9 @@ from src.evaluation import contingency, external_metrics, internal_metrics
 
 FAMILIES = {"col_": "color", "tex_": "texture", "shp_": "shape", "les_": "lesion"}
 SPACES = {"hc": "handcrafted, leaf only", "hc_full": "handcrafted, full image", "vgg16": "VGG16"}
+RANKINGS = {"variance": "variance", "laplacian": "Laplacian score", "rf_entropy": "forest (entropy)",
+            "rf_gini": "forest (Gini)", "l1_svm": "L1 SVM", "mean_rank": "mean rank", "forward": "forward search",
+            "backward": "backward search"}
 K_RANGE = range(2, 61)
 WITHIN_CROPS = ("Tomato", "Apple", "Grape", "Corn_(maize)")
 
@@ -216,7 +222,7 @@ def run_selection(d: Data, wrapper_per_class: int = 100) -> pd.DataFrame:
 def _plot_importance(d: Data, scores: pd.DataFrame, methods: list[str]) -> None:
     # 1 = best feature, 0 = worst; the mean per family does not depend on the family size
     rel = 1 - (scores[[f"rank_{m}" for m in methods]] - 1) / (len(scores) - 1)
-    rel.columns = methods
+    rel.columns = [RANKINGS[m] for m in methods]
     by_family = rel.groupby(scores["family"]).mean().reindex(FAMILIES.values())
     fig, axes = plt.subplots(1, 2, figsize=(8, 3), gridspec_kw={"width_ratios": [1.6, 1]})
     by_family.plot.bar(ax=axes[0], width=0.8, rot=0)
@@ -225,9 +231,10 @@ def _plot_importance(d: Data, scores: pd.DataFrame, methods: list[str]) -> None:
     axes[0].set_ylim(0, 1)
     axes[0].legend(ncol=3, fontsize=7, loc="upper center")
     share = scores.groupby("family")[["rf_entropy", "rf_gini"]].sum().reindex(FAMILIES.values())
+    share.columns = [RANKINGS[m] for m in share.columns]
     share.index = [f"{f}\n({n})" for f, n in scores["family"].value_counts().reindex(share.index).items()]
     share.plot.bar(ax=axes[1], width=0.7, rot=0)
-    axes[1].set(xlabel="", ylabel="sum of importances", title="(b) Random forest (number of features)")
+    axes[1].set(xlabel="(number of features)", ylabel="sum of importances", title="(b) Random forest")
     axes[1].legend(fontsize=7)
     fig.tight_layout()
     d.savefig(fig, "fig41_importance_by_family")
@@ -236,27 +243,33 @@ def _plot_importance(d: Data, scores: pd.DataFrame, methods: list[str]) -> None:
 def _plot_curves(d: Data, curves: pd.DataFrame) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(10, 3))
     for name, g in curves.groupby("ranking", sort=False):
-        axes[0].plot(g["n_features"], g["knn_accuracy"], marker="o", ms=3, lw=1.2, label=name)
+        axes[0].plot(g["n_features"], g["knn_accuracy"], marker="o", ms=3, lw=1.2, label=RANKINGS[name])
         if name in ("variance", "laplacian"):
-            axes[1].plot(g["n_features"], g["kmeans_accuracy"], marker="o", ms=3, label=name)
-            axes[2].plot(g["n_features"], g["kmeans_nmi"], marker="o", ms=3, label=name)
+            axes[1].plot(g["n_features"], g["kmeans_accuracy"], marker="o", ms=3, label=RANKINGS[name])
+            axes[2].plot(g["n_features"], g["kmeans_nmi"], marker="o", ms=3, label=RANKINGS[name])
     for ax, title, ylab in zip(axes, ("(a) kNN, 5-fold CV", "(b) k-means, K = 38", "(c) k-means, K = 38"),
                                ("accuracy", "clustering accuracy", "NMI")):
         ax.set(xscale="log", xlabel="number of features", ylabel=ylab, title=title)
         ax.legend(fontsize=7)
+    axes[0].legend(fontsize=6, loc="lower right", handlelength=1.3, labelspacing=0.25, borderpad=0.3)  # off the curves
     fig.tight_layout()
     d.savefig(fig, "fig46_selection_curves")
 
 
 # --- T4.2 reduced spaces -------------------------------------------------------------------------
 
-def run_reduction(d: Data, variance: float = 0.9, max_z: float = 5) -> pd.DataFrame:
-    """Z-score + PCA for the handcrafted features, truncated SVD for HOG and VGG16, fitted on train.
+def hc_pca(variance: float = 0.9, max_z: float = 5):
+    """Z-score and PCA of the handcrafted features.
 
     The z-scores are clipped to [-5, 5]: some histogram bins are almost always 0 and reach z = 100 on a
     few images, which then form clusters of their own.
     """
     clip = FunctionTransformer(np.clip, kw_args={"a_min": -max_z, "a_max": max_z})
+    return make_pipeline(StandardScaler(), clip, PCA(variance, svd_solver="full"))
+
+
+def run_reduction(d: Data) -> pd.DataFrame:
+    """Z-score + PCA for the handcrafted features, truncated SVD for HOG and VGG16, fitted on train."""
     rows = []
 
     def store(name, model, X):
@@ -269,7 +282,7 @@ def run_reduction(d: Data, variance: float = 0.9, max_z: float = 5) -> pd.DataFr
 
     for name, file in (("hc", "hc_leaf"), ("hc_full", "hc_full")):
         X = pd.read_parquet(config.FEATURES / f"{file}.parquet").to_numpy(dtype=np.float32)
-        store(name, make_pipeline(StandardScaler(), clip, PCA(variance, svd_solver="full")), X)
+        store(name, hc_pca(), X)
     for name, file in (("hog", "hog"), ("vgg16", "vgg16_color")):
         path = config.FEATURES / f"{file}.npy"
         if not path.exists():
@@ -621,8 +634,65 @@ def run_symptoms(d: Data) -> pd.DataFrame:
     return out
 
 
+# --- running time, for the complexity table (README §7.3) ----------------------------------------
+
+def cpu_name() -> str:
+    info = Path("/proc/cpuinfo")  # on Linux, platform.processor() only gives the architecture
+    if info.exists():
+        for line in info.read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return platform.processor() or platform.machine()
+
+
+def run_timing(d: Data, n_runs: int = 3) -> pd.DataFrame:
+    """Median time of n_runs runs of each method, with the data and the settings of T4.1 to T4.6.
+
+    Run it alone: the other tasks use every core.
+    """
+    Xtr = d.X.iloc[d.train].to_numpy(dtype=np.float32)
+    Xsub = StandardScaler().fit_transform(d.X.iloc[d.sub])
+    Z = reduced("hc")[d.sub].astype(float)
+    K = len(CLASSES)
+
+    desc = rule_descriptors(d.X)
+    baskets = []
+    for crop in CROPS:
+        rows = d.train[d.crop[d.train] == crop]
+        classes = np.unique(d.disease[rows])
+        if len(classes) > 1:
+            items = mining.discretise(desc.iloc[rows], mining.tertile_edges(desc.iloc[rows]))
+            baskets.append((items, pd.DataFrame({c: d.disease[rows] == c for c in classes}, index=rows)))
+    n_baskets = sum(len(items) for items, _ in baskets)
+
+    jobs = {
+        "PCA": (Xtr.shape, "z-score, 90 % of the variance", lambda: hc_pca().fit(Xtr)),
+        "Laplacian score": (Xsub.shape, "k = 5", lambda: mining.laplacian_score(Xsub)),
+        "k-means": (Z.shape, f"K = {K}, 10 random starts",
+                    lambda: KMeans(K, init="random", n_init=10, random_state=SEED).fit(Z)),
+        "hierarchical clustering": (Z.shape, "complete linkage", lambda: mining.linkage_tree(Z, "complete")),
+        "DBSCAN": (Z.shape, "minPts = 5, with the k-distance curve", lambda: mining.dbscan(Z, 5)),
+        "SOM": (Z.shape, "20 x 20 neurons, 10 steps per image", lambda: fit_som(Z)),
+        "Apriori": ((n_baskets, desc.shape[1]), f"{len(baskets)} crops, 3 levels per descriptor",
+                    lambda: [mining.class_rules(*b) for b in baskets]),
+    }
+    hardware, out = cpu_name(), []
+    for method, ((n, m), settings, job) in jobs.items():
+        times = []
+        for _ in range(n_runs):
+            start = time.perf_counter()
+            job()
+            times.append(time.perf_counter() - start)
+        out.append({"method": method, "n_samples": n, "n_features": m, "settings": settings,
+                    "median_time_s": float(np.median(times)), "n_runs": n_runs, "hardware": hardware})
+    out = pd.DataFrame(out)
+    d.save(out, "wp4_timing")
+    return out
+
+
 TASKS = {"selection": run_selection, "reduction": run_reduction, "clustering": run_clustering,
-         "within_crop": run_within_crop, "similarity": run_similarity, "rules": run_rules, "symptoms": run_symptoms}
+         "within_crop": run_within_crop, "similarity": run_similarity, "rules": run_rules, "symptoms": run_symptoms,
+         "timing": run_timing}
 
 
 def main() -> None:

@@ -1,0 +1,11 @@
+ranking_a,ranking_b,kendall_tau
+variance,laplacian,0.157137
+variance,rf_entropy,-0.0241237
+variance,rf_gini,-0.00439824
+variance,l1_svm,-0.0179928
+laplacian,rf_entropy,-0.00653072
+laplacian,rf_gini,-0.0593096
+laplacian,l1_svm,-0.326136
+rf_entropy,rf_gini,0.805944
+rf_entropy,l1_svm,0.261362
+rf_gini,l1_svm,0.323737

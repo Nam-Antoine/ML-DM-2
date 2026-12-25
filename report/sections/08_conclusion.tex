@@ -14,9 +14,13 @@ pixels and the class labels. Each research question has a short answer:
   \item[RQ2] Color is the best family (\res{0.879}{results/wp5\_ablation.csv} alone with a Gaussian SVM), then HOG (\res{0.735}{results/wp5\_ablation.csv}) and texture
              (\res{0.705}{results/wp5\_ablation.csv}). The lesion ratio and the brown ratio separate healthy and diseased
              leaves best (median $|\delta|=$ \res{0.86}{results/wp2\_tests.csv}). Shape and lesion features are weak alone. All families together get \res{0.951}{results/wp5\_ablation.csv}.
-             \todo{Compare with the feature ranking of T4.1.}
-  \item[RQ3] \TBD{crop vs disease clusters}
-  \item[RQ4] \TBD{rules vs symptoms}
+             The feature selection agrees: color has \res{52\,\%}{results/wp4\_feature\_ranking.csv} of the random forest importance. But a small set needs all the families:
+             20 features from the four families get a better kNN accuracy (\res{0.83}{results/wp4\_selection\_curves.csv}) than all 123 features (\res{0.80}{results/wp4\_selection\_curves.csv}).
+  \item[RQ3] It depends on the features. VGG16 makes groups by crop first (NMI \res{0.59}{results/wp4\_clustering\_metrics.csv} with the crop, \res{0.53}{results/wp4\_clustering\_metrics.csv} with the
+             disease). The handcrafted features are a little nearer to the disease (\res{0.35}{results/wp4\_clustering\_metrics.csv} and \res{0.37}{results/wp4\_clustering\_metrics.csv}).
+             Clustering does not separate all the diseases of a crop.
+  \item[RQ4] For some diseases. We find rules for \res{15}{results/wp4\_rules\_vs\_symptoms.csv} of 24 diseases, and the rules agree with the known symptoms for
+             \res{8}{results/wp4\_rules\_vs\_symptoms.csv} of them. The mean confidence is \res{0.86}{results/wp4\_rules\_test.csv} on the test split.
   \item[RQ5] A random split increases the macro-F1 by \res{0.026}{results/wp5\_leakage.csv} (random forest) and \res{0.022}{results/wp5\_leakage.csv} (kNN on VGG16). The
              background alone gives an accuracy of \res{50.3\,\%}{results/wp5\_bias.csv} with 8 pixels, and \res{72.4\,\%}{results/wp5\_bias.csv} with a border frame. The class explains \res{51\,\%}{results/wp2\_background\_tests.csv} of the variance of the frame brightness.
   \item[RQ6] No. The best of the four models keeps only \res{22.3\,\%}{results/wp3\_lab\_to\_field.csv} of accuracy on PlantDoc, against \res{93.7\,\%}{results/wp3\_lab\_to\_field.csv} in the laboratory. A linear SVM separates the two datasets with an AUC of

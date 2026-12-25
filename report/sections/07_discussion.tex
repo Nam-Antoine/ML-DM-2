@@ -69,7 +69,10 @@ are \res{57.8\,\%}{results/wp5\_errors.csv} of these errors. The model confuses 
 These diseases make similar brown spots, and our features do not describe the form of a spot. The model also confuses
 late blight of potato with late blight of tomato (\res{8.5\,\%}{results/wp5\_confused\_pairs.csv}): it is the same disease on two crops. Only
 \res{14.8\,\%}{results/wp5\_errors.csv} of the errors confuse a healthy leaf with a diseased leaf.
-\todo{T4.5, T1.8: compare with the similarity tree and the label-noise candidates (results/wp5\_errors.csv).}
+The similarity tree (\cref{sec:clustering}) explains the first error: gray leaf spot and northern leaf blight of corn are
+the nearest of the 703 pairs of classes (cosine distance \res{0.06}{results/wp4\_similarity\_vs\_confusion.csv}). It does not explain the second:
+early blight and target spot of tomato are far from each other (\res{1.01}{results/wp4\_similarity\_vs\_confusion.csv}, more than for half of the pairs).
+\todo{T1.8: compare with the label-noise candidates (results/wp5\_errors.csv).}
 
 \begin{table}[t]\centering\small
 \caption{Main sources of error and bias, their effect, and how the project controls them.}\label{tab:errors}
