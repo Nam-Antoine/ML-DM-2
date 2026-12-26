@@ -145,5 +145,25 @@ separates them from the other tomato classes. Two others are more than two third
 their lift cannot be 1.5.
 
 \subsection{Anomalies and label noise}\label{sec:anomalies}
-\todo{WP1 (T1.8): not done yet. Three detectors (DBSCAN noise, distance to the centroid, kNN label
-disagreement), manual review of the top 100, label-noise rate \res{\TBD{rate, 95\,\% CI}}{results/wp1\_label\_noise.csv}.}
+We look for the images that do not agree with their class. We use three detectors on the clean images (DM1, DM3, DM4):
+\begin{itemize}
+  \item \textbf{DBSCAN noise:} we run DBSCAN on each class, on the PCA components of the handcrafted features ($p=22$, minPts $=5$,
+        $\varepsilon$ from the k-distance curve). It finds \res{1{,}588}{results/wp1\_outlier\_detectors.csv} noise points (\res{2.9\,\%}{results/wp1\_outlier\_detectors.csv}).
+  \item \textbf{Distance to the centroid} of the class, in the same space. We keep the largest 1\,\% of each class: \res{547}{results/wp1\_outlier\_detectors.csv} images.
+  \item \textbf{kNN label disagreement:} 8 or more of the 10 nearest images in the VGG16 space have a different label: \res{1{,}632}{results/wp1\_outlier\_detectors.csv} images (\res{3.0\,\%}{results/wp1\_outlier\_detectors.csv}).
+\end{itemize}
+Together, they find \res{3{,}285}{results/wp1\_outliers.csv} images (6.1\,\%), but only \res{41}{results/wp1\_outlier\_detectors.csv} images are in the three lists.
+
+We then look at two samples: the 100 first candidates (two or three detectors), and 200 random images. In the
+candidates, \res{2}{results/wp1\_label\_noise.csv} images probably have a wrong label, and \res{4}{results/wp1\_label\_noise.csv} images do not show a single leaf: a tomato fruit, grass, a pepper
+plant and an empty background (\cref{fig:outliers}). \res{13}{results/wp1\_label\_noise.csv} images have bad light or blur, and \res{64}{results/wp1\_label\_noise.csv} show a rare or weak
+symptom. The other \res{17}{results/wp1\_label\_noise.csv} have no visible problem. Thus, the detectors find unusual images more than wrong labels.
+
+The candidates are not a random sample. Only the random images can give the label-noise rate of the dataset. We found
+no wrong label in them: the rate is \res{0.0\,\%}{results/wp1\_label\_noise.csv}, with a Wilson 95\,\% confidence interval from 0 to \res{1.9\,\%}{results/wp1\_label\_noise.csv}.
+This review has a limit. A person can see a wrong crop, or a healthy leaf with a disease label, but not a confusion between
+two similar diseases.
+The perceptual hashes do not help here: \res{31.0\,\%}{results/wp1\_outlier\_detectors.csv} of the candidates have a similar image in a different class, against
+\res{29.5\,\%}{results/wp1\_outlier\_detectors.csv} of all images.
+\placeholderfig[0.8\linewidth]{fig14_outliers.png}{Candidates of the three detectors after the review, with their label. ``Mislabelled'' means that the
+label is probably wrong.}{fig:outliers}

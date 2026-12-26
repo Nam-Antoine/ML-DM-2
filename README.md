@@ -34,8 +34,8 @@
 
 | Finding | Value | Source file |
 |---|---|---|
-| Images removed by cleaning (duplicates, corrupted, label conflicts) | TBD | `results/wp1_cleaning_log.csv` |
-| Estimated label-noise rate (95 % CI) | TBD | `results/wp1_label_noise.csv` |
+| Images removed by cleaning (duplicates, corrupted, label conflicts) | 26 of 54,305 (0.05 %): 21 exact copies, 4 with an invalid segmented version, 1 RGBA image; no label conflict between exact copies | `results/wp1_cleaning_log.csv` |
+| Estimated label-noise rate (95 % CI) | 0 of 200 random images: 0 % (0 to 1.9 %). In the 100 first candidates of the detectors: 2 probably wrong labels | `results/wp1_label_noise.csv` |
 | Most discriminative feature family (filters, wrappers, embedded) | color: 52 % of the random forest importance (61 of the 123 features), and 12 of the 20 features of the backward search | `results/wp4_feature_ranking.csv` |
 | Do images cluster by crop or by disease? (NMI crop vs NMI disease) | k-means, K = 38: VGG16 by crop (0.59 vs 0.53); handcrafted leaf-only features slightly by disease (0.35 vs 0.37) | `results/wp4_clustering_metrics.csv` |
 | Best classifier on handcrafted features (macro-F1, test) | Gaussian SVM: 0.951 (linear SVM, best in cross-validation: 0.918) | `results/wp5_classifiers.csv` |
@@ -43,7 +43,7 @@
 | Healthy vs diseased: best AUC | 0.9994 (Gaussian SVM) | `results/wp5_binary_auc.csv` |
 | Accuracy inflation from leakage (random vs near-duplicate-grouped split) | random forest: +0.026 macro-F1 (95 % CI 0.021 to 0.030); kNN on VGG16: +0.022 macro-F1 (95 % CI 0.018 to 0.025) | `results/wp5_leakage.csv` |
 | Accuracy using background pixels only (chance = 2.6 %) | 8 border pixels: 50.3 %; with the 10-pixel frame: 72.4 % | `results/wp5_bias.csv` |
-| Lab → field drop (PlantVillage → PlantDoc) | VGG16, linear SVM, shared classes: accuracy 93.7 % → 22.3 % (mapping not approved yet) | `results/wp3_lab_to_field.csv` |
+| Lab → field drop (PlantVillage → PlantDoc) | VGG16, linear SVM, shared classes: accuracy 94.1 % → 21.6 % (16 classes approved by Greg) | `results/wp3_lab_to_field.csv` |
 
 ---
 
@@ -232,9 +232,11 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
 > 2. `python -m src.wp1_split review` draws 50 pairs of images on `data/wp1_group_review.png`. Fill in `same_leaf` in `results/wp1_group_review.csv` and choose the threshold.
 > 3. `python -m src.wp1_split build --threshold T` writes `data/split.csv`, `data/subset_index.csv`, `results/wp1_dup_groups.csv` and the figure 12. Then upload `data/*.csv` to the shared Drive.
 >
+> 4. After WP3: `python -m src.wp1_anomalies detect` runs the three detectors of T1.8 and draws the review sheets `data/wp1_outlier_review_*.png`. Fill in `category` in `results/wp1_outlier_review.csv`, then run `python -m src.wp1_anomalies review`.
+>
 > Step 1 overwrites `results/wp1_duplicate_review_sample.csv` and `results/wp1_quality_review.csv`: copy the annotated files first.
 
-> **Still open:** Greg reviewed the 17 candidates in `configs/plantdoc_mapping.csv`: 16 approved, 1 rejected (spider mites: 2 images, both collages). T3.9 must run again with the 16 classes. Minh confirms that the feature tables follow the row order of `data/metadata.csv` (M1a).
+> **Still open:** Greg reviewed the 17 candidates in `configs/plantdoc_mapping.csv`: 16 approved, 1 rejected (spider mites: 2 images, both collages). T3.9 uses the 16 classes. Minh confirms that the feature tables follow the row order of `data/metadata.csv` (M1a).
 
 - [ ] **T1.1 Image index.** One row per image, in a fixed order (sorted by class, then by file), with these columns: `image_id` (the row number, §2.3 rule 5), paths for color, grayscale and segmented, `label` (folder name), `crop`, `disease` and `is_healthy` (parsed from the label), `width`, `height`, `channels`, `file_size`. **No `leaf_id` and no provided split** (§2.3, rule 0). Compare the counts with the published numbers (54,305 / 54,306 / 54,303) and explain the gaps.
   *Output:* `data/metadata.csv`.

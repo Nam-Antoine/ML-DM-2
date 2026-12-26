@@ -100,7 +100,8 @@ Gaussian SVM, color is the best handcrafted family (\res{0.879}{results/wp5\_abl
 \res{0.918}{results/wp5\_ablation.csv} for the handcrafted features with the same classifier. The best result of the project comes from the
 handcrafted and VGG16 features together: \res{0.977}{results/wp5\_ablation.csv} with the Gaussian SVM. We did not test
 the Gaussian SVM on VGG16 alone.
-\todo{Top-$k$ features of \cref{sec:selection}: run T4.1 (Igor), then T5.4 again.}
+The 50 features that the L1 penalty selects (\cref{sec:selection}) get \res{0.946}{results/wp5\_ablation.csv} with the Gaussian SVM: almost the same score as
+the 123 features. The linear SVM loses more: \res{0.879}{results/wp5\_ablation.csv} against \res{0.918}{results/wp5\_ablation.csv}.
 
 The scaler has a strong effect (DM2, \cref{fig:ablation}b). Without a scaler, the Gaussian SVM gets only \res{0.131}{results/wp5\_ablation.csv} and
 kNN \res{0.437}{results/wp5\_ablation.csv}, because the features with large values (for example the leaf area in pixels) control the distances.

@@ -1,0 +1,7 @@
+images,n_test,n_errors,error_share
+all test images,10856,730,0.0672439
+no detector,10233,538,0.052575
+dbscan_noise,300,81,0.27
+centroid_flag,91,25,0.274725
+knn_flag,313,117,0.373802
+first 100,14,6,0.428571

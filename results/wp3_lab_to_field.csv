@@ -1,17 +1,17 @@
 feature_set,model,train_classes,n_train_classes,domain,n_images,n_test_classes,accuracy,macro_f1,chance,majority_share,accuracy_drop,macro_f1_drop,mapping,split_version
-hc_leaf,forest,shared,17,plantvillage,4756,17,0.920732,0.905823,0.0588235,0.225189,,,"candidate, not approved yet",t1.6
-hc_leaf,forest,shared,17,plantdoc,1536,17,0.115885,0.087147,0.0588235,0.0983073,0.804846,0.818676,"candidate, not approved yet",t1.6
-hc_leaf,forest,all,38,plantvillage,4756,17,0.885618,0.888044,0.0263158,0.225189,,,"candidate, not approved yet",t1.6
-hc_leaf,forest,all,38,plantdoc,1536,17,0.0846354,0.0694848,0.0263158,0.0983073,0.800983,0.818559,"candidate, not approved yet",t1.6
-hc_leaf,linear_svm,shared,17,plantvillage,4756,17,0.933347,0.927578,0.0588235,0.225189,,,"candidate, not approved yet",t1.6
-hc_leaf,linear_svm,shared,17,plantdoc,1536,17,0.16862,0.134634,0.0588235,0.0983073,0.764728,0.792943,"candidate, not approved yet",t1.6
-hc_leaf,linear_svm,all,38,plantvillage,4756,17,0.897813,0.900291,0.0263158,0.225189,,,"candidate, not approved yet",t1.6
-hc_leaf,linear_svm,all,38,plantdoc,1536,17,0.0911458,0.0816004,0.0263158,0.0983073,0.806667,0.818691,"candidate, not approved yet",t1.6
-vgg16_color,forest,shared,17,plantvillage,4756,17,0.896762,0.879702,0.0588235,0.225189,,,"candidate, not approved yet",t1.6
-vgg16_color,forest,shared,17,plantdoc,1536,17,0.169271,0.103411,0.0588235,0.0983073,0.727491,0.776291,"candidate, not approved yet",t1.6
-vgg16_color,forest,all,38,plantvillage,4756,17,0.851766,0.833811,0.0263158,0.225189,,,"candidate, not approved yet",t1.6
-vgg16_color,forest,all,38,plantdoc,1536,17,0.146484,0.115281,0.0263158,0.0983073,0.705282,0.71853,"candidate, not approved yet",t1.6
-vgg16_color,linear_svm,shared,17,plantvillage,4756,17,0.937132,0.925589,0.0588235,0.225189,,,"candidate, not approved yet",t1.6
-vgg16_color,linear_svm,shared,17,plantdoc,1536,17,0.222656,0.183773,0.0588235,0.0983073,0.714476,0.741815,"candidate, not approved yet",t1.6
-vgg16_color,linear_svm,all,38,plantvillage,4756,17,0.914003,0.918063,0.0263158,0.225189,,,"candidate, not approved yet",t1.6
-vgg16_color,linear_svm,all,38,plantdoc,1536,17,0.162109,0.155715,0.0263158,0.0983073,0.751894,0.762348,"candidate, not approved yet",t1.6
+hc_leaf,forest,shared,16,plantvillage,4421,16,0.922642,0.907272,0.0625,0.242253,,,approved,t1.6
+hc_leaf,forest,shared,16,plantdoc,1534,16,0.119948,0.0970103,0.0625,0.0984355,0.802694,0.810262,approved,t1.6
+hc_leaf,forest,all,38,plantvillage,4421,16,0.882606,0.88586,0.0263158,0.242253,,,approved,t1.6
+hc_leaf,forest,all,38,plantdoc,1534,16,0.0847458,0.0739104,0.0263158,0.0984355,0.79786,0.811949,approved,t1.6
+hc_leaf,linear_svm,shared,16,plantvillage,4421,16,0.933725,0.928227,0.0625,0.242253,,,approved,t1.6
+hc_leaf,linear_svm,shared,16,plantdoc,1534,16,0.166884,0.138039,0.0625,0.0984355,0.766841,0.790188,approved,t1.6
+hc_leaf,linear_svm,all,38,plantvillage,4421,16,0.895046,0.898362,0.0263158,0.242253,,,approved,t1.6
+hc_leaf,linear_svm,all,38,plantdoc,1534,16,0.0912647,0.0867005,0.0263158,0.0984355,0.803782,0.811662,approved,t1.6
+vgg16_color,forest,shared,16,plantvillage,4421,16,0.905451,0.888468,0.0625,0.242253,,,approved,t1.6
+vgg16_color,forest,shared,16,plantdoc,1534,16,0.166884,0.102752,0.0625,0.0984355,0.738567,0.785716,approved,t1.6
+vgg16_color,forest,all,38,plantvillage,4421,16,0.848903,0.833209,0.0263158,0.242253,,,approved,t1.6
+vgg16_color,forest,all,38,plantdoc,1534,16,0.146675,0.122637,0.0263158,0.0984355,0.702228,0.710572,approved,t1.6
+vgg16_color,linear_svm,shared,16,plantvillage,4421,16,0.940511,0.928722,0.0625,0.242253,,,approved,t1.6
+vgg16_color,linear_svm,shared,16,plantdoc,1534,16,0.216428,0.193293,0.0625,0.0984355,0.724084,0.735429,approved,t1.6
+vgg16_color,linear_svm,all,38,plantvillage,4421,16,0.915178,0.91948,0.0263158,0.242253,,,approved,t1.6
+vgg16_color,linear_svm,all,38,plantdoc,1534,16,0.162321,0.165528,0.0263158,0.0984355,0.752857,0.753952,approved,t1.6
