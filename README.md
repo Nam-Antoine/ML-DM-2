@@ -1,9 +1,9 @@
-# Data Mining on Leaf Images for Plant Disease Detection
+# Analysis of Plant Diseases in Leaf Images Using Data Mining Techniques
 
 **Course:** Data Mining and Machine Learning II (USTH) · **Topic:** #1 *Image classification*, applied to plant disease detection
 **Team:** Antoine, Greg, Minh, Igor, Joseph, Nam ([Team and roles](#4-team-and-roles)) · **Deliverables:** report (≥ 6 pages) + 10-minute presentation (+ 5 min Q&A, all members present) on **Monday 28 December 2026**
 
-> **How can data mining techniques reveal which visual patterns in leaf images characterise plant diseases, and how much of the accuracy reported comes from real symptoms rather than from dataset artefacts?**
+**Final files:** [report (PDF)](report/report.pdf) · [slides (PowerPoint)](slides/V3.pptx), with the text to say in the notes
 
 > **Focus.** This is a **Data Mining** project built on the course lectures DM1 to DM5 ([§3.2](#32-mapping-to-the-course)). The classifiers in WP5 are only a measuring tool: they tell us how much disease information our features carry and how much of the accuracy comes from bias. They are not the goal. We train or fine-tune **no** deep network. A pretrained VGG16 is used only as a fixed feature extractor, as in the course.
 
@@ -325,7 +325,7 @@ Each task is owned by its WP owner. Tick the box when the **Done when** conditio
   - Build the template (12 slides, [§10](#10-presentation-plan)) and collect each member's slides.
   - Keep the style consistent, using the figures from `figures/`.
   - Time the talk to 10 minutes and run the rehearsals in the timeline (Phase 5).
-  *Output:* `slides/presentation.pdf`.
+  *Output:* `slides/V3.pptx`.
 - [ ] **T2.9 Section brief** `docs/sections/02_eda.md`.
 
 ### WP3: Preprocessing and feature engineering (owner Minh) · Phases 1–3
@@ -711,7 +711,7 @@ The rows from k-means to Apriori were measured on an Intel Core i7-1185G7 (`resu
 │   ├── qa_prep.md             # everyone
 │   └── sections/              # one brief per WP, input for the report
 ├── report/                    # report source + final PDF
-└── slides/                    # final slides PDF
+└── slides/                    # final slides (V3.pptx, text to say in the notes)
 ```
 
 ### 8.2 Environment
@@ -783,25 +783,25 @@ The report must be **at least 6 pages, with no source code**. The target is abou
 
 ## 10. Presentation plan
 
-10 minutes of presentation and 5 minutes of Q&A on **Monday 28 December 2026**. **All 6 members present.** Greg owns the deck. Rehearsals are on 26 and 27 December ([§6](#6-timeline-and-milestones)).
+10 minutes of presentation and 5 minutes of Q&A on **Monday 28 December 2026**. **All 6 members present.** Greg owns the deck, [`slides/V3.pptx`](slides/V3.pptx). The text to say is in the notes of each slide. The times are for 120 words per minute, without the changes of speaker. Rehearsals are on 26 and 27 December ([§6](#6-timeline-and-milestones)).
 
 | # | Slide | Speaker | Time |
 |---|---|---|---|
-| 1 | Title, team, problem statement | Nam | 0:20 |
-| 2 | Motivation: the "99 % accuracy" problem, research questions, course methods used | Nam | 1:10 |
-| 3 | Data and KDD pipeline | Antoine | 0:50 |
-| 4 | Data cleaning: duplicates, near-duplicate groups, label noise | Antoine | 0:50 |
-| 5 | Statistics and PCA: imbalance, correlations, eigenleaves | Greg | 1:00 |
-| 6 | Lab vs field shift | Greg | 0:40 |
-| 7 | From image to vector: segmentation by k-means, features, VGG16, cost | Minh | 1:00 |
-| 8 | Feature selection (filters, wrappers, embedded) and clusters: crop or disease? | Igor | 1:00 |
-| 9 | SOM disease map, similarity tree and association rules vs real symptoms | Igor | 0:50 |
-| 10 | Classifiers and ensembles vs benchmarks, ROC, complexity | Joseph | 1:00 |
-| 11 | Leakage and bias: how much accuracy is "fake"? Lab → field drop | Joseph + Minh | 0:50 |
-| 12 | Conclusions and perspectives | Nam | 0:20 |
-| | **Total** | | **9:50** |
+| 1 | Analysis of plant diseases in leaf images using data mining techniques | Nam | 0:15 |
+| 2 | The 99 % score only holds in the lab | Nam | 0:50 |
+| 3 | The same disease in our two datasets | Antoine | 0:40 |
+| 4 | 72 % of the images have a near-duplicate | Antoine | 0:45 |
+| 5 | 22 components keep 90 % of the variance of our 123 features | Greg | 0:40 |
+| 6 | Lab and field photos are almost perfectly separable | Greg | 0:35 |
+| 7 | Each leaf becomes 123 numbers that a person can read | Minh | 0:45 |
+| 8 | 20 well-chosen features do better than all 123 | Igor | 0:45 |
+| 9 | Rules match the real symptoms for 8 of 15 diseases | Igor | 0:40 |
+| 10 | A Gaussian SVM reaches 0.951 macro-F1 without training a deep network | Joseph | 0:50 |
+| 11 | The background gives away the class and accuracy drops to 22 % in the field | Joseph | 0:45 |
+| 12 | A high score on PlantVillage is not yet a diagnosis in the field | Nam | 0:30 |
+| | **Total** | | **8:00** |
 
-**Backup slides** (not presented, used in Q&A): the course-mapping table, the full feature dictionary, all classifier scores, the selection curves and the cleaning rules.
+**Backup slides** (13 to 17, not presented, used in Q&A): the lectures used, the score of each feature family, the prediction times, the selection curves, and the cleaning rules with the odd images.
 **Q&A preparation:** each member adds 3 likely questions and their answers to `docs/qa_prep.md` by Fri 25 Dec. Topics include: why macro-F1? why not fine-tune a CNN? why VGG16? how was the label noise checked? is PV-Sub representative? why do the clusters follow crops (or diseases)?
 
 ---
