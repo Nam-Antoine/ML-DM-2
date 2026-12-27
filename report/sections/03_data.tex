@@ -40,7 +40,8 @@ PlantDoc & \res{2{,}578}{results/wp1\_plantdoc\_integrity.csv} & Field test set 
 Each image has only two items of information: its pixels and its class label. The class label is the
 name of the folder, for example \cls{Tomato___Early_blight}. We get the crop, the disease and
 healthy/diseased from this label. We use three label levels: crop (14 values), class (38 values) and
-healthy or diseased (2 values). The labels are only targets or references for evaluation. They are
+healthy or diseased (2 values).
+The labels are only targets or references for evaluation. They are
 never input features. We change each image into vectors (\cref{sec:features}). Row $i$ of each feature
 file is image $i$ of the image index. We do not use the file name or the file path as a key.
 
@@ -53,7 +54,6 @@ because each class then has the same weight. The split keeps the same ratio in t
 
 \subsection{Train/test split}\label{sec:split}
 We make our own 80/20 split from the images, stratified by class. We keep each group of
-near-duplicate images on one side of the split (\cref{sec:cleaning}). This decreases the number of similar
-images that are in the training set and in the test set, but it does not remove all of them
-(\cref{sec:limitations}). The training set has \res{43{,}423}{data/split.csv} images and the test set has
+near-duplicate images on one side of the split (\cref{sec:cleaning}). Thus, the training set and the test set
+have fewer similar images in common. But some similar images remain (\cref{sec:limitations}). The training set has \res{43{,}423}{data/split.csv} images and the test set has
 \res{10{,}856}{data/split.csv} images.

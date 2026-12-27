@@ -20,22 +20,28 @@ Thus, we make the near-duplicate groups with clusters of VGG16 vectors (\cref{se
 
 \subsection{Comparison of methods}\label{sec:comparison}
 On the leaf-only features, the Gaussian SVM is the best model on the test split (\res{0.951}{results/wp5\_classifiers.csv}). The linear SVM gets
-\res{0.918}{results/wp5\_classifiers.csv}, and its prediction is very quick (\cref{tab:complexity}). The ensembles of trees are lower (\res{0.887}{results/wp5\_classifiers.csv} for
-the random forest), but they need no scaler. VGG16 with a linear SVM gets \res{0.921}{results/wp5\_ablation.csv}. This is almost the same
+\res{0.918}{results/wp5\_classifiers.csv}, and its prediction is very quick (\cref{tab:complexity}). The ensembles of trees get lower scores (\res{0.887}{results/wp5\_classifiers.csv} for
+the random forest), but they need no scaler.
+
+VGG16 with a linear SVM gets \res{0.921}{results/wp5\_ablation.csv}. This is almost the same
 as our 123 features with the same classifier. Thus, for this problem, features that a person can understand are as
 good as the 512 features of the network. The two sets together give the best result (\res{0.977}{results/wp5\_ablation.csv}). Thus, they
 contain different information.
-\placeholderfig{fig55_confusion.png}{Confusion matrix of the linear SVM on the leaf-only features. Each row is normalised by the
+\placeholderfig{fig55_confusion.png}{Confusion matrix of the linear SVM on the leaf-only features. For each row, we divide by the
 number of test images of the class.}{fig:confusion}
 
 \subsection{Comparison with published benchmarks}\label{sec:benchmarks}
 \Cref{tab:benchmark} compares our results with published results. The protocols are different. \citet{mohanty2016} keep
 the photographs of the same leaf on one side of the split, when they know the leaf. We do not use this information: our groups
 come only from the images. The split has an effect on the scores: a random split adds 0.02 to 0.03 to our macro-F1
-(\cref{sec:leakage-bias}). On the tomato images, our linear SVM on handcrafted
-features gets an accuracy of \res{92.2\,\%}{results/wp5\_benchmark.csv}, against 91.0\,\% for the SVM on color and GLCM of \citet{tan2021}. But our scores are lower
-than the scores of the deep networks. This is normal, because we do not train a network
-on the images. Our objective is to explain where the accuracy comes from, and what it costs. The result with 8 background
+(\cref{sec:leakage-bias}).
+
+On the tomato images, our linear SVM on handcrafted
+features gets an accuracy of \res{92.2\,\%}{results/wp5\_benchmark.csv}. The SVM on color and GLCM of \citet{tan2021} gets 91.0\,\%. But our scores are lower
+than the scores of the deep networks. Our best macro-F1 is \res{0.977}{results/wp5\_ablation.csv}, against 0.9934 in \citet{mohanty2016}. This is normal, because we do not train a network
+on the images.
+
+Our objective is to explain where the accuracy comes from, and what it costs. The result with 8 background
 pixels is almost the same as in \citet{noyan2022}. Thus, we find the same bias with a different split and a different protocol.
 \input{tables/benchmark}
 
@@ -43,17 +49,24 @@ pixels is almost the same as in \citet{noyan2022}. Thus, we find the same bias w
 We train on the 16 approved classes (\cref{sec:cleaning}) of PlantVillage, and we test on \res{1{,}534}{results/wp3\_lab\_to\_field.csv} PlantDoc images. We use no
 PlantDoc image for training. The scores decrease strongly (\cref{fig:lab-field}). The best of the four models in the field is a linear SVM on
 VGG16: its accuracy decreases from \res{94.1\,\%}{results/wp3\_lab\_to\_field.csv} to \res{21.6\,\%}{results/wp3\_lab\_to\_field.csv}. With the handcrafted
-features, a linear SVM decreases from \res{93.4\,\%}{results/wp3\_lab\_to\_field.csv} to \res{16.7\,\%}{results/wp3\_lab\_to\_field.csv}.
-The chance level is \res{6.25\,\%}{results/wp3\_lab\_to\_field.csv}. When we train VGG16 with a linear SVM on the 38 classes, the accuracy in the field is
-\res{16.2\,\%}{results/wp3\_lab\_to\_field.csv}, against about 31\,\% in \citet{mohanty2016} on other internet images. The accuracy
-decreases more with the handcrafted features than with VGG16. A probable cause is the leaf mask: it is made for one leaf on a uniform
+features, the accuracy of a linear SVM decreases from \res{93.4\,\%}{results/wp3\_lab\_to\_field.csv} to \res{16.7\,\%}{results/wp3\_lab\_to\_field.csv}.
+The chance level is \res{6.25\,\%}{results/wp3\_lab\_to\_field.csv}.
+
+We also train a linear SVM on VGG16 with the 38 classes. Its accuracy in the field is
+\res{16.2\,\%}{results/wp3\_lab\_to\_field.csv}, against approximately 31\,\% in \citet{mohanty2016} on other internet images. The accuracy
+decreases more with the handcrafted features than with VGG16. A probable cause is the leaf mask: we designed it for one leaf on a uniform
 background, and field images often show many leaves.
+
+The best models of the laboratory are not the best models in the field. On the same 16 classes, the Gaussian SVM on the 123 features gets
+\res{96.5\,\%}{results/wp5\_checks.csv} in the laboratory and \res{13.7\,\%}{results/wp5\_checks.csv} in the field. With the VGG16 features, it gets \res{98.5\,\%}{results/wp5\_checks.csv} and
+\res{16.2\,\%}{results/wp5\_checks.csv}. Thus, a higher score in the laboratory does not always give a higher score in the field.
 
 The field images are outside the data that the models learned. A linear SVM can tell PlantVillage images from
 PlantDoc images with an AUC of \res{0.999}{results/wp2\_domain\_classifier.csv} on the handcrafted features. For each family,
 the AUC is: texture \res{0.993}{results/wp2\_domain\_classifier.csv}, color \res{0.949}{results/wp2\_domain\_classifier.csv},
 shape \res{0.912}{results/wp2\_domain\_classifier.csv} and lesion \res{0.777}{results/wp2\_domain\_classifier.csv}. The LBP texture
-features change most (\cref{fig:shift}). The size of the field images does not cause this change: it occurs in each quarter
+features change most (\cref{fig:shift}).
+The size of the field images does not cause this change: it occurs in each quarter
 of the image sizes (\texttt{results/wp2\_shift\_by\_size.csv}). This test shows that the two datasets are different. It does not
 show why: the camera, the compression, the background and the symptoms all change together.
 \placeholderfig[0.8\linewidth]{fig28_shift.png}{Change of each feature from PlantVillage to PlantDoc (KS statistic). The texture features change most.}{fig:shift}
@@ -63,17 +76,21 @@ of each class for the best field model.}{fig:lab-field}
 \subsection{Error analysis}\label{sec:errors}
 \Cref{tab:errors} gives the main sources of error and bias, and how the project controls them.
 The linear SVM makes \res{730}{results/wp5\_errors.csv} errors on the 10{,}856 test images (\cref{fig:confusion}). Tomato images
-are \res{57.8\,\%}{results/wp5\_errors.csv} of these errors. The model confuses gray leaf spot of corn with northern leaf blight
-(\res{12.6\,\%}{results/wp5\_confused\_pairs.csv} of the images of the class), and tomato early blight with target spot (\res{10.0\,\%}{results/wp5\_confused\_pairs.csv}).
+are \res{57.8\,\%}{results/wp5\_errors.csv} of these errors.
+
+The model confuses gray leaf spot of corn with northern leaf blight
+(\res{12.6\,\%}{results/wp5\_confused\_pairs.csv} of the images of the class). It also confuses tomato early blight with target spot (\res{10.0\,\%}{results/wp5\_confused\_pairs.csv}).
 These diseases make similar brown spots, and our features do not describe the form of a spot. The model also confuses
 late blight of potato with late blight of tomato (\res{8.5\,\%}{results/wp5\_confused\_pairs.csv}): it is the same disease on two crops. Only
 \res{14.8\,\%}{results/wp5\_errors.csv} of the errors confuse a healthy leaf with a diseased leaf.
-The similarity tree (\cref{sec:clustering}) explains the first error: gray leaf spot and northern leaf blight of corn are
-the nearest of the 703 pairs of classes (cosine distance \res{0.06}{results/wp4\_similarity\_vs\_confusion.csv}). It does not explain the second:
-early blight and target spot of tomato are far from each other (\res{1.01}{results/wp4\_similarity\_vs\_confusion.csv}, more than for half of the pairs).
+
+The similarity tree (\cref{sec:clustering}) explains the first error. Gray leaf spot and northern leaf blight of corn are
+the nearest of the 703 pairs of classes (cosine distance \res{0.06}{results/wp4\_similarity\_vs\_confusion.csv}). It does not explain the second error.
+Early blight and target spot of tomato are far from each other (\res{1.01}{results/wp4\_similarity\_vs\_confusion.csv}). This distance is larger than for half of the pairs.
+
 The detectors of \cref{sec:anomalies} find images that are difficult for the model. The linear SVM makes an error on \res{37.4\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the test images
-with a kNN label disagreement, on \res{27.0\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the DBSCAN noise points, and on \res{5.3\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the images without a flag.
-The three detectors contain \res{26.3\,\%}{results/wp1\_outliers\_vs\_errors.csv} of all the errors. But the review found few wrong labels. Thus, these errors come from
+with a kNN label disagreement, and on \res{27.0\,\%}{results/wp1\_outliers\_vs\_errors.csv} of the DBSCAN noise points. For the images without a flag, this share is \res{5.3\,\%}{results/wp1\_outliers\_vs\_errors.csv}.
+The images of the three detectors contain \res{26.3\,\%}{results/wp1\_outliers\_vs\_errors.csv} of all the errors. But the review found few wrong labels. Thus, these errors come from
 unusual images more than from wrong labels.
 
 \begin{table}[t]\centering\small
@@ -97,9 +114,12 @@ We fit nothing on the test images: not the scalers, the PCA, the feature selecti
 bins or the rules. We select all models with grouped 5-fold cross-validation on the training split.
 But the feature rankings and the cross-validation of \cref{sec:selection} use the same training images.
 Thus, those curves are a little optimistic. We compare the feature sets again on the test split.
+
 \Cref{fig:overfitting} shows overfitting on two models. A decision tree with no depth limit gets an accuracy of
 \res{1.000}{results/wp5\_tree\_depth.csv} on the training folds, but only \res{0.739}{results/wp5\_tree\_depth.csv} on the
-validation folds. Above depth 20, the validation accuracy does not increase much. A random forest decreases this
+validation folds. Above depth 20, the validation accuracy does not increase much.
+
+A random forest decreases this
 problem: one tree has an error of \res{29.2\,\%}{results/wp5\_ensemble\_theory.csv}, and 300 trees have
 \res{8.6\,\%}{results/wp5\_ensemble\_theory.csv}. The binomial formula of the course gives an error near 0 for 300 independent
 trees. Thus, our trees are not independent: they make many errors on the same images (DM5).

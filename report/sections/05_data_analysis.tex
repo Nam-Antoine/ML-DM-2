@@ -15,19 +15,22 @@ evaluate the results, or as the conclusion of a rule.
 seven descriptors: mean hue, mean a*, yellow ratio, brown ratio, lesion ratio, GLCM contrast and LBP entropy.
 The data is not normal. Thus, we use the Mann--Whitney U test, the Holm correction for many tests, and
 Cliff's $\delta$ for the size of the effect. Photos of one leaf are not independent. Thus, we use one
-random image from each near-duplicate group. After the Holm correction, \res{160}{results/wp2\_tests.csv}
+random image from each near-duplicate group.
+After the Holm correction, \res{160}{results/wp2\_tests.csv}
 of \res{168}{results/wp2\_tests.csv} comparisons are significant, and \res{119}{results/wp2\_tests.csv} have a
 large effect. With this number of images, almost every test is significant. Thus, we read the effect sizes.
 The best descriptors are the lesion ratio and the brown ratio (median $|\delta|=$ \res{0.86}{results/wp2\_tests.csv}
 for both), then the mean a* (\res{0.73}{results/wp2\_tests.csv}). Diseased leaves are less green and have more brown pixels.
 
 \textbf{Background.} The background is not neutral. We test the brightness of a 10-pixel frame at the
-edge of each image with the Kruskal--Wallis test. The class explains a large part of the variance:
+edge of each image with the Kruskal--Wallis test. The class explains a large part of the variance (\cref{fig:background}):
 $\varepsilon^2=$ \res{0.51}{results/wp2\_background\_tests.csv} over the 38 classes, and
-\res{0.23}{results/wp2\_background\_tests.csv} inside tomato. For example, the background of
+\res{0.23}{results/wp2\_background\_tests.csv} inside tomato.
+For example, the background of
 \cls{Corn_(maize)___Common_rust_} is almost black (mean brightness \res{26}{results/wp2\_pixel\_stats.csv}).
-For each other class, the mean brightness is \res{124}{results/wp2\_pixel\_stats.csv} or more
-(\cref{fig:background}). Thus, a model can find this class without the leaf.
+For each other class, the mean brightness is \res{124}{results/wp2\_pixel\_stats.csv} or more.
+These values are for the pixels outside the leaf mask. In \cref{fig:background}, the frame of common rust is brighter, because
+the leaves of this class touch the edge of the image. Thus, a model can find this class without the leaf.
 \placeholderfig[0.8\linewidth]{fig27_background.png}{Brightness of the image frame for each class. The background changes with the class.}{fig:background}
 
 \subsection{Feature analysis and PCA}\label{sec:pca}
@@ -77,7 +80,10 @@ best family, because the five scores do not agree (\cref{fig:importance}a). The 
 
 \textbf{Number of features.} We train kNN on \PVsub{} and we measure the accuracy on the test split. With 20 features,
 each wrapper gets \res{0.83}{results/wp4\_selection\_curves.csv}. This is better than all 123 features
-(\res{0.80}{results/wp4\_selection\_curves.csv}). The L1 SVM gets \res{0.79}{results/wp4\_selection\_curves.csv} with 20 features and
+(\res{0.80}{results/wp4\_selection\_curves.csv}). Cross-validation on the training images gives the same order: \res{0.81}{results/wp4\_selection\_curves.csv} and
+\res{0.82}{results/wp4\_selection\_curves.csv} for the two wrappers, against \res{0.79}{results/wp4\_selection\_curves.csv} for all features.
+
+The L1 SVM gets \res{0.79}{results/wp4\_selection\_curves.csv} with 20 features and
 \res{0.83}{results/wp4\_selection\_curves.csv} with 50. The filters are weak: with 20 features, the Laplacian score gets
 \res{0.51}{results/wp4\_selection\_curves.csv} and the variance \res{0.50}{results/wp4\_selection\_curves.csv}. The filters do not use the
 class. Thus, they also keep features that do not separate the diseases.
@@ -101,20 +107,43 @@ healthy/diseased.
 classes. With the leaf-only handcrafted features, NMI is \res{0.35}{results/wp4\_clustering\_metrics.csv} with
 the crop and \res{0.37}{results/wp4\_clustering\_metrics.csv} with the disease. With VGG16, NMI is
 \res{0.59}{results/wp4\_clustering\_metrics.csv} with the crop and \res{0.53}{results/wp4\_clustering\_metrics.csv}
-with the disease. The order is the same for each $K$ from 2 to 60. Thus, VGG16 makes groups by crop first. The
+with the disease. The order is the same for each $K$ from 2 to 60.
+
+Thus, VGG16 makes groups by crop first. The
 handcrafted features are a little nearer to the disease. The difference is small, because 15 of the 20 diseases
 occur on one crop only.
 
+\begin{table}[t]\centering\small
+\caption{Validation of the k-means clusters with $K=38$. A low Davies--Bouldin (DB) value and a high Dunn value show clusters that are
+well separated. For the other metrics, a high value shows that the clusters agree with the label.}\label{tab:clustering}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Crop} & \multicolumn{3}{c}{Disease} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Features & DB & Dunn & NMI & Rand & Jaccard & NMI & Rand & Jaccard \\
+\midrule
+Handcrafted (leaf only) & \res{1.83}{results/wp4\_clustering\_metrics.csv} & \res{0.18}{results/wp4\_clustering\_metrics.csv} & \res{0.35}{results/wp4\_clustering\_metrics.csv} & \res{0.87}{results/wp4\_clustering\_metrics.csv} & \res{0.08}{results/wp4\_clustering\_metrics.csv} & \res{0.37}{results/wp4\_clustering\_metrics.csv} & \res{0.87}{results/wp4\_clustering\_metrics.csv} & \res{0.07}{results/wp4\_clustering\_metrics.csv} \\
+VGG16 & \res{2.41}{results/wp4\_clustering\_metrics.csv} & \res{0.17}{results/wp4\_clustering\_metrics.csv} & \res{0.59}{results/wp4\_clustering\_metrics.csv} & \res{0.89}{results/wp4\_clustering\_metrics.csv} & \res{0.15}{results/wp4\_clustering\_metrics.csv} & \res{0.53}{results/wp4\_clustering\_metrics.csv} & \res{0.88}{results/wp4\_clustering\_metrics.csv} & \res{0.11}{results/wp4\_clustering\_metrics.csv} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Quality of the clusters.} \Cref{tab:clustering} gives all the validation values for $K=38$. The Dunn values are low. Thus,
+the clusters are not well separated. The Rand values are high, because most pairs of images are in two different clusters and have two
+different labels. The Jaccard metric does not count these pairs, and its values are low.
+
 \textbf{No clean groups.} On the leaf-only features, DBSCAN finds one dense cluster and
 \res{2\,\%}{results/wp4\_clustering\_metrics.csv} of noise. Thus, no empty zone separates the classes. On the SOM
-(\cref{fig:som}), healthy and diseased leaves are in different zones, and each crop makes several islands. Inside a crop,
+(\cref{fig:som}), healthy and diseased leaves are in different zones, and each crop makes several islands.
+
+Inside a crop,
 k-means separates most healthy leaves, but it does not separate all the diseases. NMI with the disease is
 \res{0.35}{results/wp4\_within\_crop.csv} for tomato, \res{0.39}{results/wp4\_within\_crop.csv} for apple and corn, and
 \res{0.61}{results/wp4\_within\_crop.csv} for grape. For example, almost all images of black rot and esca of grape are in
 the same cluster.
 
 \textbf{Similarity tree.} We make a tree of the 38 classes from the cosine distance between the class centers. Then we
-compare this distance with the rate of confusion of the linear SVM (\cref{sec:errors}). Near classes are confused more
+compare this distance with the rate of confusion of the linear SVM (\cref{sec:errors}). The SVM confuses near classes more
 often, but the relation is weak: the Spearman correlation is
 \res{$-0.19$}{results/wp4\_similarity\_spearman.csv} (permutation test, $p=$ \res{0.001}{results/wp4\_similarity\_spearman.csv}).
 
@@ -135,14 +164,19 @@ these diseases. The rules are stable: their mean confidence is \res{0.91}{result
 training split and \res{0.86}{results/wp4\_rules\_test.csv} on the test split.
 
 The rules agree with the known symptoms for \res{8}{results/wp4\_rules\_vs\_symptoms.csv} of the 15 diseases.
-For example, ``high yellow ratio, low lesion ratio, low LBP entropy $\Rightarrow$ tomato yellow leaf curl virus'' has a
-confidence of \res{1.00}{results/wp4\_rules\_test.csv} on the test split, and yellow leaves are the known symptom. For the other
+One rule is ``high yellow ratio, low lesion ratio, low LBP entropy $\Rightarrow$ tomato yellow leaf curl virus''. Its
+confidence is \res{1.00}{results/wp4\_rules\_test.csv} on the test split, and yellow leaves are the known symptom.
+
+For the other
 7 diseases, the rules do not show an expected symptom, but their confidence can be high. For example, the rules of potato
 late blight use a low circularity, not brown spots (confidence \res{1.00}{results/wp4\_rules\_test.csv}). One cause is the leaf
 mask: it leaves out the dark lesions at the edge of the leaf, and the outline becomes irregular (\cref{fig:lesions}). Thus, a rule
-can find a disease by an indirect sign. Nine diseases have no rule. Six of them are tomato diseases: no combination of 3 descriptors
+can find a disease by an indirect sign.
+
+Nine diseases have no rule. Six of them are tomato diseases: no combination of 3 descriptors
 separates them from the other tomato classes. Two others are more than two thirds of the images of their crop. Thus,
-their lift cannot be 1.5.
+their lift cannot be 1.5. The last one is gray leaf spot of corn. It looks like northern leaf blight, and the linear SVM also
+confuses these two diseases (\cref{sec:errors}).
 
 \subsection{Anomalies and label noise}\label{sec:anomalies}
 We look for the images that do not agree with their class. We use three detectors on the clean images (DM1, DM3, DM4):
@@ -155,8 +189,8 @@ We look for the images that do not agree with their class. We use three detector
 Together, they find \res{3{,}285}{results/wp1\_outliers.csv} images (6.1\,\%), but only \res{41}{results/wp1\_outlier\_detectors.csv} images are in the three lists.
 
 We then look at two samples: the 100 first candidates (two or three detectors), and 200 random images. In the
-candidates, \res{2}{results/wp1\_label\_noise.csv} images probably have a wrong label, and \res{4}{results/wp1\_label\_noise.csv} images do not show a single leaf: a tomato fruit, grass, a pepper
-plant and an empty background (\cref{fig:outliers}). \res{13}{results/wp1\_label\_noise.csv} images have bad light or blur, and \res{64}{results/wp1\_label\_noise.csv} show a rare or weak
+candidates, \res{2}{results/wp1\_label\_noise.csv} images probably have a wrong label. Another \res{4}{results/wp1\_label\_noise.csv} images do not show a single leaf: a tomato fruit, grass, a pepper
+plant and an empty background (\cref{fig:outliers}). Another \res{13}{results/wp1\_label\_noise.csv} images have bad light or blur, and \res{64}{results/wp1\_label\_noise.csv} show a rare or weak
 symptom. The other \res{17}{results/wp1\_label\_noise.csv} have no visible problem. Thus, the detectors find unusual images more than wrong labels.
 
 The candidates are not a random sample. Only the random images can give the label-noise rate of the dataset. We found

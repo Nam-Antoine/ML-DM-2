@@ -26,8 +26,8 @@ stage (\cref{fig:kdd}). \Cref{tab:course-mapping} gives the course methods that 
   \node[wp, below=1pt of s1] {WP1};
   \node[wp, below=1pt of s2] {WP1, WP3};
   \node[wp, below=1pt of s3] {WP3};
-  \node[wp, below=1pt of s4] {WP2, WP4, T1.8};
-  \node[wp, below=1pt of s5] {WP5, T3.9};
+  \node[wp, below=1pt of s4] {WP1, WP2, WP4};
+  \node[wp, below=1pt of s5] {WP3, WP5};
   \node[wp, below=1pt of s6] {WP6};
 \end{tikzpicture}
 \caption{The KDD process of this project, from raw images to knowledge, with the work package that is
@@ -45,31 +45,39 @@ Each color image has a grayscale and a segmented version. Four segmented images 
 \res{21}{results/wp1\_duplicates.csv} pairs, and both images of each pair have the same class.
 Perceptual hashes (pHash and dHash, 64 bits) find near-copies. Two images are a candidate pair when
 the Hamming distance between their hashes is at most 8. With this threshold, we find
-\res{67{,}253}{results/wp1\_duplicates.csv} candidate pairs. But \res{31{,}241}{results/wp1\_duplicates.csv}
+\res{67{,}253}{results/wp1\_duplicates.csv} candidate pairs.
+But \res{31{,}241}{results/wp1\_duplicates.csv}
 of these pairs (46\,\%) have two different classes. These pairs cannot show the same leaf. A probable
 cause is the uniform background, which is similar in all images. Also, a hash changes when the leaf turns or moves
 between two photographs. Thus, we use the hashes only to examine the data, and not to make the groups of the split.
 \Cref{fig:duplicates} shows examples.
 
-\placeholderfig{fig11_duplicates.png}{Examples of candidate pairs from perceptual hashing.}{fig:duplicates}
+\placeholderfig[0.3\linewidth]{fig11_duplicates.png}{Examples of candidate pairs from perceptual hashing.}{fig:duplicates}
 
 \textbf{Near-duplicate groups.} We make the groups with clusters of VGG16 vectors. First, we scale each
 vector to length 1. Then we apply PCA (128 components) and scale each component to unit variance. In each
 class, we use hierarchical clustering (average linkage, cosine distance, DM3). We cut the tree at the distance
-\res{0.50}{results/wp1\_dup\_groups.csv}. A team member examined
+\res{0.50}{results/wp1\_dup\_groups.csv}.
+
+A team member examined
 \res{50}{results/wp1\_group\_review.csv} pairs of images to select this distance. Up to this distance,
-\res{17}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf. Above it, only
-\res{3}{results/wp1\_group\_review.csv} of 25 pairs do. We make the groups
-before the split, thus this PCA uses all clean images. No classifier uses it. The groups with two images or
+\res{17}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf. Above this distance, only
+\res{3}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf.
+
+We make the groups
+before the split. Thus, this PCA uses all clean images. No classifier uses it. The groups with two images or
 more contain \res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images (\cref{fig:groups}).
 
-\placeholderfig{fig12_dup_groups.png}{Size of the near-duplicate groups in each class.}{fig:groups}
+\placeholderfig[0.55\linewidth]{fig12_dup_groups.png}{Size of the near-duplicate groups in each class.}{fig:groups}
 
 \textbf{Image quality.} For each image, we calculate five values: brightness, RMS contrast, sharpness
 (variance of the Laplacian), mean saturation and the share of leaf pixels. An image is an outlier if
 one value is below the 1st percentile or above the 99th percentile. There are
-\res{4{,}283}{results/wp1\_quality.csv} outliers (7.9\,\% of the images). We select
-\res{30}{results/wp1\_quality\_review.csv} outliers for a manual review (\cref{fig:quality}).
+\res{4{,}283}{results/wp1\_quality.csv} outliers (7.9\,\% of the images, \cref{fig:quality}). We select
+\res{30}{results/wp1\_quality\_review.csv} outliers for a manual review. All 30 images show one leaf, and we can use
+them. Of these images, \res{13}{results/wp1\_quality\_review.csv} are normal and \res{7}{results/wp1\_quality\_review.csv} have a black background.
+The others have blur (\res{4}{results/wp1\_quality\_review.csv}), bad light (\res{3}{results/wp1\_quality\_review.csv}) or a small leaf
+(\res{3}{results/wp1\_quality\_review.csv}). Thus, we do not remove an image because of these five values.
 
 \placeholderfig{fig13_quality.png}{Distribution of the five image-quality values, with the 1st and 99th percentiles.}{fig:quality}
 
@@ -104,6 +112,7 @@ pairs of identical files are in two different classes, for example potato early 
 \subsection{Preprocessing and segmentation}\label{sec:preproc}
 \textbf{Color spaces.} We change each image from RGB to HSV, Lab and grayscale. CLAHE (clip limit 2.0,
 $8\times8$ tiles) increases the contrast of the L channel. A $3\times3$ median filter is optional.
+
 We compared a random forest on \PVsub{} with and without CLAHE (15 folds). The macro-F1 is
 \res{0.860}{results/wp3\_preprocessing\_ablation.csv} with CLAHE and \res{0.858}{results/wp3\_preprocessing\_ablation.csv}
 without CLAHE. The gain is very small, but it is positive. Thus, we keep CLAHE.
@@ -111,7 +120,8 @@ without CLAHE. The gain is very small, but it is positive. Thus, we keep CLAHE.
 \textbf{Leaf masks.} We use clustering for segmentation (DM3). k-means with $k=2$ divides the pixels
 into two groups by their a\textsuperscript{*} and b\textsuperscript{*} values. The leaf is the group with the higher mean Excess Green
 ($\mathrm{ExG}=2g-r-b$). k-means cuts the brown spots out of the leaf. Thus, we fill the holes in the
-mask. We use the same method on all images. We use the segmented PlantVillage images only to measure
+mask. We use the same method on all images.
+We use the segmented PlantVillage images only to measure
 the quality of our masks. On \res{500}{results/wp3\_segmentation\_summary.csv} random images, the mean Dice score is
 \res{0.965}{results/wp3\_segmentation\_summary.csv} and the mean IoU is \res{0.937}{results/wp3\_segmentation\_summary.csv}. A simple Otsu threshold on ExG gets a
 mean Dice of only \res{0.827}{results/wp3\_segmentation\_summary.csv} (\cref{fig:segmentation}). The mask fails most when a brown lesion touches
@@ -132,7 +142,8 @@ Right: images (top) and their lesion pixels in magenta (bottom). In the last ima
 \subsection{Feature engineering: from image to vector}\label{sec:features}
 We change each image into several vectors (\cref{tab:features}). The handcrafted vector has two
 variants. Variant A uses all pixels of the image. Variant B uses only the pixels in the leaf mask, and
-adds the shape and lesion features. Variant B has $61+40+13+9=123$ features.
+adds the shape and lesion features. Variant A has $61+40=101$ features. Variant B has $61+40+13+9=123$ features.
+
 We also calculate 36 background features from the border of the image: the RGB values of 8 border
 pixels (24 values), and the mean and standard deviation of RGB and HSV in a 10-pixel frame (12 values). We use them only for the bias test (\cref{sec:leakage-bias}). On one core, the 123 features of variant B
 need \res{146.9\,ms}{results/wp3\_timing.csv} per image (median of 1{,}000 images). The leaf mask is almost half of this time (\res{70.0\,ms}{results/wp3\_timing.csv}).

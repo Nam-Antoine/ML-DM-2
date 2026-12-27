@@ -68,6 +68,15 @@ RQ6 & Do the patterns from laboratory images also work on field images? & Predic
   \item Compare the classifiers of the course with published results. Include their complexity and running time.
 \end{itemize}
 
+\subsection{Main contributions}\label{sec:main-contrib}
+\begin{itemize}
+  \item A data-quality audit of PlantVillage from the images: integrity, duplicates, image quality (\cref{sec:cleaning}).
+  \item A dictionary of 123 leaf-only features that a person can interpret (\cref{sec:features}).
+  \item A list of known symptoms, written before mining, to check the rules without bias (\cref{sec:rules}).
+  \item A fixed protocol for the measurement of leakage, background bias and the laboratory-to-field change (\cref{sec:protocol}).
+  \item A comparison of the course classifiers with published results, with their complexity and running time (\cref{sec:benchmarks}).
+\end{itemize}
+
 \subsection{Scope and assumptions}\label{sec:scope}
 The project uses the steps of the course: data preparation, statistics and PCA, feature selection,
 clustering, association rules, anomaly detection and classification (kNN, Perceptron, SVM, decision

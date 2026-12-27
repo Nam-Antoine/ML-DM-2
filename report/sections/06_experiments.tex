@@ -6,7 +6,7 @@
 \section{Experimental protocol and classification}\label{sec:experiments}
 
 \subsection{Experimental protocol}\label{sec:protocol}
-We wrote the protocol before we started the experiments. All WP5 results obey it.
+We wrote the protocol before we started the experiments. All the results of this section obey it.
 
 \textbf{Data.} The inputs are the image pixels and the class label only. The feature sets are the
 leaf-only and full-image handcrafted features, HOG, the background features, raw $64\times64$ pixels and
@@ -40,14 +40,17 @@ tuning. Thus, each comparison changes only one factor.
 
 \Cref{tab:clf-results} gives the results. The linear SVM has the highest cross-validated macro-F1
 (\res{0.917}{results/wp5\_classifiers.csv}), and it gets \res{0.918}{results/wp5\_classifiers.csv} on the test split. The Gaussian SVM is second
-(\res{0.911}{results/wp5\_classifiers.csv}), but its cross-validation uses \PVsub{}, which has four times fewer images. After the fit on
-the full training split, the Gaussian SVM is the best model on the test split (\res{0.951}{results/wp5\_classifiers.csv}). We use these
+(\res{0.911}{results/wp5\_classifiers.csv}), but its cross-validation uses \PVsub{}, which has four times fewer images.
+
+On the full
+training split, the Gaussian SVM gets \res{0.942}{results/wp5\_checks.csv} in the same cross-validation. Thus, it becomes the best model in cross-validation. It is also the best model on the test
+split (\res{0.951}{results/wp5\_classifiers.csv}). We use these
 two models in the next experiments.
 
 One decision tree gets only \res{0.688}{results/wp5\_classifiers.csv}. Bagging increases this value to \res{0.864}{results/wp5\_classifiers.csv}, and
 the random forest to \res{0.887}{results/wp5\_classifiers.csv}: the random choice of features at each split makes the trees less similar.
 The vote of kNN, Gaussian SVM and forest gets \res{0.925}{results/wp5\_classifiers.csv}. This is less than the Gaussian SVM alone, because
-the two other members are weaker. For kNN, the Manhattan distance is the best of the four distances, and
+the two other members are weaker. For kNN, the Manhattan distance is the best of the four distances. With this distance,
 \res{80.3\,\%}{results/wp5\_classifiers.csv} of the 10 nearest training images have the correct class (precision@10).
 
 \begin{table}[t]\centering\small
@@ -96,7 +99,9 @@ Voting & DM5 & Majority vote of the best kNN, Gaussian SVM and random forest & S
 \textbf{Ablation.} We compare the feature families with the two best classifiers (\cref{fig:ablation}a). With the
 Gaussian SVM, color is the best handcrafted family (\res{0.879}{results/wp5\_ablation.csv}). HOG gets \res{0.735}{results/wp5\_ablation.csv}, texture
 \res{0.705}{results/wp5\_ablation.csv}, shape \res{0.371}{results/wp5\_ablation.csv} and lesion \res{0.312}{results/wp5\_ablation.csv}. The 123 features together get
-\res{0.951}{results/wp5\_ablation.csv}. Thus, the families complete each other. VGG16 with a linear SVM gets \res{0.921}{results/wp5\_ablation.csv}, against
+\res{0.951}{results/wp5\_ablation.csv}. Thus, the families complete each other.
+
+VGG16 with a linear SVM gets \res{0.921}{results/wp5\_ablation.csv}, against
 \res{0.918}{results/wp5\_ablation.csv} for the handcrafted features with the same classifier. The best result of the project comes from the
 handcrafted and VGG16 features together: \res{0.977}{results/wp5\_ablation.csv} with the Gaussian SVM. We did not test
 the Gaussian SVM on VGG16 alone.
@@ -104,29 +109,39 @@ The 50 features that the L1 penalty selects (\cref{sec:selection}) get \res{0.94
 the 123 features. The linear SVM loses more: \res{0.879}{results/wp5\_ablation.csv} against \res{0.918}{results/wp5\_ablation.csv}.
 
 The scaler has a strong effect (DM2, \cref{fig:ablation}b). Without a scaler, the Gaussian SVM gets only \res{0.131}{results/wp5\_ablation.csv} and
-kNN \res{0.437}{results/wp5\_ablation.csv}, because the features with large values (for example the leaf area in pixels) control the distances.
+kNN \res{0.437}{results/wp5\_ablation.csv}. The features with large values, for example the leaf area in pixels, then control the distances.
 The z-score is better than min-max for the three classifiers.
 \placeholderfig{fig51_ablation.png}{Test macro-F1 (a) for each feature set and (b) for each scaler.}{fig:ablation}
 
 \subsection{Healthy vs diseased: ROC analysis}\label{sec:roc}
 We also solve a problem with two classes: healthy or diseased. The positive class is ``diseased'',
 because a missed disease costs more than a false alarm. We plot the ROC curves of the 4 best
-classifiers. We select the threshold that gives a true positive rate of at least 0.95 on the training
-folds. Then we report the rates on the test split at this threshold. The best AUC is
-\res{0.9994}{results/wp5\_binary\_auc.csv}, with the Gaussian SVM. At its threshold, this model
+classifiers. The best AUC is \res{0.9994}{results/wp5\_binary\_auc.csv}, with the Gaussian SVM.
+
+We select the threshold that gives a true positive rate of at least 0.95 on the training
+folds. Then we report the rates on the test split at this threshold. The Gaussian SVM
 finds \res{95.2\,\%}{results/wp5\_binary\_auc.csv} of the diseased leaves, and it gives a false alarm for
 \res{0.2\,\%}{results/wp5\_binary\_auc.csv} of the healthy leaves. The linear SVM gives a false alarm for
-\res{3.9\,\%}{results/wp5\_binary\_auc.csv}. This problem is easier than it looks: almost half of the healthy images show
+\res{3.9\,\%}{results/wp5\_binary\_auc.csv}.
+
+A true positive rate of 0.95 is low for this problem, because the model misses 1 diseased leaf in 20. With a target of 0.99 on the training folds, the Gaussian SVM
+finds \res{99.1\,\%}{results/wp5\_checks.csv} of the diseased leaves. It gives a false alarm for only \res{0.7\,\%}{results/wp5\_checks.csv} of the healthy leaves. Thus, this
+second threshold is better.
+
+But the AUC is too optimistic. Almost half of the healthy images show
 blueberry, raspberry or soybean, and these crops have no diseased class. Thus, a model can use the crop, not the symptoms.
 \placeholderfig{fig53_roc.png}{ROC curves for healthy vs diseased, for the four best classifiers.}{fig:roc}
 
 \subsection{Leakage and bias experiments}\label{sec:leakage-bias}
 \textbf{Leakage.} We compare two 80/20 splits of all clean images: a random split image by image, and a
 split that keeps each near-duplicate group on one side. We use a random forest on the leaf-only features
-and kNN on VGG16, with five seeds (42 to 46). The difference in macro-F1 (random minus grouped) is
-\res{0.026}{results/wp5\_leakage.csv} (95\,\% CI 0.021 to 0.030) for the random forest, and \res{0.022}{results/wp5\_leakage.csv} (95\,\% CI 0.018 to 0.025) for kNN. A paired Student interval with 4 degrees of
-freedom gives the 95\,\% confidence interval (\cref{alg:leakage}). Thus, a random split makes the scores too high. The real
-effect is probably larger, because our groups do not find all the photographs of a leaf (\cref{sec:limitations}).
+and kNN on VGG16, with five seeds (42 to 46).
+The difference in macro-F1 (random minus grouped) is
+\res{0.026}{results/wp5\_leakage.csv} (95\,\% CI 0.021 to 0.030) for the random forest. For kNN, it is \res{0.022}{results/wp5\_leakage.csv} (95\,\% CI 0.018 to 0.025). A paired Student interval with 4 degrees of
+freedom gives the 95\,\% confidence interval (\cref{alg:leakage}). Thus, a random split makes the scores too high.
+
+We do not know the exact effect of the photographs of one leaf. Our groups do not find all these photographs (\cref{sec:limitations}). Thus, the
+real effect can be larger. But our groups also contain similar images of different leaves (\cref{sec:cleaning}). Thus, the real effect can also be smaller.
 
 \textbf{Background bias.} A random forest uses only background features: first the 8 border pixels, then these pixels and the
 10-pixel frame. With the 8 pixels, the accuracy is \res{50.3\,\%}{results/wp5\_bias.csv}, against 2.6\,\% for chance
@@ -135,12 +150,18 @@ pixels show almost no leaf: only \res{5.3\,\%}{results/wp3\_border\_share.csv} o
 \res{6.4\,\%}{results/wp3\_border\_share.csv} of the frame are leaf pixels. Thus, the background tells the
 class of many images. This is a property of the dataset, not of the disease.
 
-With the Gaussian SVM, the full-image features get \res{0.966}{results/wp5\_bias.csv} and the leaf-only features get
-\res{0.951}{results/wp5\_bias.csv}. Thus, the background gives this model a small advantage. The linear SVM has no advantage:
-\res{0.916}{results/wp5\_bias.csv} against \res{0.918}{results/wp5\_bias.csv}. The leaf alone contains most of the information. For VGG16, the color images give \res{0.921}{results/wp5\_bias.csv}, the grayscale images
+With the Gaussian SVM, the 101 full-image features get \res{0.966}{results/wp5\_bias.csv} and the 123 leaf-only features get
+\res{0.951}{results/wp5\_bias.csv}. With the linear SVM, the two scores are almost the same: \res{0.916}{results/wp5\_bias.csv} and \res{0.918}{results/wp5\_bias.csv}.
+But only the leaf-only vector has shape and lesion features. Thus, we also compare the same 101 color and texture features.
+
+On the leaf only, these 101 features get \res{0.933}{results/wp5\_checks.csv} with the Gaussian SVM and \res{0.889}{results/wp5\_checks.csv} with the linear SVM.
+Thus, the background adds approximately \res{0.03}{results/wp5\_checks.csv} to the macro-F1 of each model. The shape and lesion features hide this advantage in
+the first comparison. But the leaf alone contains most of the information.
+
+For VGG16, the color images give \res{0.921}{results/wp5\_bias.csv}, the grayscale images
 \res{0.860}{results/wp5\_bias.csv} and the segmented images \res{0.901}{results/wp5\_bias.csv}.
 \placeholderfig{fig52_bias.png}{(a) Accuracy of a random forest that sees only background pixels. (b) Macro-F1 with and without
-the background.}{fig:bias}
+the background. The handcrafted leaf-only features include the shape and lesion features.}{fig:bias}
 
 \subsection{Complexity and running time}\label{sec:complexity}
 \Cref{tab:complexity} gives the complexity of each method from the course and the measured times.
@@ -149,7 +170,7 @@ We measured one model at a time, and no other large program used the computer.
 The extraction of the features takes most of the time. The 123 features need \res{146.9\,ms}{results/wp3\_timing.csv} per image on one core. VGG16 needs
 \res{146.8\,ms}{results/wp3\_timing.csv} on 8 cores and \res{5.4\,ms}{results/wp3\_timing.csv} on the GPU. After the extraction, each classifier needs less than 5\,ms per image.
 
-The Perceptron and the three SVMs give the best compromises between macro-F1 and prediction time (\cref{fig:pareto}). The linear SVM has the longest
+The Perceptron and the three SVMs are the best models when we compare the macro-F1 and the prediction time together (\cref{fig:pareto}). The linear SVM has the longest
 training (\res{309\,s}{results/wp5\_complexity.csv}), because its solver reads the data many times. But it predicts approximately 2{,}000 times faster than the
 Gaussian SVM, which compares each image with its support vectors. The Gaussian SVM needs only \res{23\,s}{results/wp5\_complexity.csv} for the training and \res{3.3\,ms}{results/wp5\_complexity.csv} per
 image. This is small in comparison with the extraction. Thus, the Gaussian SVM is the best choice for this problem.
