@@ -9,12 +9,13 @@
 - Macro-F1 gap, random minus grouped split: random forest 0.026 (95 % CI 0.021 to 0.030), kNN on VGG16 0.022 (95 % CI 0.018 to 0.025) (`results/wp5_leakage.csv`)
 - Accuracy from background pixels only: 50.3 % with 8 border pixels, 72.4 % with the 10-pixel frame too (chance 2.6 %, Noyan 49.0 %) (`results/wp5_bias.csv`)
 - Healthy vs diseased, best AUC: 0.9994, Gaussian SVM (`results/wp5_binary_auc.csv`)
+- Control checks (`python -m src.wp5_checks`), Gaussian SVM: grouped cross-validation on the full train split 0.942; accuracy in the field 13.7 % on the 123 features and 16.2 % with the VGG16 features, below the linear SVM on VGG16 (21.6 %) (`results/wp5_checks.csv`)
 - Tomato subset, accuracy: handcrafted with a linear SVM 92.2 % (Tan et al. 2021, SVM on color + GLCM: 91.0 %), VGG16 with a linear SVM 90.6 % (their ResNet34: 99.7 %) (`results/wp5_benchmark.csv`)
 
 **Figures to use:** `figures/fig51_ablation.png` (macro-F1 per feature set and per scaler); `figures/fig52_bias.png` (background only, background vs leaf); `figures/fig53_roc.png` (ROC curves, healthy vs diseased); `figures/fig54_pareto.png` (macro-F1 vs time per image); `figures/fig55_confusion.png` (normalised confusion matrix); `figures/fig56_overfitting_ensembles.png` (tree depth and forest size); `figures/fig57_misclassified.png` (misclassified examples). Every misclassified test image is listed in `results/wp5_errors.csv` for the cross-check with the T1.8 label-noise candidates.
 
 **Key findings:**
-- RQ5: 8 background pixels are enough for half of the images, and a random split adds 0.02 to 0.03 to the macro-F1. Our groups miss many photographs of the same leaf, so the real leakage is probably larger.
+- RQ5: 8 background pixels are enough for half of the images, and a random split adds 0.02 to 0.03 to the macro-F1. The real effect can be larger (our groups miss many images of the same leaf) or smaller (they also put similar images of different leaves together). With the same 101 color and texture features, the background adds approximately 0.03 to the macro-F1 of the two best SVMs (`results/wp5_checks.csv`).
 - RQ2: color carries most of the signal, then HOG and texture. Shape and lesion features are weak alone, but the 123 features together match VGG16 with the same linear SVM.
 - Overfitting: a tree with no depth limit gets 1.000 accuracy in training and 0.739 in validation. 300 trees decrease the error from 29.2 % to 8.6 %; independent trees would give almost 0 %, so the trees are correlated.
 - Validation: the extraction takes most of the time (147 ms per image), and each classifier then needs less than 5 ms. The Perceptron and the three SVMs are on the Pareto front. The linear SVM trains in 309 s and predicts about 2,000 times faster than the Gaussian SVM, which trains in 23 s and needs 3.3 ms per image (`results/wp5_complexity.csv`)

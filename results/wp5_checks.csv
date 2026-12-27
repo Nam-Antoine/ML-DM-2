@@ -1,0 +1,9 @@
+check,feature_set,model,n_features,measured_on,n_images,macro_f1,macro_f1_std,accuracy,tpr_target,tpr,fpr,split_version
+same_features,hc_leaf color+texture,linear_svm,101,test,10856,0.88895,,0.910648,,,,t1.6
+same_features,hc_leaf color+texture,rbf_svm,101,test,10856,0.932641,,0.951455,,,,t1.6
+roc_target,hc_leaf,rbf_svm,123,test,10856,,,,0.99,0.990946,0.00729927,t1.6
+field,hc_leaf,rbf_svm,123,plantvillage,4421,0.95736,,0.965392,,,,t1.6
+field,hc_leaf,rbf_svm,123,plantdoc,1534,0.10529,,0.136897,,,,t1.6
+field,hc_leaf+vgg16_color,rbf_svm,635,plantvillage,4421,0.983374,,0.984619,,,,t1.6
+field,hc_leaf+vgg16_color,rbf_svm,635,plantdoc,1534,0.127953,,0.162321,,,,t1.6
+cv_full_train,hc_leaf,rbf_svm,123,train folds,43423,0.942383,0.00325649,,,,,t1.6
