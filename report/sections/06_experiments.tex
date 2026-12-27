@@ -160,7 +160,7 @@ the first comparison. But the leaf alone contains most of the information.
 
 For VGG16, the color images give \res{0.921}{results/wp5\_bias.csv}, the grayscale images
 \res{0.860}{results/wp5\_bias.csv} and the segmented images \res{0.901}{results/wp5\_bias.csv}.
-\placeholderfig{fig52_bias.png}{(a) Accuracy of a random forest that sees only background pixels. (b) Macro-F1 with and without
+\placeholderfig[0.65\linewidth]{fig52_bias.png}{(a) Accuracy of a random forest that sees only background pixels. (b) Macro-F1 with and without
 the background. The handcrafted leaf-only features include the shape and lesion features.}{fig:bias}
 
 \subsection{Complexity and running time}\label{sec:complexity}
@@ -174,6 +174,6 @@ The Perceptron and the three SVMs are the best models when we compare the macro-
 training (\res{309\,s}{results/wp5\_complexity.csv}), because its solver reads the data many times. But it predicts approximately 2{,}000 times faster than the
 Gaussian SVM, which compares each image with its support vectors. The Gaussian SVM needs only \res{23\,s}{results/wp5\_complexity.csv} for the training and \res{3.3\,ms}{results/wp5\_complexity.csv} per
 image. This is small in comparison with the extraction. Thus, the Gaussian SVM is the best choice for this problem.
-\placeholderfig[0.6\linewidth]{fig54_pareto.png}{Test macro-F1 against the prediction time per image, without the extraction of the features. No other model is
+\placeholderfig[0.5\linewidth]{fig54_pareto.png}{Test macro-F1 against the prediction time per image, without the extraction of the features. No other model is
 better than the models of the Pareto front on the two axes.}{fig:pareto}
 \input{tables/complexity}
