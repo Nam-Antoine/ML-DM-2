@@ -10,10 +10,12 @@ objects into known classes.
 
 \textbf{Image classification.} The first step is always to change the image into a vector
 $\mathbf{x}\in\R^d$. There are three usual types. \emph{Raw pixels} make a long vector, as in MNIST
-\citep{lecun1998} and COIL-20 \citep{nene1996}; PCA usually decreases its dimension first.
-\emph{Handcrafted descriptors} are short and easy to interpret: color statistics, texture (GLCM
-\citep{haralick1973}, LBP \citep{ojala2002}), shape and HOG \citep{dalal2005}; kNN, SVM \citep{cortes1995}
-and random forests \citep{breiman2001} classify them. \emph{Learned features} come from a convolutional
+\citep{lecun1998} and COIL-20 \citep{nene1996}; principal component analysis (PCA)
+usually decreases its dimension first.
+\emph{Handcrafted descriptors} are short and easy to interpret: color statistics, texture (gray-level
+co-occurrence matrix, GLCM \citep{haralick1973}; local binary patterns, LBP \citep{ojala2002}), shape and
+histograms of oriented gradients (HOG) \citep{dalal2005}; $k$ nearest neighbours (kNN), support vector machines
+(SVM) \citep{cortes1995} and random forests \citep{breiman2001} classify them. \emph{Learned features} come from a convolutional
 network \citep{krizhevsky2012}; a network trained on ImageNet can also be a fixed feature extractor.
 
 \textbf{Plant disease detection and bias.} \citet{mohanty2016} trained AlexNet and GoogLeNet on

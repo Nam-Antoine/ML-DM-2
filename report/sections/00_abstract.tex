@@ -9,7 +9,7 @@ the image pixels and the class labels. We clean \res{54{,}305}{results/wp1\_inte
 image into vectors, and apply statistics, PCA, feature selection, clustering, association rules and the
 course classifiers. With 123 features that a person can interpret, a Gaussian SVM gets a macro-F1 of
 \res{0.951}{results/wp5\_classifiers.csv}. But a part of this score does not come from the symptoms: 8 border
-pixels with no leaf give an accuracy of \res{50.3\,\%}{results/wp5\_bias.csv}, a random split adds
+pixels with almost no leaf give an accuracy of \res{50.3\,\%}{results/wp5\_bias.csv}, a random split adds
 \res{0.026}{results/wp5\_leakage.csv} to the macro-F1, and on field images the accuracy decreases from
 \res{94.1\,\%}{results/wp3\_lab\_to\_field.csv} to \res{21.6\,\%}{results/wp3\_lab\_to\_field.csv}.
 

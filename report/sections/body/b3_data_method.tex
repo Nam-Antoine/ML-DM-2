@@ -15,8 +15,7 @@ images than the smallest, and \res{72\,\%}{results/wp2\_class\_stats.csv} of the
 leaf. Thus, our main score is the \emph{macro-F1}: each class has the same weight.
 
 \subsection{Process}\label{sec:method}
-We follow the KDD process (\cref{fig:kdd}). One work package (WP) of the team is responsible for each
-stage. \Cref{tab:course-mapping} gives the course methods that we use at each stage.
+We follow the KDD process (\cref{fig:kdd}). \Cref{tab:course-mapping} shows which course methods we use.
 \input{sections/body/kdd_block}
 
 \textbf{Cleaning.} All images are readable. We remove \res{26}{results/wp1\_cleaning\_log.csv} images,
@@ -34,7 +33,7 @@ keeps each group on one side: \res{43{,}423}{data/split.csv} training images and
 \res{10{,}856}{data/split.csv} test images. The costly algorithms use \PVsub{}: at most 300 training
 images for each class.
 
-\textbf{From image to vector.} CLAHE increases the contrast. k-means ($k=2$) on the colors finds the
+\textbf{From image to vector.} Contrast-limited adaptive histogram equalisation (CLAHE) increases the contrast. k-means ($k=2$) on the colors finds the
 leaf mask (mean Dice score \res{0.965}{results/wp3\_segmentation\_summary.csv} against the segmented
 images). From the leaf pixels only, we calculate 123 features that a person can interpret: 61 color,
 40 texture (GLCM, LBP), 13 shape and 9 lesion features (brown and yellow pixels). We also use HOG,

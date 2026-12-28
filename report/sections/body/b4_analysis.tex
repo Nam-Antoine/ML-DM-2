@@ -20,13 +20,16 @@ information: \res{52\,\%}{results/wp4\_feature\_ranking.csv} of the random-fores
 needs all the families: 20 features from the four families get a better kNN accuracy
 (\res{0.83}{results/wp4\_selection\_curves.csv}) than all 123 features (\res{0.80}{results/wp4\_selection\_curves.csv}).
 
-\textbf{Clustering (DM3).} With $K=38$, k-means on VGG16 makes groups by crop more than by disease (NMI
-\res{0.59}{results/wp4\_clustering\_metrics.csv} against \res{0.53}{results/wp4\_clustering\_metrics.csv}). On our
+\textbf{Clustering (DM3).} With $K=38$, k-means on VGG16 makes groups by crop more than by disease. The normalised
+mutual information (NMI, 0: no link, 1: perfect agreement) is \res{0.59}{results/wp4\_clustering\_metrics.csv} with the crop and \res{0.53}{results/wp4\_clustering\_metrics.csv} with the disease. On our
 features, the clusters are a little nearer to the disease (\res{0.37}{results/wp4\_clustering\_metrics.csv}
 against \res{0.35}{results/wp4\_clustering\_metrics.csv} for the crop). Clustering does not separate all the
-diseases of a crop. Hierarchical clustering, DBSCAN and a SOM give the same picture (\cref{fig:b-som}).
+diseases of a crop. Hierarchical clustering (Ward linkage) and a self-organising map (SOM, \cref{fig:b-som}) agree
+with these results. Density-based clustering (DBSCAN) finds only one dense cluster on our features: no empty
+zone separates the classes.
 \placeholderfig[0.8\linewidth]{fig45_som_map.png}{SOM map of the leaves. (a) U-matrix: a dark node is far from its
-neighbours. (b) Main crop of each node. (c) Share of diseased images. The map groups the leaves by crop first.}{fig:b-som}
+neighbours. (b) Main crop of each node. (c) Share of diseased images. Each crop makes several islands, and healthy and diseased leaves
+are in different zones.}{fig:b-som}
 
 \textbf{Association rules (DM1).} Before mining, we wrote the known symptoms of 24 diseases from plant
 pathology sources (orange and squash have only one class, so rules inside these crops are not possible). Apriori
