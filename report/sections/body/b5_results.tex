@@ -43,9 +43,10 @@ diseased leaves, the Gaussian SVM gets an AUC of \res{0.9994}{results/wp5\_binar
 \placeholderfig[0.72\linewidth]{fig51_ablation.png}{Test macro-F1 (a) for each feature set and (b) for each scaler. Color is the strongest
 family; the families together are better than each one alone.}{fig:b-ablation}
 
-\textbf{Cost.} The extraction
+\textbf{Cost.} \Cref{tab:complexity} gives the complexity and the running time of each method. The extraction
 of the 123 features takes \res{146.9\,ms}{results/wp3\_timing.csv} for each image. After that, the Gaussian SVM needs
 only \res{3.3\,ms}{results/wp5\_complexity.csv} to classify one image. Thus, the features cost more time than the classifier.
+\input{tables/complexity}
 
 \textbf{Leakage.} We compare a random split with our grouped split over five seeds. The random split
 increases the macro-F1 of a random forest by \res{0.026}{results/wp5\_leakage.csv} (95\,\% CI 0.021 to 0.030),

@@ -24,7 +24,9 @@ needs all the families: 20 features from the four families get a better kNN accu
 \res{0.59}{results/wp4\_clustering\_metrics.csv} against \res{0.53}{results/wp4\_clustering\_metrics.csv}). On our
 features, the clusters are a little nearer to the disease (\res{0.37}{results/wp4\_clustering\_metrics.csv}
 against \res{0.35}{results/wp4\_clustering\_metrics.csv} for the crop). Clustering does not separate all the
-diseases of a crop. Hierarchical clustering, DBSCAN and a SOM give the same picture.
+diseases of a crop. Hierarchical clustering, DBSCAN and a SOM give the same picture (\cref{fig:b-som}).
+\placeholderfig[0.8\linewidth]{fig45_som_map.png}{SOM map of the leaves. (a) U-matrix: a dark node is far from its
+neighbours. (b) Main crop of each node. (c) Share of diseased images. The map groups the leaves by crop first.}{fig:b-som}
 
 \textbf{Association rules (DM1).} Before mining, we wrote the known symptoms of 24 diseases from plant
 pathology sources (orange and squash have only one class, so rules inside these crops are not possible). Apriori
