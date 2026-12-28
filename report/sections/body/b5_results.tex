@@ -34,12 +34,18 @@ Voting (kNN, Gaussian SVM, forest) & 0.925 & 0.940 \\
 \end{table}
 
 \textbf{Features.} Color is the best family alone (\res{0.879}{results/wp5\_ablation.csv} with the Gaussian
-SVM); shape and lesion features are weak alone. With the same linear SVM, VGG16 gets
+SVM, \cref{fig:b-ablation}); shape and lesion features are weak alone. With the same linear SVM, VGG16 gets
 \res{0.921}{results/wp5\_ablation.csv} and our features get \res{0.918}{results/wp5\_ablation.csv}: features that a
 person can understand are as good as the network features. Together they get \res{0.947}{results/wp5\_ablation.csv},
 so they contain different information. With the Gaussian SVM, the 123 features and the VGG16 features
 together get \res{0.977}{results/wp5\_ablation.csv}, the best result of the project. To tell healthy from
 diseased leaves, the Gaussian SVM gets an AUC of \res{0.9994}{results/wp5\_binary\_auc.csv}.
+\placeholderfig[0.72\linewidth]{fig51_ablation.png}{Test macro-F1 (a) for each feature set and (b) for each scaler. Color is the strongest
+family; the families together are better than each one alone.}{fig:b-ablation}
+
+\textbf{Cost.} The extraction
+of the 123 features takes \res{146.9\,ms}{results/wp3\_timing.csv} for each image. After that, the Gaussian SVM needs
+only \res{3.3\,ms}{results/wp5\_complexity.csv} to classify one image. Thus, the features cost more time than the classifier.
 
 \textbf{Leakage.} We compare a random split with our grouped split over five seeds. The random split
 increases the macro-F1 of a random forest by \res{0.026}{results/wp5\_leakage.csv} (95\,\% CI 0.021 to 0.030),

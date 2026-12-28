@@ -17,9 +17,11 @@ the field images are outside the data that the models learned.
 \placeholderfig[0.85\linewidth]{fig34_lab_to_field.png}{(a) Accuracy in the laboratory and in the field, for models trained on the
 shared classes. (b) Recall of each class for the best field model.}{fig:b-field}
 
-\textbf{Comparison with published work.} Our scores are lower than the 99.35\,\% of \citet{mohanty2016}, but we
-use no deep training and a stricter, grouped split. Our 8-pixel result agrees with
-\citet{noyan2022}, and our field drop agrees with the drop that \citet{mohanty2016} report.
+\textbf{Comparison with published work.} \Cref{tab:benchmark} compares our results with the published ones. Our scores are
+lower than the 99.35\,\% of \citet{mohanty2016}, but we use no deep training and a stricter, grouped split. Two results
+agree with the literature: the 8-pixel test (50.3\,\% against 49.0\,\% in \citet{noyan2022}) and the drop on field images.
+On tomato, our SVM on handcrafted features is close to the SVM of \citet{tan2021}.
+\input{tables/benchmark}
 
 \textbf{Errors.} The linear SVM makes \res{730}{results/wp5\_errors.csv} errors on the test images. Tomato images
 are \res{57.8\,\%}{results/wp5\_errors.csv} of the errors but only \res{33.4\,\%}{results/wp2\_class\_stats.csv} of the
