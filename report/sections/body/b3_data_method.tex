@@ -34,7 +34,11 @@ keeps each group on one side: \res{43{,}423}{data/split.csv} training images and
 images for each class.
 
 \textbf{From image to vector.} Contrast-limited adaptive histogram equalisation (CLAHE) increases the contrast. k-means ($k=2$) on the colors finds the
-leaf mask (mean Dice score \res{0.965}{results/wp3\_segmentation\_summary.csv} against the segmented
+leaf mask (\cref{fig:b-segmentation}; mean Dice score \res{0.965}{results/wp3\_segmentation\_summary.csv} against the segmented
 images). From the leaf pixels only, we calculate 123 features that a person can interpret: 61 color,
-40 texture (GLCM, LBP), 13 shape and 9 lesion features (brown and yellow pixels). We also use HOG,
+40 texture (GLCM, LBP), 13 shape and 9 lesion features (brown and yellow pixels, \cref{fig:b-lesions}). We also use HOG,
 raw pixels and 512 VGG16 values.
+\placeholderfig[0.55\linewidth]{fig32_segmentation.png}{Leaf masks from k-means and from a green index with an Otsu threshold (ExG + Otsu),
+against the reference masks. The rows show a poor, a median and a good k-means mask. IoU: overlap with the reference (1 = perfect).}{fig:b-segmentation}
+\placeholderfig[0.75\linewidth]{fig33_lesions.png}{Lesion detection. (a) The 8 colors that k-means finds on the leaves, with the brown and yellow
+groups. Right: leaves (top) and their lesion pixels in magenta (bottom). In the last image, the mask misses the lesion at the edge of the leaf.}{fig:b-lesions}
