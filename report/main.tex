@@ -22,6 +22,10 @@
 \fi
 \usepackage[margin=2.2cm,headheight=14pt]{geometry}
 \usepackage{etoolbox}
+% Allow up to 3 floats at the top of a page (fewer half-empty pages)
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,multirow,array}
@@ -46,7 +50,7 @@
 % ---------- Running header (as in the reference report) ----------
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Machine Learning and Data Mining II}
+\fancyhead[L]{\small Data Mining and Machine Learning II}
 \fancyhead[R]{\small Analysis of Plant Diseases in Leaf Images}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -102,7 +106,7 @@
 
   \vspace*{\fill}
   \begin{center}
-    {\LARGE\bfseries Final Project --- Machine Learning and Data Mining II\par}
+    {\LARGE\bfseries Final Project --- Data Mining and Machine Learning II\par}
     \vspace{1.2cm}
     {\Large Analysis of plant diseases in leaf images\\[4pt] using data mining techniques\par}
   \end{center}
@@ -125,38 +129,26 @@
 % =====================================================================
 %  Front matter: abstract + keywords, contents
 % =====================================================================
-\pagenumbering{roman}
-\input{sections/00_abstract}
-\clearpage
-% Smaller space before each section entry: the contents stay on one page
-\begingroup
-\makeatletter
-\patchcmd{\l@section}{1.0em}{0.45em}{}{}
-\makeatother
-\tableofcontents
-\endgroup
-\clearpage
 \pagenumbering{arabic}
+\input{sections/00_abstract}
 
 % =====================================================================
 %  Body (README §9; >= 6 pages, target ~9)
 % =====================================================================
-\input{sections/01_introduction}
-\input{sections/02_background}
-\input{sections/03_data}
-\input{sections/04_methodology}
-\input{sections/05_data_analysis}
-\input{sections/06_experiments}
-\input{sections/07_discussion}
-\input{sections/08_conclusion}
+\input{sections/body/b1_introduction}
+\input{sections/body/b2_background}
+\input{sections/body/b3_data_method}
+\input{sections/body/b4_analysis}
+\input{sections/body/b5_results}
+\input{sections/body/b6_discussion}
+\input{sections/body/b7_conclusion}
 
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{1pt}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
 % =====================================================================
 %  Appendices (no source code: tables and pseudocode only)
 % =====================================================================
-\appendix
-\input{sections/A_appendix}
-
 \end{document}

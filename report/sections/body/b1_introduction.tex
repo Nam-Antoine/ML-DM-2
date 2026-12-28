@@ -1,0 +1,46 @@
+% ---------------------------------------------------------------------
+% 1. Introduction (main text, short version). Full details: appendices.
+% Style: ASD-STE100.
+% ---------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+Plant diseases decrease crop yields every season. An expert must usually identify the disease, but
+experts are not always in the field. A photograph of a leaf is easy to take. Thus, the identification
+of a disease from a leaf photograph is a typical \emph{image classification} problem.
+
+On the PlantVillage dataset \citep{hughes2015}, deep networks get an accuracy of 99.35\,\%
+\citep{mohanty2016}. But this score does not tell us what the images contain. The dataset has many
+photographs of the same leaf. All images come from a laboratory, on uniform backgrounds: a model that
+sees only 8 background pixels gets 49.0\,\%, where random guessing gets 2.6\,\% \citep{noyan2022}.
+On leaf images from other sources, the same deep models get only about 31\,\% \citep{mohanty2016}.
+% VERIFY (Nam): 31.40 % / 31.69 % in Mohanty et al. 2016, Results section (full PDF).
+
+\textbf{Problem statement.} This project is an analysis of plant diseases in leaf images using data
+mining techniques. We use PlantVillage and a set of field images, PlantDoc \citep{singh2020}.
+We change each image into a vector, and we use no metadata (file names, leaf identifiers or the split lists of the dataset). The project has
+two goals: (1) find, describe and validate the visual patterns of each disease, and (2) measure how much
+of the accuracy comes from real symptoms and how much comes from the dataset. \Cref{tab:rq} gives the
+six research questions.
+
+\begin{table}[t]\centering\small
+\caption{Research questions and the sections that answer them. Four questions help us to understand
+the data (descriptive methods); two are about prediction (lecture DM1, see \cref{tab:course-mapping}).}\label{tab:rq}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\# & Question & Answered in \\
+\midrule
+RQ1 & What is the quality and structure of the data (imbalance, near-duplicates, label noise)? & \cref{sec:b-data,sec:b-analysis} \\
+RQ2 & Which visual descriptors separate the diseases, and which ones does feature selection keep? & \cref{sec:b-analysis,sec:b-results} \\
+RQ3 & Without labels, do the images make groups by crop or by disease? & \cref{sec:b-analysis} \\
+RQ4 & Can we find readable rules that link visual patterns to diseases and agree with plant pathology? & \cref{sec:b-analysis} \\
+RQ5 & How much do near-duplicate leakage and background bias increase the performance? & \cref{sec:b-results} \\
+RQ6 & Do the patterns from laboratory images also work on field images? & \cref{sec:b-discussion} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Contributions.} (1) A data-quality audit of PlantVillage from the images only. (2) A dictionary of
+123 leaf-only features that a person can interpret. (3) A fixed protocol that measures leakage, background
+bias and the change from laboratory to field, with the classifiers of the course.
+
+\textbf{Scope.} We use the methods of the course. We train no deep network: we use a pretrained VGG16
+\citep{simonyan2015} only to extract fixed features. The code, all the results and the figures are in the team repository.

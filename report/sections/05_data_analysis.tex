@@ -6,7 +6,7 @@
 % Style: ASD-STE100. Use the course formulas (PCA 5 steps, NMI, Davies-Bouldin, Dunn).
 % ---------------------------------------------------------------------
 \section{Data analysis and pattern mining}\label{sec:analysis}
-In this section, we fit all methods on the training images only. The inputs are the pixel
+The statistical tests and the anomaly detectors describe all clean images. The other methods use the training images only. The inputs are the pixel
 descriptors of \cref{sec:features}. The crop and the disease are never inputs. We use them only to
 evaluate the results, or as the conclusion of a rule.
 
@@ -57,7 +57,7 @@ times fewer values.
 \textbf{Neighbours.} In the space of the handcrafted features, \res{66\,\%}{results/wp2\_neighbours.csv} of the
 10 nearest neighbours of an image have the same class. For a random image, this share is
 \res{2.7\,\%}{results/wp2\_neighbours.csv}. With VGG16 features, the share is \res{77\,\%}{results/wp2\_neighbours.csv}.
-A t-SNE map shows the same groups.
+
 
 \subsection{Feature selection}\label{sec:selection}
 We use the three types of selection methods of the course (DM2.5):

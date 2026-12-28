@@ -1,0 +1,29 @@
+% ---------------------------------------------------------------------
+% 7. Conclusion (main text). Each RQ has an explicit answer. Style: ASD-STE100.
+% ---------------------------------------------------------------------
+\section{Conclusion and future work}\label{sec:conclusion}
+We applied the KDD process to PlantVillage with the methods of the course, with only the image pixels and
+the class labels.
+\begin{description}[leftmargin=1.2cm,style=sameline,nosep]
+  \item[RQ1] The files are clean: we remove only \res{26}{results/wp1\_cleaning\_log.csv} images, and the
+             label-noise rate is less than \res{1.9\,\%}{results/wp1\_label\_noise.csv}. But the classes are not
+             balanced, and \res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images have a near-duplicate.
+  \item[RQ2] Color is the strongest family, and the lesion and brown ratios separate healthy and diseased
+             leaves best. 20 well-chosen features beat all 123 with kNN.
+  \item[RQ3] Clusters follow the crop more than the disease with VGG16 (NMI \res{0.59}{results/wp4\_clustering\_metrics.csv}
+             against \res{0.53}{results/wp4\_clustering\_metrics.csv}). Clustering does not separate all diseases of a crop.
+  \item[RQ4] Partly: rules agree with the known symptoms for \res{8}{results/wp4\_rules\_vs\_symptoms.csv} of
+             \res{15}{results/wp4\_rules\_vs\_symptoms.csv} diseases, with a confidence of \res{0.86}{results/wp4\_rules\_test.csv} on new images.
+  \item[RQ5] A random split adds \res{0.026}{results/wp5\_leakage.csv} to the macro-F1. The background alone gives
+             \res{50.3\,\%}{results/wp5\_bias.csv} with 8 pixels, and it adds about 0.03 to the best SVMs.
+  \item[RQ6] No. The accuracy decreases from \res{94.1\,\%}{results/wp3\_lab\_to\_field.csv} in the laboratory to
+             \res{21.6\,\%}{results/wp3\_lab\_to\_field.csv} in the field.
+\end{description}
+
+\textbf{Future work.} Train on field images; fine-tune a network with the grouped split; annotate the
+lesions; and learn to recognise photographs of the same leaf, to remove the leakage that remains.
+
+\textbf{Final conclusion.} PlantVillage is easy for simple methods: 123 features and a Gaussian SVM get a
+macro-F1 of \res{0.951}{results/wp5\_classifiers.csv}. But the background also tells the class, similar images
+increase the scores, and the models fail in the field. Thus, a ``99\,\% accuracy'' on this dataset measures how
+well a model knows this dataset, not how well it finds diseases in a field.

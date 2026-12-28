@@ -1,0 +1,26 @@
+% ---------------------------------------------------------------------
+% 2. Background (main text, short version). Style: ASD-STE100.
+% ---------------------------------------------------------------------
+\section{Background and related work}\label{sec:background}
+\textbf{KDD.} Data mining is one step of \emph{knowledge discovery in databases} \citep{fayyad1996}. The
+process has five stages: select, preprocess, transform, mine, and interpret the patterns
+\citep{fayyad1996,doan2026}. \emph{Descriptive} methods (statistics, clustering, association rules,
+anomaly detection) help us to understand the data. \emph{Predictive} methods (classification) put new
+objects into known classes.
+
+\textbf{Image classification.} The first step is always to change the image into a vector
+$\mathbf{x}\in\R^d$. There are three usual types. \emph{Raw pixels} make a long vector, as in MNIST
+\citep{lecun1998} and COIL-20 \citep{nene1996}; principal component analysis (PCA)
+usually decreases its dimension first.
+\emph{Handcrafted descriptors} are short and easy to interpret: color statistics, texture (gray-level
+co-occurrence matrix, GLCM \citep{haralick1973}; local binary patterns, LBP \citep{ojala2002}), shape and
+histograms of oriented gradients (HOG) \citep{dalal2005}; $k$ nearest neighbours (kNN), support vector machines
+(SVM) \citep{cortes1995} and random forests \citep{breiman2001} classify them. \emph{Learned features} come from a convolutional
+network \citep{krizhevsky2012}; a network trained on ImageNet can also be a fixed feature extractor.
+
+\textbf{Plant disease detection and bias.} \citet{mohanty2016} trained AlexNet and GoogLeNet on
+PlantVillage and got 99.35\,\% accuracy. \citet{tan2021} got 91.0\,\% on tomato leaves with an SVM on
+color and GLCM features, and 99.7\,\% with ResNet34. PlantDoc \citep{singh2020} has 2{,}598 field images
+from the internet, with complex backgrounds; models trained on PlantVillage do not work well on them.
+\citet{noyan2022} showed that the background of PlantVillage tells the class. These studies use deep
+networks. We measure the same effects with the methods of the course and with vectors from the images only.

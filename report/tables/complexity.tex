@@ -3,7 +3,8 @@
 % n samples, d features, c classes, K trees or clusters, t iterations, M SOM neurons.
 \begin{table}[t]\centering\footnotesize
 \caption{Theoretical complexity (course formulas where available) and measured running time.
-$n$: samples, $d$: features, $c$: classes, $K$: trees or clusters, $t$: iterations, $M$: SOM neurons.
+$n$: samples, $d$: features, $c$: classes, $K$: trees or clusters, $t$: iterations, $M$: SOM neurons,
+$p$: PCA components, $n_{SV}$: support vectors.
 Classifiers: 123 leaf-only features, 43{,}423 training images, AMD Ryzen 7
 7735HS (kNN and the random forest use 8 cores, the others 1 core); GPU: NVIDIA RTX 4060 Laptop.
 From k-means to Apriori: Intel Core i7-1185G7, with the training images for PCA and Apriori, and \PVsub{} (11{,}126 images) for the others.}\label{tab:complexity}

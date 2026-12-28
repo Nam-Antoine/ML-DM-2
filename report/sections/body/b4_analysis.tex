@@ -1,0 +1,44 @@
+% ---------------------------------------------------------------------
+% 4. Data analysis and pattern mining (main text, short version).
+% Full details: appendix (sec:analysis). Style: ASD-STE100.
+% ---------------------------------------------------------------------
+\section{Data analysis and pattern mining}\label{sec:b-analysis}
+The statistical tests and the anomaly detectors describe all clean images. All other methods use the
+training images only. The crop and the disease are never input features. We use them to evaluate the
+results, to mine the rules inside each crop, and as the conclusion of a rule.
+
+\textbf{Statistics and PCA (DM3).} For each crop, we compare healthy leaves with each disease (Mann--Whitney
+U, Holm correction, Cliff's $\delta$). The lesion ratio and the brown ratio separate them best (median
+$|\delta|=$ \res{0.86}{results/wp2\_tests.csv}): diseased leaves are less green and have more brown pixels.
+The background is not neutral: the class has a large effect on the brightness of the image frame
+(Kruskal--Wallis $\varepsilon^2=$ \res{0.51}{results/wp2\_background\_tests.csv}). PCA with the five steps of
+the course keeps 90\,\% of the variance of the 123 features with \res{22}{results/wp2\_pca\_summary.csv}
+components. Many texture features are redundant.
+
+\textbf{Feature selection (DM2.5).} We use filters, wrappers and embedded methods. Color carries the most
+information: \res{52\,\%}{results/wp4\_feature\_ranking.csv} of the random-forest importance. But a small set
+needs all the families: 20 features from the four families get a better kNN accuracy
+(\res{0.83}{results/wp4\_selection\_curves.csv}) than all 123 features (\res{0.80}{results/wp4\_selection\_curves.csv}).
+
+\textbf{Clustering (DM3).} With $K=38$, k-means on VGG16 makes groups by crop more than by disease. The normalised
+mutual information (NMI, 0: no link, 1: perfect agreement) is \res{0.59}{results/wp4\_clustering\_metrics.csv} with the crop and \res{0.53}{results/wp4\_clustering\_metrics.csv} with the disease. On our
+features, the clusters are a little nearer to the disease (\res{0.37}{results/wp4\_clustering\_metrics.csv}
+against \res{0.35}{results/wp4\_clustering\_metrics.csv} for the crop). Clustering does not separate all the
+diseases of a crop. Hierarchical clustering (Ward linkage) and a self-organising map (SOM, \cref{fig:b-som}) agree
+with these results. Density-based clustering (DBSCAN) finds only one dense cluster on our features: no empty
+zone separates the classes.
+\placeholderfig[0.8\linewidth]{fig45_som_map.png}{SOM map of the leaves. (a) U-matrix: a dark node is far from its
+neighbours. (b) Main crop of each node. (c) Share of diseased images. Each crop makes several islands, and healthy and diseased leaves
+are in different zones.}{fig:b-som}
+
+\textbf{Association rules (DM1).} Before mining, we wrote the known symptoms of 24 diseases from plant
+pathology sources (orange and squash have only one class, so rules inside these crops are not possible). Apriori
+on discretised features finds rules for \res{15}{results/wp4\_rules\_vs\_symptoms.csv} of the 24 diseases, and the
+rules agree with the known symptoms for \res{8}{results/wp4\_rules\_vs\_symptoms.csv} of them. The rules stay
+correct on new images: their mean confidence is \res{0.91}{results/wp4\_rules\_test.csv} on the training
+split and \res{0.86}{results/wp4\_rules\_test.csv} on the test split.
+
+\textbf{Anomalies and label noise (DM1).} Three detectors (DBSCAN noise, distance to the class centroid,
+kNN label disagreement) flag \res{3{,}285}{results/wp1\_outliers.csv} unusual images. A manual review shows
+that most are rare symptoms, blur or bad light, not wrong labels. In 200 random images we found no wrong
+label: the label-noise rate is less than \res{1.9\,\%}{results/wp1\_label\_noise.csv} (Wilson 95\,\% interval).

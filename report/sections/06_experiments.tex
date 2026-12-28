@@ -25,7 +25,7 @@ to another fold.
 
 \textbf{Metrics.} We use the confusion matrix, precision, recall and accuracy (DM4). The primary metric
 is the \emph{macro-F1}: the harmonic mean of precision and recall, averaged over the classes. Large
-classes do not control this metric, and the benchmark papers use it. Two baselines give the minimum
+classes do not control this metric, and \citet{mohanty2016} also report it. Two baselines give the minimum
 score: the majority class, and stratified random guessing. The uniform chance level is
 $1/38\approx2.6\,\%$. We also measure the training time and the prediction time for each image.
 
@@ -115,7 +115,7 @@ The z-score is better than min-max for the three classifiers.
 
 \subsection{Healthy vs diseased: ROC analysis}\label{sec:roc}
 We also solve a problem with two classes: healthy or diseased. The positive class is ``diseased'',
-because a missed disease costs more than a false alarm. We plot the ROC curves of the 4 best
+because a missed disease costs more than a false alarm. We plot the ROC curves of four
 classifiers. The best AUC is \res{0.9994}{results/wp5\_binary\_auc.csv}, with the Gaussian SVM.
 
 We select the threshold that gives a true positive rate of at least 0.95 on the training
@@ -130,7 +130,7 @@ second threshold is better.
 
 But the AUC is too optimistic. Almost half of the healthy images show
 blueberry, raspberry or soybean, and these crops have no diseased class. Thus, a model can use the crop, not the symptoms.
-\placeholderfig{fig53_roc.png}{ROC curves for healthy vs diseased, for the four best classifiers.}{fig:roc}
+\placeholderfig{fig53_roc.png}{ROC curves for healthy vs diseased, for four classifiers.}{fig:roc}
 
 \subsection{Leakage and bias experiments}\label{sec:leakage-bias}
 \textbf{Leakage.} We compare two 80/20 splits of all clean images: a random split image by image, and a
