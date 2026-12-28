@@ -1,0 +1,56 @@
+% ---------------------------------------------------------------------
+% 5. Experiments and results (main text, short version).
+% Full details: appendix (sec:experiments). Style: ASD-STE100.
+% ---------------------------------------------------------------------
+\section{Classification, leakage and bias}\label{sec:b-results}
+
+\textbf{Protocol.} We wrote the protocol before the experiments (\cref{sec:protocol}). We select every
+model with grouped 5-fold cross-validation on the training split. The scaler and the classifier are one
+pipeline, fitted on the training folds only. We use the test split only to report the results.
+
+\textbf{Classifiers (DM4, DM5).} \Cref{tab:b-results} gives the main results on the 123 leaf-only features.
+The Gaussian SVM is the best model, in cross-validation on the full training split
+(\res{0.942}{results/wp5\_checks.csv}) and on the test split (\res{0.951}{results/wp5\_classifiers.csv}). A
+random forest makes one decision tree much better, and the vote of three models does not beat the Gaussian
+SVM. Over five seeds, the macro-F1 of the random forest changes from \res{0.880}{results/wp5\_leakage.csv}
+to \res{0.890}{results/wp5\_leakage.csv}. Thus, a difference of less than about 0.01 between two models is not
+clear. \Cref{tab:clf-results} gives all models.
+
+\begin{table}[t]\centering\small
+\caption{Main classifiers on the 123 leaf-only features (test split; all models in \cref{tab:clf-results}).}\label{tab:b-results}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & Test macro-F1 & Test accuracy \\
+\midrule
+Majority class & 0.005 & 0.102 \\
+kNN (Manhattan, $k=5$) & 0.857 & 0.891 \\
+Linear SVM ($C=1$) & 0.918 & 0.933 \\
+Gaussian SVM ($C=10$) & \textbf{0.951} & \textbf{0.962} \\
+Decision tree (depth 20) & 0.688 & 0.757 \\
+Random forest (300 trees) & 0.887 & 0.914 \\
+Voting (kNN, Gaussian SVM, forest) & 0.925 & 0.940 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Features.} Color is the best family alone (\res{0.879}{results/wp5\_ablation.csv} with the Gaussian
+SVM, \cref{fig:b-ablation}); shape and lesion features are weak alone. With the same linear SVM, VGG16 gets
+\res{0.921}{results/wp5\_ablation.csv} and our features get \res{0.918}{results/wp5\_ablation.csv}: features that a
+person can understand are as good as the network features. Together they get \res{0.947}{results/wp5\_ablation.csv},
+so they contain different information. With the Gaussian SVM, the 123 features and the VGG16 features
+together get \res{0.977}{results/wp5\_ablation.csv}, the best result of the project. To tell healthy from
+diseased leaves, the Gaussian SVM gets an AUC of \res{0.9994}{results/wp5\_binary\_auc.csv}.
+\placeholderfig[0.72\linewidth]{fig51_ablation.png}{Test macro-F1 (a) for each feature set and (b) for each scaler.}{fig:b-ablation}
+
+\textbf{Leakage.} We compare a random split with our grouped split over five seeds. The random split
+increases the macro-F1 of a random forest by \res{0.026}{results/wp5\_leakage.csv} (95\,\% CI 0.021 to 0.030),
+and of kNN on VGG16 by \res{0.022}{results/wp5\_leakage.csv}. Thus, similar images make the scores too high.
+
+\textbf{Background bias.} A random forest that sees only the 8 border pixels, with no leaf, gets an accuracy
+of \res{50.3\,\%}{results/wp5\_bias.csv} (\cref{fig:b-bias}). \citet{noyan2022} found 49.0\,\%. A frame of
+border pixels gets \res{72.4\,\%}{results/wp5\_bias.csv}. In a fair comparison with the same 101 color and
+texture features, the background adds about 0.03 to the macro-F1: the Gaussian SVM gets
+\res{0.966}{results/wp5\_bias.csv} on the full image and \res{0.933}{results/wp5\_checks.csv} on the leaf only.
+Thus, a part of the score comes from the capture conditions, not from the symptoms.
+\placeholderfig[0.55\linewidth]{fig52_bias.png}{(a) Accuracy of a random forest that sees only background pixels. (b) Macro-F1
+with and without the background.}{fig:b-bias}

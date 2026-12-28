@@ -1,0 +1,26 @@
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[
+  stage/.style={draw, rounded corners=2pt, fill=gray!8, align=center, font=\scriptsize,
+                text width=1.95cm, minimum height=1.25cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  wp/.style={font=\tiny\itshape, text=gray!70!black, align=center}]
+  \node[stage] (s1) {Selection\\PlantVillage,\\PlantDoc};
+  \node[stage, right=0.28cm of s1] (s2) {Preprocessing\\cleaning,\\segmentation};
+  \node[stage, right=0.28cm of s2] (s3) {Transformation\\image $\to$ vector};
+  \node[stage, right=0.28cm of s3] (s4) {Data mining\\statistics, PCA,\\selection, clusters,\\rules};
+  \node[stage, right=0.28cm of s4] (s5) {Interpretation\\classifiers, bias,\\leakage, benchmark};
+  \node[stage, right=0.28cm of s5, fill=gray!20] (s6) {Knowledge\\report and\\slides};
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6} \draw[arr] (\a) -- (\b);
+  \node[wp, below=1pt of s1] {WP1};
+  \node[wp, below=1pt of s2] {WP1, WP3};
+  \node[wp, below=1pt of s3] {WP3};
+  \node[wp, below=1pt of s4] {WP1, WP2, WP4};
+  \node[wp, below=1pt of s5] {WP3, WP5};
+  \node[wp, below=1pt of s6] {WP6};
+\end{tikzpicture}
+\caption{The KDD process of this project, from raw images to knowledge, with the work package that is
+responsible for each stage.}\label{fig:kdd}
+\end{figure}
+
+\input{tables/course_mapping}

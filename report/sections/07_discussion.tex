@@ -25,8 +25,8 @@ the random forest), but they need no scaler.
 
 VGG16 with a linear SVM gets \res{0.921}{results/wp5\_ablation.csv}. This is almost the same
 as our 123 features with the same classifier. Thus, for this problem, features that a person can understand are as
-good as the 512 features of the network. The two sets together give the best result (\res{0.977}{results/wp5\_ablation.csv}). Thus, they
-contain different information.
+good as the 512 features of the network. With the same linear SVM, the two sets together get \res{0.947}{results/wp5\_ablation.csv}. Thus, they
+contain different information. With the Gaussian SVM, they get \res{0.977}{results/wp5\_ablation.csv}.
 \placeholderfig{fig55_confusion.png}{Confusion matrix of the linear SVM on the leaf-only features. For each row, we divide by the
 number of test images of the class.}{fig:confusion}
 
@@ -58,7 +58,7 @@ decreases more with the handcrafted features than with VGG16. A probable cause i
 background, and field images often show many leaves.
 
 The best models of the laboratory are not the best models in the field. On the same 16 classes, the Gaussian SVM on the 123 features gets
-\res{96.5\,\%}{results/wp5\_checks.csv} in the laboratory and \res{13.7\,\%}{results/wp5\_checks.csv} in the field. With the VGG16 features, it gets \res{98.5\,\%}{results/wp5\_checks.csv} and
+\res{96.5\,\%}{results/wp5\_checks.csv} in the laboratory and \res{13.7\,\%}{results/wp5\_checks.csv} in the field. With the 123 features and the VGG16 features together, it gets \res{98.5\,\%}{results/wp5\_checks.csv} and
 \res{16.2\,\%}{results/wp5\_checks.csv}. Thus, a higher score in the laboratory does not always give a higher score in the field.
 
 The field images are outside the data that the models learned. A linear SVM can tell PlantVillage images from
@@ -110,8 +110,8 @@ Class imbalance & Accuracy prefers the large classes & Macro-F1 as the primary m
 \end{table}
 
 \subsection{Overfitting risk}\label{sec:overfitting}
-We fit nothing on the test images: not the scalers, the PCA, the feature selection, the discretisation
-bins or the rules. We select all models with grouped 5-fold cross-validation on the training split.
+We fit no scaler, PCA, feature selection, discretisation bin or rule on the test images. Only the descriptive steps
+(near-duplicate groups, statistical tests, anomaly detectors) use all images, and no classifier learns from their output. We select all models with grouped 5-fold cross-validation on the training split.
 But the feature rankings and the cross-validation of \cref{sec:selection} use the same training images.
 Thus, those curves are a little optimistic. We compare the feature sets again on the test split.
 
@@ -120,7 +120,7 @@ Thus, those curves are a little optimistic. We compare the feature sets again on
 validation folds. Above depth 20, the validation accuracy does not increase much.
 
 A random forest decreases this
-problem: one tree has an error of \res{29.2\,\%}{results/wp5\_ensemble\_theory.csv}, and 300 trees have
+problem: one tree of the forest has an average error of \res{29.2\,\%}{results/wp5\_ensemble\_theory.csv}, and 300 trees have
 \res{8.6\,\%}{results/wp5\_ensemble\_theory.csv}. The binomial formula of the course gives an error near 0 for 300 independent
 trees. Thus, our trees are not independent: they make many errors on the same images (DM5).
 \placeholderfig{fig56_overfitting_ensembles.png}{(a) Accuracy of a decision tree against its maximum depth. (b) Accuracy of the
