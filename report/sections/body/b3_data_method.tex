@@ -25,18 +25,16 @@ of them have two different classes. Thus, hashes cannot find the photographs of 
 cause is the uniform background.
 
 \textbf{Near-duplicate groups and split.} We group similar images with hierarchical clustering of their
-VGG16 vectors, in each class (cosine distance, cut at 0.50). One team member checked 50 pairs to select
-the cut: below it, \res{17}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf; above it,
-only \res{3}{results/wp1\_group\_review.csv} of 25. Groups of two or more images contain
-\res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images. Our 80/20 split is stratified by class and
-keeps each group on one side: \res{43{,}423}{data/split.csv} training images and
+VGG16 vectors, in each class (cosine distance, cut at 0.50). One team member checked 50 pairs to select the cut. Below the cut, \res{17}{results/wp1\_group\_review.csv} of 25 pairs show the same leaf. Above it, only \res{3}{results/wp1\_group\_review.csv} of 25 pairs do. Groups of two or more images contain
+\res{72.0\,\%}{results/wp1\_dup\_groups.csv} of the images. We stratify our 80/20 split by class, and we keep each group on one side. The split has
+\res{43{,}423}{data/split.csv} training images and
 \res{10{,}856}{data/split.csv} test images. The costly algorithms use \PVsub{}: at most 300 training
 images for each class.
 
 \textbf{From image to vector.} Contrast-limited adaptive histogram equalisation (CLAHE) increases the contrast. k-means ($k=2$) on the colors finds the
-leaf mask (\cref{fig:b-segmentation}; mean Dice score \res{0.965}{results/wp3\_segmentation\_summary.csv} against the segmented
-images). From the leaf pixels only, we calculate 123 features that a person can interpret: 61 color,
-40 texture (GLCM, LBP), 13 shape and 9 lesion features (brown and yellow pixels, \cref{fig:b-lesions}). We also use HOG,
+leaf mask (\cref{fig:b-segmentation}). The mean Dice score against the segmented images is
+\res{0.965}{results/wp3\_segmentation\_summary.csv}. From the leaf pixels only, we calculate 123 features that a person can interpret. There are 61 color features,
+40 texture features (GLCM, LBP), 13 shape features and 9 lesion features. The lesion features use the brown and yellow pixels (\cref{fig:b-lesions}). We also use HOG,
 raw pixels and 512 VGG16 values.
 \placeholderfig[0.55\linewidth]{fig32_segmentation.png}{Leaf masks from k-means and from a green index with an Otsu threshold (ExG + Otsu),
 against the reference masks. The rows show a poor, a median and a good k-means mask. IoU: overlap with the reference (1 = perfect).}{fig:b-segmentation}

@@ -35,7 +35,7 @@ neighbours. (b) Main crop of each node. (c) Share of diseased images. Each crop 
 are in different zones.}{fig:b-som}
 
 \textbf{Association rules (DM1).} Before mining, we wrote the known symptoms of 24 diseases from plant
-pathology sources (orange and squash have only one class, so rules inside these crops are not possible). Apriori
+pathology sources. Orange and squash have only one class, so rules inside these crops are not possible. Apriori
 on discretised features finds rules for \res{15}{results/wp4\_rules\_vs\_symptoms.csv} of the 24 diseases, and the
 rules agree with the known symptoms for \res{8}{results/wp4\_rules\_vs\_symptoms.csv} of them. The rules stay
 correct on new images: their mean confidence is \res{0.91}{results/wp4\_rules\_test.csv} on the training
