@@ -13,7 +13,10 @@ $|\delta|=$ \res{0.86}{results/wp2\_tests.csv}): diseased leaves are less green 
 The background is not neutral: the class has a large effect on the brightness of the image frame
 (Kruskal--Wallis $\varepsilon^2=$ \res{0.51}{results/wp2\_background\_tests.csv}). PCA with the five steps of
 the course keeps 90\,\% of the variance of the 123 features with \res{22}{results/wp2\_pca\_summary.csv}
-components. Many texture features are redundant.
+components (\cref{fig:b-pca}a). Many texture features are redundant. On the first two components, healthy and
+diseased leaves overlap (\cref{fig:b-pca}c).
+\placeholderfig[0.8\linewidth]{fig25_pca.png}{PCA of the 123 features. (a) Share of the variance: 22 components keep 90\,\%. (b) The leaves on the
+first two components, by crop. (c) The same leaves, healthy or diseased.}{fig:b-pca}
 
 \textbf{Feature selection (DM2.5).} We use filters, wrappers and embedded methods. Color carries the most
 information: \res{52\,\%}{results/wp4\_feature\_ranking.csv} of the random-forest importance. But a small set
@@ -40,5 +43,7 @@ split and \res{0.86}{results/wp4\_rules\_test.csv} on the test split.
 
 \textbf{Anomalies and label noise (DM1).} Three detectors (DBSCAN noise, distance to the class centroid,
 kNN label disagreement) flag \res{3{,}285}{results/wp1\_outliers.csv} unusual images. A manual review shows
-that most are rare symptoms, blur or bad light, not wrong labels. In 200 random images we found no wrong
+that most are rare symptoms, blur or bad light, not wrong labels (\cref{fig:b-outliers}). In 200 random images we found no wrong
 label: the label-noise rate is less than \res{1.9\,\%}{results/wp1\_label\_noise.csv} (Wilson 95\,\% interval).
+\placeholderfig[0.52\linewidth]{fig14_outliers.png}{Examples of unusual images after the manual review, with their class label. ``Mislabelled'' means that
+the label is probably wrong.}{fig:b-outliers}
