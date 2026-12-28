@@ -5,8 +5,7 @@
 \section{Data analysis and pattern mining}\label{sec:b-analysis}
 The statistical tests and the anomaly detectors describe all clean images. All other methods use the
 training images only. The crop and the disease are never input features. We use them to evaluate the
-results, to mine the rules inside each crop, and as the conclusion of a rule. \Cref{sec:analysis} gives
-the full methods and results.
+results, to mine the rules inside each crop, and as the conclusion of a rule.
 
 \textbf{Statistics and PCA (DM3).} For each crop, we compare healthy leaves with each disease (Mann--Whitney
 U, Holm correction, Cliff's $\delta$). The lesion ratio and the brown ratio separate them best (median
@@ -25,9 +24,7 @@ needs all the families: 20 features from the four families get a better kNN accu
 \res{0.59}{results/wp4\_clustering\_metrics.csv} against \res{0.53}{results/wp4\_clustering\_metrics.csv}). On our
 features, the clusters are a little nearer to the disease (\res{0.37}{results/wp4\_clustering\_metrics.csv}
 against \res{0.35}{results/wp4\_clustering\_metrics.csv} for the crop). Clustering does not separate all the
-diseases of a crop. Hierarchical clustering, DBSCAN and a SOM give the same picture (\cref{fig:b-som}).
-\placeholderfig[0.8\linewidth]{fig45_som_map.png}{SOM map of the leaves. (a) U-matrix: a dark node is far from its
-neighbours. (b) Main crop of each node. (c) Share of diseased images. The map groups the leaves by crop first.}{fig:b-som}
+diseases of a crop. Hierarchical clustering, DBSCAN and a SOM give the same picture.
 
 \textbf{Association rules (DM1).} Before mining, we wrote the known symptoms of 24 diseases from plant
 pathology sources (orange and squash have only one class, so rules inside these crops are not possible). Apriori

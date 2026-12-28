@@ -1,42 +1,18 @@
 % ---------------------------------------------------------------------
-% Abstract + keywords - own page (front matter). Input: all briefs.
-% Finish LAST (T6.8): add the key findings with numbers (\res). Style: ASD-STE100.
+% Abstract + keywords (short version, same page as the introduction).
+% Style: ASD-STE100.
 % ---------------------------------------------------------------------
 \begin{abstract}
 Deep networks get about 99\,\% accuracy on PlantVillage, a dataset of leaf images for plant disease
-detection. This score does not tell us what the images contain. In this project, we examine the data
-with the data mining methods of the course.
-We use PlantVillage (\res{54{,}305}{results/wp1\_integrity.csv}
-images, 38 classes, 14 crops) and PlantDoc field images. We use only the image pixels and the class
-labels. We follow the KDD process: we clean the data, change each image into vectors (color, texture,
-shape, lesion, HOG and VGG16 features), and apply statistics, PCA, feature selection, clustering and
-association rules. Then we use the course classifiers to measure what the features contain.
-
-The audit shows that the files are in good condition: the cleaning removes only
-\res{26}{results/wp1\_cleaning\_log.csv} images. But perceptual hashes find many similar pairs of
-images with different diseases, probably because of the uniform backgrounds. With 123 features that a person
-can interpret, a Gaussian SVM gets a macro-F1 of \res{0.951}{results/wp5\_classifiers.csv}. With the 123 features and the VGG16
-features together, it gets \res{0.977}{results/wp5\_ablation.csv}.
-
-But a part of this score does not come from the symptoms. A model that sees only 8 border pixels gets an accuracy of
-\res{50.3\,\%}{results/wp5\_bias.csv}. A random split adds \res{0.026}{results/wp5\_leakage.csv} to the
-macro-F1 of a random forest. On field images, the accuracy of the best of four models decreases from
+detection. We examine what this score measures, with the data mining methods of the course and with only
+the image pixels and the class labels. We clean \res{54{,}305}{results/wp1\_integrity.csv} images, change each
+image into vectors, and apply statistics, PCA, feature selection, clustering, association rules and the
+course classifiers. With 123 features that a person can interpret, a Gaussian SVM gets a macro-F1 of
+\res{0.951}{results/wp5\_classifiers.csv}. But a part of this score does not come from the symptoms: 8 border
+pixels with no leaf give an accuracy of \res{50.3\,\%}{results/wp5\_bias.csv}, a random split adds
+\res{0.026}{results/wp5\_leakage.csv} to the macro-F1, and on field images the accuracy decreases from
 \res{94.1\,\%}{results/wp3\_lab\_to\_field.csv} to \res{21.6\,\%}{results/wp3\_lab\_to\_field.csv}.
-\end{abstract}
 
-\vspace{0.6cm}
-\begin{center}\small
-\begin{tabularx}{0.92\linewidth}{@{}>{\bfseries}p{4.9cm}X@{}}
-\toprule
-\textnormal{\textbf{Keyword}} & \textbf{Description} \\
-\midrule
-KDD process & The stages of the project: selection, preprocessing, transformation, data mining and interpretation. \\
-Image-to-vector features & Color, texture (GLCM, LBP), shape, lesion and HOG descriptors, and VGG16 features with no training. \\
-Feature selection & Filter, wrapper and embedded methods that show which descriptors carry the disease information. \\
-Clustering & k-means, hierarchical clustering, DBSCAN and SOM, to find if the images make groups by crop or by disease. \\
-Association rules & Apriori rules of the form ``visual pattern $\Rightarrow$ disease''. \\
-Data leakage & Almost identical images in the training set and in the test set, which increase the accuracy. \\
-Dataset bias & Capture conditions (background, light) that a model can learn in place of the symptoms. \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\smallskip\noindent\textbf{Keywords:} KDD process, image-to-vector features, feature selection, clustering,
+association rules, data leakage, dataset bias.
+\end{abstract}

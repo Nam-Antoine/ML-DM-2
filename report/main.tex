@@ -129,18 +129,8 @@
 % =====================================================================
 %  Front matter: abstract + keywords, contents
 % =====================================================================
-\pagenumbering{roman}
-\input{sections/00_abstract}
-\clearpage
-% Smaller space before each section entry: the contents stay on one page
-\begingroup
-\makeatletter
-\patchcmd{\l@section}{1.0em}{0.45em}{}{}
-\makeatother
-\tableofcontents
-\endgroup
-\clearpage
 \pagenumbering{arabic}
+\input{sections/00_abstract}
 
 % =====================================================================
 %  Body (README §9; >= 6 pages, target ~9)
@@ -153,25 +143,12 @@
 \input{sections/body/b6_discussion}
 \input{sections/body/b7_conclusion}
 
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{1pt}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
 % =====================================================================
 %  Appendices (no source code: tables and pseudocode only)
 % =====================================================================
-\appendix
-\input{sections/A_appendix}
-\section{Full methods and results}\label{app:details}
-The main text gives a summary. This appendix gives all the methods, results, figures and tables. Its
-subsections follow the KDD process.
-\begingroup
-\let\section\subsection
-\let\subsection\subsubsection
-\input{sections/03_data}
-\input{sections/04_methodology}
-\input{sections/05_data_analysis}
-\input{sections/06_experiments}
-\input{sections/07_discussion}
-\endgroup
-
 \end{document}
